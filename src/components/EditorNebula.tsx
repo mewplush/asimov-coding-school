@@ -273,7 +273,16 @@ export default function EditorCodigo({
         doc: codigo,
         extensions: [
           ...EXTENSOES_BASE,
-          keymap.of([indentWithTab]),
+          keymap.of([
+            {
+              key: 'Escape',
+              run: () => {
+                (document.activeElement as HTMLElement | null)?.blur();
+                return true;
+              },
+            },
+            indentWithTab,
+          ]),
           modoNebula,
           syntaxHighlighting(destaqueNebula),
           temaEditorEscuro,

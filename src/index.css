@@ -1470,6 +1470,39 @@ details summary:hover { color: var(--primary); }
   font-weight: 700;
 }
 
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 1rem;
+  z-index: 80;
+  background: var(--roxo);
+  color: var(--branco);
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: top 180ms ease;
+}
+
+.skip-link:focus { top: 0.8rem; }
+
+.barra-leitura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: var(--roxo);
+  z-index: 70;
+  transition: width 120ms ease-out;
+}
+
+.btn-continuar {
+  background: var(--lavanda);
+  color: var(--tinta);
+  margin-top: 0.6rem;
+  margin-right: 0.6rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

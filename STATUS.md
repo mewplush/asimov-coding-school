@@ -44,10 +44,12 @@ Atualizado em 12 dez 2026. Site no ar: https://mewplush.github.io/asimov-coding-
 Resolvido em 12 dez 2026: a migration 0003 foi rodada e o E2E de produção
 passou de ponta a ponta (ver a tabela acima).
 
-Pendente (P1): rodar **`supabase/migrations/0004_coprofessores.sql`** para
-ativar os convites de co-professor (o dono convida pelo e-mail da conta).
-Sem ela, o painel mostra só o dono e o convite retorna erro; o resto do app
-funciona normalmente.
+Rodadas e verificadas pela API em 12 dez 2026: 0004 (co-professor convidado
+pelo dono, não convida terceiros e lê matrículas) e 0005 (coluna de tempo).
+
+Pendente (P2): rodar **`supabase/migrations/0006_listar_professores_fix.sql`**
+(corrige o erro 42702 de ambiguidade na listagem de professores da turma).
+Sem ela, a lista de professores no painel cai para o fallback só-dono.
 
 ## Contas de teste criadas durante o teste do MVP
 
@@ -55,6 +57,8 @@ funciona normalmente.
   no teste do MVP, já usada no E2E completo).
 - Aluno: apelido `aluno_mvp` na turma MVP Teste (código `ASIMOV-5H83NK`), com
   lição 1 do M01 concluída, Big Project avaliado e um envio M08 com zip de teste.
+- Segundo professor de teste: `mvp.teste2@asimov.local`, apelido `prof_mvp2`
+  (criado para validar o convite da 0004; apagar junto com os demais).
 - Devem ser apagados depois que a turma real entrar (ver limpeza abaixo).
 
 Limpeza sugerida no SQL Editor, depois do reteste:
@@ -131,6 +135,10 @@ apagado em Storage junto.
 - Insights do professor: mapa da turma (aluno x módulo por status), alerta de
   aluno parado há 5+ dias e tempo por lição registrado no progresso
   (migration 0005), visível no detalhe de cada aluno.
+- Continuar de onde parou no hero, validador local de zip (confere o
+  `app.neb` antes do envio, com JSZip sob demanda), instalação PWA quando
+  o navegador oferece, skip-link de acessibilidade, Escape sai do editor e
+  barra de progresso de leitura no topo da lição.
 - Fundação: CI roda a suíte do currículo a cada push e a IDE do editor é
   carregada sob demanda (code-split), deixando o boot inicial leve.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,

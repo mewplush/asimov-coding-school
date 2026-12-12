@@ -454,6 +454,10 @@ export default function App() {
   const [humorPreview, setHumorPreview] = useState<HumorPet>('normal');
   const [msgPet, setMsgPet] = useState('');
   const [msgRascunho, setMsgRascunho] = useState('');
+  const [progressoLeitura, setProgressoLeitura] = useState(0);
+  const [instalarEvento, setInstalarEvento] = useState<{ prompt: () => void } | null>(null);
+  const [validacaoZip, setValidacaoZip] = useState<string | null>(null);
+  const [zipValido, setZipValido] = useState<boolean | null>(null);
   const inicioLicaoRef = useRef<number | null>(null);
   const tempoSessaoRef = useRef<Record<string, number>>({});
   const [resultadosBig, setResultadosBig] = useState<{ ok: boolean; obtido: string }[] | null>(null);
@@ -501,6 +505,29 @@ export default function App() {
   const loginPetRef = useRef<HTMLDivElement>(null);
 
   const ehAlunoLocal = !temSupabase && sessaoLocal?.papel !== 'professor';
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstalarEvento(e as unknown as { prompt: () => void });
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  useEffect(() => {
+    if (vista !== 'aula') {
+      setProgressoLeitura(0);
+      return;
+    }
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgressoLeitura(max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [vista]);
 
   const carregarSessaoSupabase = useCallback(async (userId: string) => {
     try {
@@ -560,6 +587,15 @@ export default function App() {
   const streakDias = diasSeguidos(diasAtividade);
   const xp = calcularXP(progresso, projetos.filter((p) => p.status !== 'rascunho').length);
   const nivel = nivelDoXP(xp);
+  const proximaLicao = (() => {
+    for (const m of MODULOS) {
+      if (progresso[m.id]) continue;
+      const lista = licoesDe(m.id);
+      const i = lista.findIndex((l) => !progresso[l.id]);
+      return { m, l: lista[i >= 0 ? i : 0], i: i >= 0 ? i : 0 };
+    }
+    return null;
+  })();
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
   const ehProf =
@@ -645,6 +681,8 @@ export default function App() {
     setModuloAtual(m);
     setLicaoAtual(null);
     setArquivoZip(null);
+    setValidacaoZip(null);
+    setZipValido(null);
     setResultadosBig(null);
     const rasc = lerRascunho(m.id);
     const temRasc = !!rasc && rasc.codigo !== m.codigoInicial;
@@ -683,9 +721,38 @@ export default function App() {
     setDesafioStatus(ok ? 'passou' : 'falhou');
   }
 
+  async function aoEscolherZip(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0] ?? null;
+    setArquivoZip(f);
+    setValidacaoZip(null);
+    setZipValido(null);
+    if (!f) return;
+    try {
+      const JSZip = (await import('jszip')).default;
+      const zip = await JSZip.loadAsync(f);
+      const nomes = Object.keys(zip.files);
+      const entrada =
+        nomes.find((n) => /(^|\/)app\.neb$/i.test(n)) ?? nomes.find((n) => /(^|\/)main\.neb$/i.test(n));
+      if (entrada) {
+        setZipValido(true);
+        setValidacaoZip(`Zip válido: ${entrada} encontrado (${nomes.length} arquivos).`);
+      } else {
+        setZipValido(false);
+        setValidacaoZip('Este zip não tem app.neb (nem main.neb). Confira a estrutura do projeto antes de enviar.');
+      }
+    } catch {
+      setZipValido(false);
+      setValidacaoZip('Não consegui ler o zip: arquivo corrompido ou formato inválido.');
+    }
+  }
+
   async function salvarProjeto(enviar: boolean) {
     if (!moduloAtual) return;
     setMsgProjeto('');
+    if (enviar && arquivoZip && zipValido === false) {
+      setMsgProjeto(validacaoZip ?? 'Zip inválido. Corrija o arquivo antes de enviar.');
+      return;
+    }
     const titulo = moduloAtual.projetoFinal;
     const saida = resultado?.stdout ?? '';
     let zipMsg = '';
@@ -1075,6 +1142,12 @@ export default function App() {
   return (
     <>
       <Splash />
+      <a className="skip-link" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+      {vista === 'aula' && (
+        <div className="barra-leitura" style={{ width: `${progressoLeitura}%` }} aria-hidden="true" />
+      )}
       <header className="topo">
         <div className="logo">
           <span className="logo-marca" aria-hidden>
@@ -1083,6 +1156,18 @@ export default function App() {
           Asimov Coding School
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+          {instalarEvento && (
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                instalarEvento.prompt();
+                setInstalarEvento(null);
+              }}
+            >
+              Instalar app
+            </button>
+          )}
           <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
             <PetSvg config={petConfig} humor="feliz" className="pet-mini" /> Meu pet
           </button>
@@ -1122,7 +1207,7 @@ export default function App() {
       )}
 
       {!logado ? (
-        <main className="pagina">
+        <main id="conteudo" className="pagina">
           <form
             className="cartao-login"
             onSubmit={(e) => void (ehProfessor ? entrarProfessorForm(e) : entrarAlunoForm(e))}
@@ -1219,7 +1304,7 @@ export default function App() {
           </form>
         </main>
       ) : vista === 'professor' && ehProf ? (
-        <main className="pagina">
+        <main id="conteudo" className="pagina">
           <h1>Painel do professor</h1>
           {!temSupabase && (
             <p className="muted">
@@ -1474,7 +1559,7 @@ export default function App() {
           )}
         </main>
       ) : vista === 'pet' ? (
-        <main className="pagina">
+        <main id="conteudo" className="pagina">
           <button type="button" className="btn" onClick={() => setVista('trilha')}>
             ← Voltar à trilha
           </button>
@@ -1607,7 +1692,7 @@ export default function App() {
           </div>
         </main>
       ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
-        <main className="pagina pagina-aula">
+        <main id="conteudo" className="pagina pagina-aula">
           <button
             type="button"
             className="btn"
@@ -1728,7 +1813,7 @@ export default function App() {
           )}
         </main>
       ) : moduloAtual ? (
-        <main className="pagina">
+        <main id="conteudo" className="pagina">
           <button type="button" className="btn" onClick={() => { setModuloAtual(null); setVista('trilha'); }}>
             ← Voltar à trilha
           </button>
@@ -1854,12 +1939,17 @@ export default function App() {
                 id="zip-projeto"
                 type="file"
                 accept=".zip"
-                onChange={(e) => setArquivoZip(e.target.files?.[0] ?? null)}
+                onChange={(e) => void aoEscolherZip(e)}
               />
               {arquivoZip && (
                 <small className="muted">
                   {arquivoZip.name} ({Math.max(1, Math.round(arquivoZip.size / 1024))} KB)
                 </small>
+              )}
+              {validacaoZip && (
+                <p className={zipValido ? 'ok-msg' : 'erro-form'} style={{ marginTop: '0.4rem' }}>
+                  {validacaoZip}
+                </p>
               )}
             </div>
           )}
@@ -1906,7 +1996,7 @@ export default function App() {
           </div>
         </main>
       ) : (
-        <main className="pagina">
+        <main id="conteudo" className="pagina">
           <section
             className="hero"
             onMouseMove={(e) => setOlharHero(calcularOlhar(heroPetRef.current, e))}
@@ -1939,6 +2029,15 @@ export default function App() {
                     </div>
                   )}
                   {nivel.proximo && <p className="hero-xp-sub">Faltam {nivel.restante} XP para {nivel.proximo.nome}</p>}
+                  {proximaLicao && (
+                    <button
+                      type="button"
+                      className="btn btn-continuar"
+                      onClick={() => abrirLicao(proximaLicao.m, proximaLicao.i)}
+                    >
+                      <Icone nome="play" /> Continuar: {proximaLicao.m.numero} · {partesRicas(proximaLicao.l.titulo)}
+                    </button>
+                  )}
                   {(() => {
                     const todas = MODULOS.flatMap((m) =>
                       licoesDe(m.id).map((l, i) => ({ m, l, i })),
