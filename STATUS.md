@@ -105,6 +105,9 @@ apagado em Storage junto.
 - Editor das lições em estilo IDE escura (referência Replit): barra de abas
   com `app.neb`, sintaxe Nebula colorida em Cascadia Code, gutter com linha
   ativa, botão Rodar no topo do editor e painel Console com Limpar.
+  Autocomplete com as 101 funções embutidas e snippets, hover com
+  documentação, lint ao vivo com painel Problems clicável, formatar via
+  `neb fmt` no WASM e zoom de fonte (A- e A+).
 - Layout da lição em duas colunas: explicação e mini-desafio à esquerda
   (fixos e roláveis), IDE à direita com entrada e console lado a lado sob
   o editor; empilha em telas estreitas.

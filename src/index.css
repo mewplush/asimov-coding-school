@@ -762,7 +762,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 
 .btn-mini { padding: 0.22rem 0.6rem; font-size: 0.75rem; margin-left: auto; }
 
-.editor-caixa .cm-editor { min-height: 240px; font-size: 15px; padding: 0.5rem 0; }
+.editor-caixa .cm-editor { min-height: 240px; padding: 0.5rem 0; }
 .editor-caixa .cm-scroller { font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace; }
 .editor-caixa .cm-content { padding: 0.75rem 0.5rem; }
 
@@ -1277,6 +1277,56 @@ details summary:hover { color: var(--primary); }
 
 @media (max-width: 700px) {
   .ide-baixo { grid-template-columns: 1fr; }
+}
+
+/* ---------- Hover de documentação e painel Problems da IDE ---------- */
+
+.hover-doc {
+  background: #170e26;
+  border: 2px solid var(--borda-cor);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  max-width: 340px;
+  color: var(--lavanda);
+  box-shadow: var(--sombra-dura);
+}
+
+.hover-doc strong {
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.hover-doc p { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.5; }
+
+.problemas-lista {
+  border-top: 1px solid rgb(225 208 243 / 0.14);
+  background: #0d0716;
+  padding: 0.6rem 0.8rem;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.problema-item {
+  text-align: left;
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.8rem;
+  color: #ffb4ab;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+
+.problema-item:hover { text-decoration: underline; }
+
+.problema-ok {
+  margin: 0;
+  color: rgb(225 208 243 / 0.75);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

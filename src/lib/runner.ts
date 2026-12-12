@@ -46,7 +46,7 @@ function criarWorker(): Worker {
   return w;
 }
 
-function chamar(tipo: 'executar' | 'diagnosticar', codigo: string, entrada = '', timeoutMs = 15000): Promise<string> {
+function chamar(tipo: 'executar' | 'diagnosticar' | 'formatar', codigo: string, entrada = '', timeoutMs = 15000): Promise<string> {
   if (pendente) return Promise.reject(new Error('Já há uma execução em andamento.'));
   const w = worker ?? (worker = criarWorker());
   const id = proximoId++;
@@ -79,4 +79,12 @@ export async function executarNebula(codigo: string, entrada = ''): Promise<Resu
 export async function diagnosticarNebula(codigo: string): Promise<unknown> {
   const texto = await chamar('diagnosticar', codigo, '', 15000);
   return JSON.parse(texto) as unknown;
+}
+
+/** Formata o código com o formatador do rustneb (o mesmo do `neb fmt`). */
+export async function formatarNebula(codigo: string): Promise<string> {
+  const texto = await chamar('formatar', codigo, '', 15000);
+  const obj = JSON.parse(texto) as { formatado?: string; erro?: string };
+  if (obj.erro) throw new Error(obj.erro);
+  return obj.formatado ?? codigo;
 }
