@@ -95,7 +95,6 @@ function RoboMarca() {
       <rect x="8" y="14" width="32" height="27" rx="11" />
       <circle cx="18" cy="26" r="2.1" fill="currentColor" stroke="none" />
       <circle cx="30" cy="26" r="2.1" fill="currentColor" stroke="none" />
-      <path d="M20.5 32.5q3.5 2.8 7 0" />
       <path d="M18 44c1.5-2 4-3 6-3s4.5 1 6 3" />
     </svg>
   );
@@ -1002,7 +1001,7 @@ export default function App() {
       <header className="topo">
         <div className="logo">
           <span className="logo-marca" aria-hidden>
-            <RoboMarca />
+            <PetSvg config={petConfig} humor="feliz" className="logo-pet" />
           </span>
           Asimov Coding School
           <span className="logo-time" title="Asimov FTC #21081">

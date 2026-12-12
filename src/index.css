@@ -143,12 +143,14 @@ h3 { font-size: 1.08rem; font-weight: 800; }
   height: 2.4rem;
   border-radius: 0.7rem;
   border: 2px solid var(--borda-cor);
-  background: var(--roxo);
+  background: #ffffff;
   color: var(--branco);
   display: grid;
   place-items: center;
   box-shadow: 3px 3px 0 var(--sombra-botao);
 }
+
+.logo-pet { width: 30px; height: 30px; }
 
 .logo-marca svg { width: 1.45rem; height: 1.45rem; }
 

@@ -91,47 +91,55 @@ function estrela(cx: number, cy: number, r: number, cor: string) {
   );
 }
 
+function asterisco(cx: number, cy: number, cor: string) {
+  return (
+    <g stroke={cor} strokeWidth="3.4" strokeLinecap="round">
+      <line x1={cx - 6} y1={cy} x2={cx + 6} y2={cy} />
+      <line x1={cx} y1={cy - 6} x2={cx} y2={cy + 6} />
+      <line x1={cx - 4.2} y1={cy - 4.2} x2={cx + 4.2} y2={cy + 4.2} />
+      <line x1={cx + 4.2} y1={cy - 4.2} x2={cx - 4.2} y2={cy + 4.2} />
+    </g>
+  );
+}
+
 function olhos(humor: HumorPet, cor: string) {
   switch (humor) {
     case 'feliz':
       return (
         <>
-          <path d="M41 92q6-8 12 0" fill="none" stroke={cor} strokeWidth="4" strokeLinecap="round" />
-          <path d="M67 92q6-8 12 0" fill="none" stroke={cor} strokeWidth="4" strokeLinecap="round" />
-          <path d="M53 106q7 6 14 0" fill="none" stroke={cor} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M41 94q6-9 12 0" fill="none" stroke={cor} strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M67 94q6-9 12 0" fill="none" stroke={cor} strokeWidth="4.5" strokeLinecap="round" />
         </>
       );
     case 'pensando':
       return (
         <>
-          <rect x="42" y="80" width="9" height="13" rx="4.5" fill={cor} />
-          <rect x="69" y="80" width="9" height="13" rx="4.5" fill={cor} />
-          <path d="M54 108h12" stroke={cor} strokeWidth="3.5" strokeLinecap="round" />
+          <rect x="46" y="82" width="6" height="12" rx="3" fill={cor} />
+          <rect x="72" y="82" width="6" height="12" rx="3" fill={cor} />
+          <circle cx="75" cy="99" r="2.4" fill={cor} opacity="0.75" />
         </>
       );
     case 'celebrando':
       return (
         <>
-          {estrela(47, 88, 9, cor)}
-          {estrela(73, 88, 9, cor)}
-          <path d="M50 106q10 9 20 0" fill="none" stroke={cor} strokeWidth="4" strokeLinecap="round" />
+          {asterisco(47, 90, cor)}
+          {asterisco(73, 90, cor)}
         </>
       );
     case 'sonolento':
       return (
         <>
-          <rect x="40" y="90" width="14" height="5" rx="2.5" fill={cor} />
-          <rect x="66" y="90" width="14" height="5" rx="2.5" fill={cor} />
-          <circle cx="86" cy="70" r="3" fill={cor} opacity="0.7" />
-          <circle cx="94" cy="60" r="2.2" fill={cor} opacity="0.5" />
+          <rect x="40" y="88" width="14" height="5" rx="2.5" fill={cor} />
+          <rect x="66" y="88" width="14" height="5" rx="2.5" fill={cor} />
+          <circle cx="47" cy="98" r="2.6" fill={cor} opacity="0.75" />
+          <circle cx="73" cy="98" r="2.6" fill={cor} opacity="0.75" />
         </>
       );
     case 'ops':
       return (
         <>
-          <rect x="41" y="78" width="10" height="18" rx="5" fill={cor} />
-          <rect x="65" y="85" width="14" height="5" rx="2.5" fill={cor} transform="rotate(24 72 88)" />
-          <path d="M52 110q4-4 8 0q4 4 8 0" fill="none" stroke={cor} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M42 82h12v5h-4.5v11h-3V87H42z" fill={cor} />
+          <path d="M66 82h12v5h-4.5v11h-3V87H66z" fill={cor} />
         </>
       );
     default:
