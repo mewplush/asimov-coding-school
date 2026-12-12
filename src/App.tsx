@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, basicSetup } from 'codemirror';
+import { keymap } from '@codemirror/view';
 import { StreamLanguage, syntaxHighlighting, HighlightStyle } from '@codemirror/language';
+import { indentWithTab } from '@codemirror/commands';
 import { tags as t } from '@lezer/highlight';
 import { MODULOS, type Modulo } from './data/trilha';
 import {
@@ -434,6 +436,7 @@ function EditorCodigo({
         doc: codigo,
         extensions: [
           basicSetup,
+          keymap.of([indentWithTab]),
           modoNebula,
           syntaxHighlighting(destaqueNebula),
           temaEditorEscuro,
