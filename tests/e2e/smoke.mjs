@@ -46,10 +46,18 @@ try {
   await page.locator('.cm-editor').waitFor();
   afirmar(true, 'editor da lição carrega (chunk lazy)');
 
-  // Roda o código inicial no WASM pelo botão do topo do editor
-  await page.locator('.btn-rodar-topo').click();
-  await page.locator('.ide-console pre', { hasText: 'Kronos pronto para a arena' }).waitFor({ timeout: 25000 });
-  afirmar(true, 'código roda no WASM e imprime a saída esperada');
+  // Roda o código inicial no WASM pelo botão do topo do editor (com nova tentativa se o worker demorar)
+  let rodou = false;
+  for (let tentativa = 1; tentativa <= 3 && !rodou; tentativa++) {
+    await page.locator('.btn-rodar-topo').click();
+    try {
+      await page.locator('.ide-console pre', { hasText: 'Kronos pronto para a arena' }).waitFor({ timeout: 15000 });
+      rodou = true;
+    } catch {
+      // worker ainda acordando no CI: tenta de novo
+    }
+  }
+  afirmar(rodou, 'código roda no WASM e imprime a saída esperada');
 
   // Mini-desafio e conclusão avançam para a próxima lição
   await page.getByRole('button', { name: /Verificar mini-desafio/ }).click();
