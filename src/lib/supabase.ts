@@ -164,31 +164,69 @@ export async function datasProgressoCompleto(alunoId: string): Promise<Record<st
   return out;
 }
 
-/** Progresso completo com última atividade (para o painel do professor). */
+/** Progresso completo com última atividade e tempos (para o painel do professor). */
 export async function progressoCompleto(
   alunoId: string,
-): Promise<{ mapa: Record<string, boolean>; ultimaAtividade: string | null }> {
+): Promise<{ mapa: Record<string, boolean>; ultimaAtividade: string | null; tempos: Record<string, number> }> {
   const sb = exigirCliente();
-  const { data, error } = await sb
+  let data: unknown[] | null = null;
+  let error: { message: string } | null = null;
+  const comTempo = await sb
     .from('progresso')
-    .select('modulo_id,status,atualizado_em')
+    .select('modulo_id,status,atualizado_em,tempo_segundos')
     .eq('aluno_id', alunoId);
+  data = comTempo.data as unknown[] | null;
+  error = comTempo.error as { message: string } | null;
+  if (error) {
+    // Sem a migration 0005 a coluna não existe: busca sem ela.
+    const semTempo = await sb
+      .from('progresso')
+      .select('modulo_id,status,atualizado_em')
+      .eq('aluno_id', alunoId);
+    data = semTempo.data as unknown[] | null;
+    error = semTempo.error as { message: string } | null;
+  }
   if (error) throw error;
   const mapa: Record<string, boolean> = {};
+  const tempos: Record<string, number> = {};
   let ultima: string | null = null;
-  for (const linha of (data ?? []) as { modulo_id: string; status: string; atualizado_em: string }[]) {
+  for (const linha of (data ?? []) as { modulo_id: string; status: string; atualizado_em: string; tempo_segundos?: number }[]) {
     mapa[linha.modulo_id] = linha.status === 'concluido';
+    if (linha.tempo_segundos) tempos[linha.modulo_id] = linha.tempo_segundos;
     if (linha.atualizado_em && (!ultima || linha.atualizado_em > ultima)) ultima = linha.atualizado_em;
   }
-  return { mapa, ultimaAtividade: ultima };
+  return { mapa, ultimaAtividade: ultima, tempos };
 }
 
-export async function salvarProgresso(alunoId: string, moduloId: string) {
+export async function salvarProgresso(alunoId: string, moduloId: string, tempoSegundos?: number) {
   const sb = exigirCliente();
-  const { error } = await sb.from('progresso').upsert(
-    { aluno_id: alunoId, modulo_id: moduloId, status: 'concluido', atualizado_em: new Date().toISOString() },
-    { onConflict: 'aluno_id,modulo_id' },
-  );
+  const base = {
+    aluno_id: alunoId,
+    modulo_id: moduloId,
+    status: 'concluido',
+    atualizado_em: new Date().toISOString(),
+  };
+  const montar = (comTempo: boolean) =>
+    comTempo && tempoSegundos !== undefined ? { ...base, tempo_segundos: Math.round(tempoSegundos) } : base;
+  let { error } = await sb
+    .from('progresso')
+    .upsert(montar(true), { onConflict: 'aluno_id,modulo_id' });
+  if (error && tempoSegundos !== undefined) {
+    // Coluna pode não existir ainda (migration 0005 pendente): tenta sem ela.
+    ({ error } = await sb.from('progresso').upsert(montar(false), { onConflict: 'aluno_id,modulo_id' }));
+  }
+  if (error) throw error;
+}
+
+/** Registra tempo gasto numa lição sem concluir nada (upsert parcial). */
+export async function registrarTempo(alunoId: string, moduloId: string, segundos: number): Promise<void> {
+  const sb = exigirCliente();
+  const { error } = await sb
+    .from('progresso')
+    .upsert(
+      { aluno_id: alunoId, modulo_id: moduloId, tempo_segundos: Math.round(segundos), atualizado_em: new Date().toISOString() },
+      { onConflict: 'aluno_id,modulo_id' },
+    );
   if (error) throw error;
 }
 
@@ -264,6 +302,8 @@ export interface AlunoDaTurma {
   alunoId: string;
   apelido: string;
   progresso: Record<string, boolean>;
+  ultimaAtividade: string | null;
+  tempos: Record<string, number>;
 }
 
 /** Roster da turma com o progresso de cada aluno (RLS permite ao professor dono). */
@@ -274,7 +314,18 @@ export async function alunosDaTurma(turmaId: string): Promise<AlunoDaTurma[]> {
   const mats = (data ?? []) as { aluno_id: string; apelido: string }[];
   const saida: AlunoDaTurma[] = [];
   for (const m of mats) {
-    saida.push({ alunoId: m.aluno_id, apelido: m.apelido, progresso: await carregarProgresso(m.aluno_id) });
+    const pc = await progressoCompleto(m.aluno_id).catch(() => ({
+      mapa: {} as Record<string, boolean>,
+      ultimaAtividade: null as string | null,
+      tempos: {} as Record<string, number>,
+    }));
+    saida.push({
+      alunoId: m.aluno_id,
+      apelido: m.apelido,
+      progresso: pc.mapa,
+      ultimaAtividade: pc.ultimaAtividade,
+      tempos: pc.tempos,
+    });
   }
   return saida;
 }

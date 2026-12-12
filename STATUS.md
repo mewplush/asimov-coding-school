@@ -128,6 +128,9 @@ apagado em Storage junto.
 - Prática com correção imediata: autosave de rascunho neste aparelho,
   autograder de Big Project com cenários de entrada/saída no WASM e
   exercício de prever a saída por módulo (15 XP, correto na primeira salva).
+- Insights do professor: mapa da turma (aluno x módulo por status), alerta de
+  aluno parado há 5+ dias e tempo por lição registrado no progresso
+  (migration 0005), visível no detalhe de cada aluno.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
 

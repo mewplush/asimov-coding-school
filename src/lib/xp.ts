@@ -2,6 +2,15 @@
 // Tudo derivado do progresso que já existe (sem migration): lição=10, quiz=20,
 // módulo=50, Big Project enviado/avaliado=50.
 
+export function formatarDuracao(segundos: number): string {
+  if (segundos < 60) return `${segundos}s`;
+  const min = Math.round(segundos / 60);
+  if (min < 60) return `${min}min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h}h${String(m).padStart(2, '0')}min` : `${h}h`;
+}
+
 export interface NivelXP {
   nome: string;
   min: number;

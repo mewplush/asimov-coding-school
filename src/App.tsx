@@ -33,6 +33,7 @@ import {
   carregarPerfil,
   carregarProgresso,
   salvarProgresso,
+  registrarTempo,
   criarTurma,
   minhasTurmas,
   alunosDaTurma,
@@ -62,7 +63,7 @@ import { FUNCOES_EMBUTIDAS } from './data/funcoesNebula';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
 import { BIG_ESPERADO, PREVISOES } from './data/cenarios';
-import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisao } from './lib/xp';
+import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisao, diasDesde, formatarDuracao } from './lib/xp';
 import {
   PetSvg,
   PET_PADRAO,
@@ -904,6 +905,8 @@ export default function App() {
   const [humorPreview, setHumorPreview] = useState<HumorPet>('normal');
   const [msgPet, setMsgPet] = useState('');
   const [msgRascunho, setMsgRascunho] = useState('');
+  const inicioLicaoRef = useRef<number | null>(null);
+  const tempoSessaoRef = useRef<Record<string, number>>({});
   const [resultadosBig, setResultadosBig] = useState<{ ok: boolean; obtido: string }[] | null>(null);
   const [executandoBig, setExecutandoBig] = useState(false);
 
@@ -1089,6 +1092,7 @@ export default function App() {
   }
 
   function abrirModulo(m: Modulo) {
+    registrarTempoLicao();
     setModuloAtual(m);
     setLicaoAtual(null);
     setArquivoZip(null);
@@ -1190,6 +1194,7 @@ export default function App() {
   function abrirLicao(modulo: Modulo, indice: number) {
     const licao = licoesDe(modulo.id)[indice];
     if (!licao) return;
+    registrarTempoLicao();
     setModuloAtual(modulo);
     setLicaoAtual({ modulo, indice });
     const rasc = lerRascunho(licao.id);
@@ -1200,6 +1205,7 @@ export default function App() {
     setDesafioStatus('idle');
     setMsgProjeto('');
     setVista('aula');
+    inicioLicaoRef.current = Date.now();
   }
 
   async function verificarDesafioLicao() {
@@ -1294,10 +1300,26 @@ export default function App() {
     }
   }
 
+  function registrarTempoLicao(): number {
+    if (!licaoAtual || !inicioLicaoRef.current) return 0;
+    const secs = Math.max(0, Math.round((Date.now() - inicioLicaoRef.current) / 1000));
+    inicioLicaoRef.current = Date.now();
+    if (secs < 5) return 0;
+    const id = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice]?.id;
+    if (!id) return 0;
+    const total = (tempoSessaoRef.current[id] ?? 0) + secs;
+    tempoSessaoRef.current[id] = total;
+    if (temSupabase && alunoIdAtual) {
+      void registrarTempo(alunoIdAtual, id, total).catch(() => undefined);
+    }
+    return total;
+  }
+
   async function concluirLicao() {
     if (!licaoAtual) return;
     const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
     if (!licao) return;
+    const totalTempo = registrarTempoLicao();
     const novo = { ...progresso, [licao.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
@@ -1305,7 +1327,7 @@ export default function App() {
     limparRascunho(licao.id);
     setMsgRascunho('');
     if (temSupabase && alunoIdAtual) {
-      await salvarProgresso(alunoIdAtual, licao.id).catch(() => undefined);
+      await salvarProgresso(alunoIdAtual, licao.id, totalTempo || undefined).catch(() => undefined);
     } else if (!temSupabase) {
       salvarLS('asimov.progresso', novo);
     }
@@ -1767,6 +1789,10 @@ export default function App() {
                             <div key={m.id} className="modulo-aluno">
                               <span className="mod-numero">{m.numero}</span>
                               <span className="modulo-aluno-titulo">{m.titulo}</span>
+                              {(() => {
+                                const seg = ls.reduce((acc, l) => acc + (alunoSel.tempos[l.id] ?? 0), 0);
+                                return seg > 0 ? <span className="modulo-tempo">{formatarDuracao(seg)}</span> : null;
+                              })()}
                               <span className="barra-licoes">
                                 <span style={{ width: `${ls.length ? (feitas / ls.length) * 100 : 0}%` }} />
                               </span>
@@ -1810,9 +1836,47 @@ export default function App() {
                           <li key={a.alunoId}>
                             <strong>{a.apelido}</strong>: fase atual: {faseAtual(a.progresso)} ·{' '}
                             {MODULOS.filter((m) => a.progresso[m.id]).length}/{MODULOS.length} módulos
+                            {a.ultimaAtividade && (diasDesde(a.ultimaAtividade) ?? 0) >= 5 && (
+                              <span className="selo-inline alerta">parado há {diasDesde(a.ultimaAtividade)} dias</span>
+                            )}
                           </li>
                         ))}
                       </ul>
+
+                      <h2>Mapa da turma</h2>
+                      <div className="mapa-turma" role="table" aria-label="Mapa de progresso da turma">
+                        <div className="mapa-linha mapa-cabeca" role="row">
+                          <span className="mapa-aluno-cel">Aluno</span>
+                          {MODULOS.map((m) => (
+                            <span key={m.id} title={m.titulo}>
+                              {m.numero.slice(1)}
+                            </span>
+                          ))}
+                        </div>
+                        {alunos.map((a) => (
+                          <div className="mapa-linha" key={a.alunoId} role="row">
+                            <span className="mapa-aluno-cel" title={a.apelido}>
+                              {a.apelido}
+                            </span>
+                            {MODULOS.map((m) => {
+                              const st = a.progresso[m.id]
+                                ? 'feito'
+                                : licoesDe(m.id).some((l) => a.progresso[l.id]) || a.progresso[`${m.id}-quiz`]
+                                  ? 'andamento'
+                                  : 'pendente';
+                              return (
+                                <span
+                                  key={m.id}
+                                  className={`mapa-cel ${st}`}
+                                  title={`${a.apelido} · ${m.titulo}: ${st === 'feito' ? 'concluído' : st === 'andamento' ? 'em andamento' : 'não iniciado'}`}
+                                >
+                                  {st === 'feito' ? '✓' : ''}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
 
                       <h2>Professores desta turma</h2>
                       {professoresTurma.length === 0 ? (
@@ -1995,7 +2059,14 @@ export default function App() {
         </main>
       ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
         <main className="pagina pagina-aula">
-          <button type="button" className="btn" onClick={() => setVista('licao')}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              registrarTempoLicao();
+              setVista('licao');
+            }}
+          >
             ← Voltar ao módulo
           </button>
           <p className="breadcrumb">

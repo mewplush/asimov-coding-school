@@ -1259,6 +1259,69 @@ details summary:hover { color: var(--primary); }
 
 .prever-codigo { white-space: pre-wrap; }
 
+.mapa-turma {
+  overflow-x: auto;
+  border: 2px solid var(--borda-cor);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 1rem;
+  margin-bottom: 1.4rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mapa-linha {
+  display: grid;
+  grid-template-columns: 150px repeat(12, minmax(34px, 1fr));
+  gap: 0.35rem;
+  align-items: center;
+  min-width: 640px;
+}
+
+.mapa-cabeca {
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.mapa-aluno-cel {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapa-cel {
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid var(--borda-cor);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 0.78rem;
+}
+
+.mapa-cel.feito { background: var(--roxo); color: #fff; }
+.mapa-cel.andamento { background: var(--lavanda); color: var(--tinta); }
+.mapa-cel.pendente { background: transparent; opacity: 0.45; }
+
+.selo-inline.alerta {
+  border-color: #b3261e;
+  color: #b3261e;
+  margin-left: 0.5rem;
+}
+
+:root[data-tema='dark'] .selo-inline.alerta { border-color: #ff9d94; color: #ff9d94; }
+
+.modulo-tempo {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--fg-muted);
+  flex: none;
+}
+
 .hero-xp {
   margin-top: 0.85rem !important;
   font-family: 'Nunito', sans-serif;
