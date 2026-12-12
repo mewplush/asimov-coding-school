@@ -95,6 +95,9 @@ apagado em Storage junto.
   login dividido com ilustração do robô e anel de progresso no hero.
 - Quiz com nota mínima (2 de 3 para salvar, com tentar de novo) e botão
   Revisão relâmpago no dashboard sorteando uma lição já concluída.
+- Textos das 67 lições expandidos (conceito, anatomia, exemplo comentado do
+  código inicial e armadilhas comuns), incluindo a explicação de `falar()`
+  logo na primeira lição, antes do mini-desafio cobrar o comando.
 - Direção PacificSec (pacificsec.com): hero em bloco roxo cheio sangrando
   nas bordas, títulos extra-bold em Nunito, kickers mono com
   bolinha, réguas finas entre seções, grade blueprint no painel do login e
