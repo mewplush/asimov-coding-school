@@ -1742,6 +1742,8 @@ details summary:hover { color: var(--primary); }
 .passos-envio .pendente .passo-bolinha { border-color: var(--border); }
 
 .filtros-avaliacoes { margin: 0.8rem 0 0.4rem; }
+.acoes-juntinhas { justify-content: flex-start; }
+.acoes-juntinhas .btn-mini { margin-left: 0; }
 .avaliacao-card.rascunho { border-style: dashed; }
 .avaliacao-card.rascunho .passos-envio { background: transparent; }
 

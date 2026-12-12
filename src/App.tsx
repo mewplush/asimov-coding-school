@@ -2353,7 +2353,7 @@ export default function App() {
                     </details>
                   )}
 
-                  <div className="linha-acoes" style={{ marginTop: '0.6rem' }}>
+                  <div className="linha-acoes acoes-juntinhas" style={{ marginTop: '0.6rem' }}>
                     {modulo && (
                       <button type="button" className="btn btn-mini" onClick={() => abrirModulo(modulo)}>
                         {rotuloModulo}

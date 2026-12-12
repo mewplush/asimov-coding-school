@@ -2,7 +2,7 @@
 // (inclui o WASM do runner) para abrir rápido e tolerar rede fraca.
 // Nunca cacheia chamadas ao Supabase nem ao GitHub.
 
-const VERSAO = 'asimov-sw-v1';
+const VERSAO = 'asimov-sw-v2';
 const PRECACHE = ['./', './index.html', './app.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (evento) => {
@@ -25,6 +25,21 @@ self.addEventListener('fetch', (evento) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname.endsWith('.supabase.co') || url.hostname === 'api.github.com') return;
+  // Navegação: rede primeiro (deploy novo aparece sem limpar cache); cache é o plano B offline.
+  if (req.mode === 'navigate') {
+    evento.respondWith(
+      fetch(req)
+        .then((resposta) => {
+          if (resposta.ok) {
+            const copia = resposta.clone();
+            caches.open(VERSAO).then((cache) => cache.put(req, copia));
+          }
+          return resposta;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html'))),
+    );
+    return;
+  }
   evento.respondWith(
     caches.match(req).then((cacheResposta) => {
       const busca = fetch(req)
