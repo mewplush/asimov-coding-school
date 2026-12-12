@@ -32,7 +32,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm01-a2',
-      titulo: 'Primeiro programa com falar()',
+      titulo: 'Primeiro programa com `falar()`',
       texto:
         '`falar("...")` imprime um texto na tela. Tudo entre aspas é texto: números sem aspas são números de verdade.\n\nLinhas começando com `#` são **comentários**: o computador ignora, mas quem lê o código entende a intenção. Escreva o que o código faz, não só repita o código.\n\n• `falar("oi")` imprime oi\n• `falar(42)` imprime 42\n• `# isto é um comentário` é ignorado',
       codigoInicial: '# meu primeiro programa\nfalar("Oi, eu sou o Kronos")\n',
@@ -44,7 +44,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm01-a3',
-      titulo: 'Variáveis com declarar',
+      titulo: 'Variáveis com `declarar`',
       texto:
         'Variável é um nome que guarda um valor: `declarar nome = valor`. Depois você usa o nome em vez do valor: e pode mudar o valor com uma nova atribuição.\n\nBons nomes contam uma história: `bateria` diz mais que `b`, `pontosDaPartida` diz mais que `p`.\n\n• `declarar robo = "Kronos"` cria a variável\n• `bateria = 87` troca o valor de quem já existe\n• Usar um nome que não existe é erro: o computador avisa',
       codigoInicial: 'declarar robo = "Kronos"\ndeclarar bateria = 87\nfalar(robo)\nfalar(bateria)\n',
@@ -68,7 +68,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm01-a5',
-      titulo: 'Interpolação "${nome}"',
+      titulo: 'Interpolação `"${nome}"`',
       texto:
         'Em vez de concatenar pedaços com `+`, você cola valores dentro do texto com `"${expressao}"`. Dentro das chaves pode ir qualquer expressão: variável, conta, chamada de função.\n\n• `"Robo ${robo}"` vira Robo Kronos\n• `"${40 + 2}"` vira 42\n• Interpolação só funciona dentro de aspas duplas',
       codigoInicial: 'declarar robo = "Kronos"\ndeclarar bateria = 87\nfalar("Robo ${robo} voando com ${bateria}% de bateria")\n',
@@ -80,7 +80,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm01-a6',
-      titulo: 'Entrada com entrada()',
+      titulo: 'Entrada com `entrada()`',
       texto:
         '`entrada()` lê uma linha do teclado (no app: do campo "Entrada" abaixo do editor) e devolve um **texto**.\n\nTexto digitado não é número: para transformar `"42"` em 42 de verdade, use `inteiro(entrada())`. Se não houver mais nada para ler, `entrada()` devolve `nulo`: bom saber antes de deixar um programa esperando para sempre.\n\n• `entrada()` → texto digitado\n• `inteiro(entrada())` → número digitado\n• Sem entrada restante → `nulo`',
       codigoInicial: 'declarar nome = entrada()\nfalar(nome)\n',
@@ -118,7 +118,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm02-a3',
-      titulo: 'se / senão se / senão',
+      titulo: '`se` / `senão se` / `senão`',
       texto:
         'A estrutura `se cond entao ... fim` executa o bloco só quando a condição é verdadeira. Com `senão se` você encadeia alternativas, e o `senão` final é o "em qualquer outro caso".\n\nSó **um** bloco roda: o primeiro cuja condição for verdadeira.\n\n• `se bateria < 20 entao ... fim`\n• `senão se bateria < 50 entao ...`\n• Bloco não executado não produz efeito nenhum',
       codigoInicial: 'declarar bateria = 15\nse bateria < 20 entao\n  falar("VOLTE PARA A BASE")\nsenão se bateria < 50 entao\n  falar("OPERE COM CUIDADO")\nsenao\n  falar("SIGA A MISSÃO")\nfim\n',
@@ -192,7 +192,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm03-a3',
-      titulo: 'enquanto ... faca (e o loop infinito)',
+      titulo: '`enquanto ... faca` (e o loop infinito)',
       texto:
         'O `enquanto cond faca ... fim` repete o bloco enquanto a condição for verdadeira. Quem muda a condição está **dentro** do bloco: esquecer de mudar é o famoso loop infinito (o programa nunca termina).\n\nNo app, execução travada é interrompida em 15 segundos: justamente para você reconhecer esse erro sem travar a página.\n\n• Toda condição de loop precisa de um caminho para ficar falsa\n• Contador que não anda = loop infinito',
       codigoInicial: 'declarar i = 1\nenquanto i <= 3 faca\n  falar(i)\n  i = i + 1\nfim\n',
@@ -204,7 +204,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm03-a4',
-      titulo: 'para cada x em lista faca',
+      titulo: '`para cada x em lista faca`',
       texto:
         'Quando você quer visitar **todos** os itens, `para cada x em lista faca ... fim` faz o trabalho sem índice manual: a cada volta, `x` recebe o próximo item.\n\n• Não precisa de contador\n• A lista não é percorrida de novo do zero a cada volta\n• Para coletar só alguns itens, use `se` dentro do loop',
       codigoInicial: 'para cada n em [1, 2, 3] faca\n  falar(n * 10)\nfim\n',
@@ -228,7 +228,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm03-a6',
-      titulo: 'faixa() e tuplas',
+      titulo: '`faixa()` e tuplas',
       texto:
         '`faixa(n)` cria a lista `[0, 1, ..., n-1]`: ótima para loops contados e para montar intervalos de teste.\n\nTuplas são listas fixas de itens de tipos mistos (posição + valor, por exemplo). Para dados nomeados por chave, o módulo 05 traz os dicionários.\n\n• `faixa(3)` → [0, 1, 2]\n• `faixa(0)` → lista vazia\n• Combine com `para cada` para repetir um número exato de vezes',
       codigoInicial: 'falar(faixa(3))\npara cada i em faixa(2) faca\n  falar("volta ${i}")\nfim\n',
@@ -254,7 +254,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm04-a2',
-      titulo: 'Declarar e chamar: funcao nome usando (...)',
+      titulo: 'Declarar e chamar: `funcao nome usando (...)`',
       texto:
         'Declara-se com `funcao nome usando (params)` e bloco indentado com `fim`. Chamar é usar o nome seguido de parênteses com os valores: `saudacao("Kronos")`.\n\nA ordem dos argumentos importa: o primeiro valor vai para o primeiro parâmetro.\n\n• Declarar: `funcao saudacao usando (nome)`\n• Chamar: `saudacao("Kronos")`\n• Parâmetro é a variável local que recebe o valor',
       codigoInicial: 'funcao saudacao usando (nome: texto) -> texto\n  retornar "Oi, ${nome}"\nfim\nfalar(saudacao("Kronos"))\n',
@@ -352,7 +352,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm05-a4',
-      titulo: 'Imports: de modulo importar nomes',
+      titulo: 'Imports: `de modulo importar nomes`',
       texto:
         'Módulo é um arquivo `.neb` com código reutilizável. Importa-se com `de texto importar Texto` e usa-se a classe importada: `Texto.maiusculo(s)`.\n\nA stdlib inteira (texto, matematica, colecoes, json, regex...) está disponível assim: no browser ela vem embutida no runner.\n\n• `de texto importar Texto`\n• `de matematica importar Matematica`\n• Sem import, o nome não existe no seu arquivo',
       codigoInicial: 'de texto importar Texto\nfalar(Texto.maiusculo("oi"))\n',
@@ -414,7 +414,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm06-a3',
-      titulo: 'tentar/capturar erro',
+      titulo: '`tentar`/`capturar erro`',
       texto:
         'Bloco `tentar ... capturar erro ... fim` executa o trecho vigiado; se algo explodir, o programa não cai: `erro` recebe o objeto do problema (com `.mensagem`, por exemplo).\n\nUse para falhas **esperadas** (converter texto digitado, ler arquivo que pode não existir), não para esconder defeito de lógica.\n\n• O que está fora do tentar continua rodando depois\n• Capture, trate, e: se for o caso: avise o usuário com texto claro',
       codigoInicial: 'tentar\n  declarar x = inteiro("abc")\n  falar(x)\ncapturar erro\n  falar("Tratado!")\nfim\n',
@@ -426,7 +426,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm06-a4',
-      titulo: 'conferir ... usando "Tipo" detalhes "..."',
+      titulo: '`conferir ... usando "Tipo" detalhes "..."`',
       texto:
         '`conferir cond usando "Tipo" detalhes "mensagem"` é a guarda de uma linha: se a condição for **falsa**, levanta um erro nomeado na hora: nada de `nulo` silencioso vazando pelo programa.\n\nCombina com tentar/capturar de quem chamou: a função confere, o chamador trata.\n\n• `conferir idade >= 18 usando "Erro de Valor" detalhes "menor de idade"`\n• Condição verdadeira → o programa segue sem ruído\n• Condição falsa → erro com o seu tipo e a sua mensagem',
       codigoInicial: 'tentar\n  declarar idade = 15\n  conferir idade >= 18 usando "Erro de Valor" detalhes "menor de idade"\n  falar("pode dirigir")\ncapturar erro\n  falar(erro.mensagem)\nfim\n',
@@ -464,7 +464,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm07-a2',
-      titulo: 'construtor(esse, ...) e estado inicial',
+      titulo: '`construtor(esse, ...)` e estado inicial',
       texto:
         '`construtor(esse, ...)` roda uma vez, na criação do objeto, e inicializa os campos com `esse.campo = valor`. É onde o robô nasce pronto para a arena.\n\n• `esse` é o próprio objeto sendo criado\n• Parâmetro do construtor vira campo com `esse.x = x`\n• Sem construtor, campos começam como `nulo`',
       codigoInicial: 'classe Robo\n  construtor(esse, nome, bateria)\n    esse.nome = nome\n    esse.bateria = bateria\n  fim\nfim\ndeclarar r = Robo("Kronos", 55)\nfalar(r.bateria)\n',
@@ -476,7 +476,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm07-a3',
-      titulo: 'Métodos e campos com esse.',
+      titulo: 'Métodos e campos com `esse`.',
       texto:
         'Método é função com `esse` como primeiro parâmetro: ele enxerga os campos **daquele** objeto. `r.gastar(30)` muda a bateria de `r`: e só dela.\n\n• `funcao gastar usando (esse, q)`\n• Ler e escrever com `esse.bateria` dentro do método\n• Fora da classe, acesse com `r.gastar(30)`',
       codigoInicial: 'classe Robo\n  construtor(esse, nome)\n    esse.nome = nome\n    esse.bateria = 100\n  fim\n  funcao gastar usando (esse, q: inteiro) -> inteiro\n    esse.bateria = esse.bateria - q\n    retornar esse.bateria\n  fim\nfim\ndeclarar r = Robo("Kronos")\nfalar(r.gastar(30))\n',
@@ -488,7 +488,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm07-a4',
-      titulo: 'Método texto(): objeto virando texto',
+      titulo: 'Método `texto()`: objeto virando texto',
       texto:
         'Se uma classe define o método `texto()`, imprimir ou interpolar o objeto usa esse método: o objeto vira uma frase só, em vez de um despejo de campos.\n\n• `funcao texto usando (esse) -> texto`\n• `falar(r)` chama `r.texto()` automaticamente\n• `texto()` não muda estado: só descreve',
       codigoInicial: 'classe Robo\n  construtor(esse, nome, bateria)\n    esse.nome = nome\n    esse.bateria = bateria\n  fim\n  funcao texto usando (esse) -> texto\n    retornar "${esse.nome}: ${esse.bateria}%"\n  fim\nfim\ndeclarar r = Robo("Kronos", 100)\nfalar(r.texto())\n',
@@ -514,7 +514,7 @@ export const LICOES: Record<string, Licao[]> = {
   m08: [
     {
       id: 'm08-a1',
-      titulo: 'Herança com extende',
+      titulo: 'Herança com `extende`',
       texto:
         '`classe Filha extende Mae` herda campos e métodos da mãe e adiciona os seus. A filha **é** uma mãe com especialidades: reuso sem copiar código.\n\n• `classe RoboMecanum extende Robo`\n• Método novo na filha não existe na mãe\n• Método herdado funciona na filha sem reescrever',
       codigoInicial: 'classe Robo\n  funcao mover usando (esse) -> texto\n    retornar "andando"\n  fim\nfim\nclasse RoboEletrico extende Robo\n  funcao carregar usando (esse) -> texto\n    retornar "carregando"\n  fim\nfim\ndeclarar r = RoboEletrico()\nfalar(r.carregar())\n',
@@ -564,7 +564,7 @@ export const LICOES: Record<string, Licao[]> = {
   m09: [
     {
       id: 'm09-a1',
-      titulo: 'Extensão vscode-nebula e o CLI neb',
+      titulo: 'Extensão vscode-nebula e o CLI `neb`',
       texto:
         'No VS Code, a extensão oficial traz diagnóstico em tempo real, hover e formatação para `.neb`. O CLI `neb` roda o projeto: `neb run app.neb`.\n\nO editor do app (browser) continua valendo para as lições: esta transição é sobre onde o projeto mora de verdade, com arquivos e imports locais.\n\n• Extensão: erros aparecem antes de rodar\n• `neb run` executa o projeto da pasta\n• Painel Problems é a sua lista de pendências',
       codigoInicial: 'falar("extensão Nebula ativa")\n',
@@ -576,7 +576,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm09-a2',
-      titulo: 'Anatomia do projeto (app.neb)',
+      titulo: 'Anatomia do projeto (`app.neb`)',
       texto:
         'Projeto Nebula no VS Code tem **um** ponto de entrada: `app.neb` na raiz. É o arquivo que o validador (e o `neb run`) executa; os outros arquivos são módulos importados por ele.\n\n• `app.neb` na raiz, sempre com esse nome\n• Módulos irmãos são importados com `de nome importar ...`\n• Fallback silencioso aceito: `main.neb`',
       codigoInicial: '# app.neb: ponto de entrada do projeto\nfalar("app.neb rodando")\n',
@@ -588,7 +588,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm09-a3',
-      titulo: 'neb run / neb fmt / painel Problems',
+      titulo: '`neb run` / `neb fmt` / painel Problems',
       texto:
         'O trio do dia a dia: `neb run` executa, `neb fmt` formata o código (recuo, espaçamento) e o painel **Problems** do VS Code lista os diagnósticos do compilador clicáveis.\n\nFormatar não é vaidade: código formatado é código que o time inteiro lê igual.\n\n• Formate antes de entregar: e rode depois de formatar\n• Problems vazio antes do zip\n• Erro no Problems tem arquivo/linha: clique e vá ao ponto',
       codigoInicial: 'falar("formatado!")\n',
@@ -612,7 +612,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm09-a5',
-      titulo: 'Arquivos na stdlib: ler_arquivo/escrever_arquivo',
+      titulo: 'Arquivos na stdlib: `ler_arquivo`/`escrever_arquivo`',
       texto:
         'No VS Code, a stdlib lê e escreve arquivos de verdade: `ler_arquivo("dados.txt")`, `escrever_arquivo("saida.txt", x)`, `listar_diretorio(".")`.\n\nNo **browser**, por segurança, essas chamadas devolvem um erro limpo ("arquivo indisponível no browser"): por isso o exemplo abaixo captura o erro. O comportamento real você testa no projeto local.\n\n• Browser: erro tratado, programa vivo\n• VS Code: arquivo real no disco\n• Sempre trate arquivo que pode não existir',
       codigoInicial: 'tentar\n  falar(ler_arquivo("dados.txt"))\ncapturar erro\n  falar("sem arquivo no browser")\nfim\n',
@@ -700,7 +700,7 @@ export const LICOES: Record<string, Licao[]> = {
   m11: [
     {
       id: 'm11-a1',
-      titulo: 'Pilha, fila e deque (Colecoes)',
+      titulo: 'Pilha, fila e deque (`Colecoes`)',
       texto:
         'A stdlib traz `Pilha`, `Fila`, `Deque` e `FilaDePrioridade` prontos no módulo Colecoes. Mas a **lista já é uma pilha na mão**: `colocar` empilha, `estourar` devolve o topo: LIFO, o último a entrar é o primeiro a sair.\n\nFila é o contrário (FIFO), e deque empilha dos dois lados. A rota autônoma do robô precisa de fila: guarda essa frase para a aula 4.\n\n• Pilha: pratos empilhados\n• Fila: ordem de chegada\n• Deque: os dois lados valem',
       codigoInicial: 'declarar pilha = [1, 2, 3]\npilha.colocar(4)\nfalar(pilha.estourar())\nfalar(pilha.estourar())\n',
@@ -770,7 +770,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm12-a2',
-      titulo: 'Tipos Java: int, double, boolean, String',
+      titulo: 'Tipos Java: `int`, `double`, `boolean`, `String`',
       texto:
         'Java exige tipo declarado na variável: `int bateria = 87;`, `double versao = 3.5;`, `boolean pronto = true;`, `String nome = "Kronos";`.\n\nNão existe inferência silenciosa para tudo: misturar `int` com `String` sem converter é erro de compilação: o Java pega na hora o que a Nebula deixava passar.\n\n• `int` inteiro, `double` real, `boolean` booleano, `String` texto\n• `true`/`false` sem acento\n• Texto em Java é `String` com S maiúsculo',
       codigoInicial: 'class Main {\n  public static void main(String[] args) {\n    int bateria = 87;\n    String nome = "Kronos";\n    System.out.println(nome + ": " + bateria);\n  }\n}\n',
@@ -778,7 +778,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm12-a3',
-      titulo: 'if / while / for em Java',
+      titulo: '`if` / `while` / `for` em Java',
       texto:
         'As decisões mudam de grafia, não de ideia:\n\n• `if (bateria < 20) { ... } else { ... }`: parênteses e chaves\n• `while (i <= 3) { ... i++; }`: `i++` soma 1 e guarda\n• `for (String s : lista)`: o nosso `para cada`\n\n• O `entao`/`faca`/`fim` da Nebula não existem aqui\n• `==` continua sendo igualdade; `=` continua sendo atribuição',
       codigoInicial: 'class Main {\n  public static void main(String[] args) {\n    int i = 1;\n    while (i <= 3) {\n      System.out.println(i);\n      i++;\n    }\n  }\n}\n',
@@ -786,7 +786,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm12-a4',
-      titulo: 'Métodos static e retorno explícito',
+      titulo: 'Métodos `static` e retorno explícito',
       texto:
         'Função em Java é método: `static int dobro(int x) { return x * 2; }`. O tipo do retorno vem **antes** do nome, todo parâmetro tem tipo, e `return` entrega o valor.\n\n• `static` = pode chamar sem criar objeto\n• Sem retorno? O tipo é `void`\n• Assinatura completa na cara: tipo, nome, parâmetros',
       codigoInicial: 'class Main {\n  static int dobro(int x) {\n    return x * 2;\n  }\n  public static void main(String[] args) {\n    System.out.println(dobro(21));\n  }\n}\n',
@@ -794,7 +794,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm12-a5',
-      titulo: 'Classes Java: construtor, this, getters',
+      titulo: 'Classes Java: construtor, `this`, getters',
       texto:
         'Classe Java: `class Robo { String nome; int bateria; Robo(String nome) { this.nome = nome; } }`. O construtor tem **o mesmo nome da classe** (sem `construtor(esse, ...)`), e `this` é o nosso `esse`.\n\nCampos costumam ficar privados com getters/setters públicos: o encapsulamento do módulo 08 virando convenção da linguagem.\n\n• `this.campo` = `esse.campo`\n• Construtor: mesmo nome da classe, sem tipo de retorno\n• `new Robo("Kronos")` cria o objeto',
       codigoInicial: 'class Robo {\n  String nome;\n  int bateria = 100;\n  Robo(String nome) { this.nome = nome; }\n}\n',
@@ -802,7 +802,7 @@ export const LICOES: Record<string, Licao[]> = {
     },
     {
       id: 'm12-a6',
-      titulo: 'ArrayList e HashMap',
+      titulo: '`ArrayList` e `HashMap`',
       texto:
         'As coleções da Nebula têm nomes Java: `ArrayList<T>` é a nossa lista (`add`, `get`, `size`), e `HashMap<K, V>` é o nosso dicionário (`put`, `get`, `keySet`).\n\nO `<tipo>` entre colchetes diz o que a coleção guarda: e o compilador não deixa misturar String onde era para ser int.\n\n• `ArrayList<Integer>` para números, `ArrayList<String>` para textos\n• `HashMap<String, Integer>` para o estoque de peças\n• `import java.util.ArrayList;` no topo do arquivo',
       codigoInicial: 'import java.util.ArrayList;\nclass Main {\n  public static void main(String[] args) {\n    ArrayList<Integer> l = new ArrayList<>();\n    l.add(42);\n    System.out.println(l.get(0));\n  }\n}\n',

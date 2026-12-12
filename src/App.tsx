@@ -1322,7 +1322,7 @@ export default function App() {
             {licaoAtual.modulo.numero} · Lição {licaoAtual.indice + 1} de {licoesDe(licaoAtual.modulo.id).length}{' · '}
             {licaoAtual.modulo.titulo}
           </p>
-          <h1>{licaoDetalhe.titulo}</h1>
+          <h1>{partesRicas(licaoDetalhe.titulo)}</h1>
           <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
 
           {licaoDetalhe.desafio && (
@@ -1444,7 +1444,7 @@ export default function App() {
                 >
                   <span className="licao-numero">{feita ? '✓' : idx + 1}</span>
                   <span className="licao-texto">
-                    <strong>{l.titulo}</strong>
+                    <strong>{partesRicas(l.titulo)}</strong>
                     <small>{l.desafio ? ' com mini-desafio verificável' : 'leitura + prática no editor'}</small>
                   </span>
                   <span className="licao-seta">{travada ? <Icone nome="lock" /> : '→'}</span>

@@ -310,7 +310,7 @@ h3 { font-size: 1.08rem; font-weight: 800; }
   box-shadow: 3px 3px 0 rgb(102 45 145 / 0.8);
 }
 
-textarea { resize: vertical; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-weight: 400; font-size: 0.92rem; }
+textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace; font-weight: 400; font-size: 0.92rem; }
 
 .erro-form { color: #b3261e; font-weight: 700; margin: 0 0 1rem; }
 :root[data-tema='dark'] .erro-form { color: #ff9d94; }
@@ -606,7 +606,7 @@ textarea { resize: vertical; font-family: 'JetBrains Mono', ui-monospace, Consol
 .licao-seta { color: var(--primary); font-weight: 900; flex: none; display: inline-flex; }
 :root[data-tema='dark'] .licao-seta { color: var(--lavanda); }
 
-/* ---------- Texto da lição e código inline (Courier New, estilo W3Schools) ---------- */
+/* ---------- Texto da lição e código inline (Cascadia Code, estilo W3Schools) ---------- */
 
 .breadcrumb {
   margin: 1rem 0 0.2rem;
@@ -635,7 +635,7 @@ textarea { resize: vertical; font-family: 'JetBrains Mono', ui-monospace, Consol
   border: 1.5px solid var(--borda-cor);
   border-radius: 7px;
   padding: 0.1em 0.42em;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
   font-size: 0.98em;
   font-weight: 700;
   color: var(--primary);
@@ -658,7 +658,7 @@ textarea { resize: vertical; font-family: 'JetBrains Mono', ui-monospace, Consol
 }
 
 .editor-caixa .cm-editor { min-height: 240px; font-size: 15px; padding: 0.5rem 0; }
-.editor-caixa .cm-scroller { font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace; }
+.editor-caixa .cm-scroller { font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace; }
 .editor-caixa .cm-content { padding: 0.75rem 0.5rem; }
 
 .saida {
@@ -668,7 +668,7 @@ textarea { resize: vertical; font-family: 'JetBrains Mono', ui-monospace, Consol
   color: var(--lavanda);
   border: 2px solid var(--borda-cor);
   box-shadow: var(--sombra-dura);
-  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
   min-height: 5.5rem;
   padding-bottom: 1rem;
 }
@@ -880,7 +880,7 @@ textarea { resize: vertical; font-family: 'JetBrains Mono', ui-monospace, Consol
   background: var(--editor-bg);
   white-space: pre-wrap;
   overflow-x: auto;
-  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
   font-size: 0.88rem;
   line-height: 1.55;
 }
