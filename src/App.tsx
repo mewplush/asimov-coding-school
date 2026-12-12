@@ -1980,10 +1980,10 @@ export default function App() {
           </span>
           Asimov Coding School
         </button>
-        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+        <div className="topo-acoes" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
           <button
             type="button"
-            className="btn btn-home"
+            className="btn btn-home btn-nav-rotulo"
             onClick={irParaHome}
             title="Página inicial"
             aria-label="Ir para a página inicial"
@@ -2004,14 +2004,14 @@ export default function App() {
             </button>
           )}
           {!ehProf && logado && (
-            <button type="button" className="btn" onClick={() => setVista('portfolio')}>
+            <button type="button" className="btn btn-nav-rotulo" onClick={() => setVista('portfolio')}>
               Portfólio
             </button>
           )}
           {!ehProf && logado && (
             <button
               type="button"
-              className="btn"
+              className="btn btn-nav-rotulo"
               onClick={() => {
                 setVista('avaliacoes');
                 const ids = projetos.filter((p) => p.status === 'avaliado').map((p) => p.id);
@@ -2025,11 +2025,11 @@ export default function App() {
             </button>
           )}
           {logado && (
-            <button type="button" className="btn" onClick={() => setVista('leaderboard')} title="Ranking de XP">
+            <button type="button" className="btn btn-nav-rotulo" onClick={() => setVista('leaderboard')} title="Ranking de XP">
               <Icone nome="trophy" /> Leaderboard
             </button>
           )}
-          <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
+          <button type="button" className="btn btn-pet-topo btn-nav-rotulo" onClick={() => setVista('pet')} aria-label="Meu pet">
             <PetSvg config={petConfig} humor="feliz" className="pet-mini" /> Meu pet
           </button>
           <button
@@ -2051,7 +2051,7 @@ export default function App() {
             </button>
           )}
           {logado && (
-            <button type="button" className="btn" onClick={sair}>
+            <button type="button" className="btn btn-sair" onClick={sair}>
               Sair ({nomeExibido})
             </button>
           )}
