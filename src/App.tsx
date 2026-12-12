@@ -2590,6 +2590,16 @@ export default function App() {
                         ))}
                       </div>
 
+                      <h2>Big Projects recebidos</h2>
+                      {enviosTurma.length === 0 ? (
+                        <p className="muted">Nenhum envio ainda.</p>
+                      ) : (
+                        enviosTurma.map(renderEnvio)
+                      )}
+                    </>
+                  )}
+                </>
+              )}
                       <h2>Professores desta turma</h2>
                       {professoresTurma.length === 0 ? (
                         <p className="muted">Só o dono por enquanto. Rode a migration 0004 para liberar convites de co-professor.</p>
@@ -2623,16 +2633,6 @@ export default function App() {
                         Co-professor vê alunos e projetos igual ao dono, mas só o dono convida e apaga a turma.
                       </p>
 
-                      <h2>Big Projects recebidos</h2>
-                      {enviosTurma.length === 0 ? (
-                        <p className="muted">Nenhum envio ainda.</p>
-                      ) : (
-                        enviosTurma.map(renderEnvio)
-                      )}
-                    </>
-                  )}
-                </>
-              )}
             </>
           )}
         </main>
