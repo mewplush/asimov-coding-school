@@ -51,7 +51,8 @@ pelo dono, não convida terceiros e lê matrículas) e 0005 (coluna de tempo).
 Rodadas e verificadas pela API em 12 dez 2026: 0006 (listagem de professores
 da turma para dono e co-professor) e 0007 (coluna `meta_diaria_xp`, escrita e
 leitura de eventos, upsert de SRS, histórico de versões e leitura de eventos
-pelo professor). A 0009 (nota do Big Project) foi rodada em 12 dez 2026.
+pelo professor). A 0009 (nota do Big Project) e a 0010 (fix do INSERT de
+turmas, que voltava 403 no RETURNING) foram rodadas em 12 dez 2026.
 
 ## Contas de teste criadas durante o teste do MVP
 

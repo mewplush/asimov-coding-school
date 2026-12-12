@@ -914,6 +914,14 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [vista]);
 
+  function limparEstadoAluno() {
+    setProgresso({});
+    setProjetos([]);
+    setConquistas([]);
+    setDiasAtividade([]);
+    setDatasRec({});
+  }
+
   const carregarSessaoSupabase = useCallback(async (userId: string) => {
     try {
       const p = await carregarPerfil(userId);
@@ -921,6 +929,9 @@ export default function App() {
       setErroSessao('');
       if (p?.avatar) setPetConfig({ ...PET_PADRAO, ...p.avatar });
       if (p?.papel === 'aluno') {
+        setBonusRelampago(lerLS<Record<string, number>>('asimov.bonus-relampago', {}));
+        setCustoDicas(lerLS<number>('asimov.custo-dicas', 0));
+        setSrsMap(lerLS<Record<string, CartaoSRS>>('asimov.srs', {}));
         const prog = await carregarProgresso(userId).catch(() => ({} as Progresso));
         setProgresso(prog);
         const [proj, conqu] = await Promise.all([
@@ -945,6 +956,8 @@ export default function App() {
           .then((d) => setDiasAtividade([...new Set([...d, ...lerLS<string[]>('asimov.dias-reparo', [])])]))
           .catch(() => undefined);
         datasProgressoCompleto(userId).then(setDatasRec).catch(() => undefined);
+      } else {
+        limparEstadoAluno();
       }
     } catch (err) {
       console.error('[Asimov] falha ao carregar sessão:', err);
@@ -963,7 +976,10 @@ export default function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_ev, sessao) => {
       if (!ativo) return;
       if (sessao?.user) void carregarSessaoSupabase(sessao.user.id);
-      else setPerfil(null);
+      else {
+        setPerfil(null);
+        limparEstadoAluno();
+      }
     });
     return () => {
       ativo = false;
@@ -1113,6 +1129,7 @@ export default function App() {
         const s: SessaoLocal = { apelido: nome, codigo: 'PROFESSOR', papel: 'professor' };
         salvarLS('asimov.sessao', s);
         setSessaoLocal(s);
+        limparEstadoAluno();
       }
     } catch (err) {
       setErroForm(err instanceof Error ? err.message : 'Não foi possível entrar.');
@@ -1126,6 +1143,7 @@ export default function App() {
     localStorage.removeItem('asimov.sessao');
     setSessaoLocal(null);
     setPerfil(null);
+    limparEstadoAluno();
     setErroSessao('');
     setEhProfessor(false);
     jaAcordouRef.current = false;
@@ -2879,7 +2897,7 @@ export default function App() {
           <section className="escada-ranks" aria-label="Ranks da trilha">
             <h2>Ranks da trilha</h2>
             <p className="muted" style={{ marginTop: 0 }}>
-              A escada completa, do primeiro passo ao Lendário. Os seis últimos têm cor própria nos temas claro e escuro.
+              A escada completa, do primeiro passo ao Lendário. Os ranks finais têm cor própria nos temas claro e escuro.
             </p>
             <ol className="escada-lista">
               {NIVEIS_XP.map((n, i) => {

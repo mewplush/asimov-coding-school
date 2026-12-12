@@ -1838,26 +1838,26 @@ details summary:hover { color: var(--primary); }
   background-clip: text;
 }
 
-.rank-superrio {
+.rank-lendario {
   background: linear-gradient(180deg, #b45309, #92400e 60%, #78350f);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 1px 2px rgb(146 64 14 / 0.35));
 }
-:root[data-tema='dark'] .rank-superrio {
+:root[data-tema='dark'] .rank-lendario {
   background: linear-gradient(180deg, #ffffff, #fef3c7 50%, #fbbf24);
   -webkit-background-clip: text;
   background-clip: text;
   filter: drop-shadow(0 0 7px rgb(253 224 171 / 0.85));
 }
-.hero .rank-superrio {
+.hero .rank-lendario {
   background: linear-gradient(180deg, #fffbe6, #fde68a 55%, #f59e0b);
   -webkit-background-clip: text;
   background-clip: text;
   filter: drop-shadow(0 0 5px rgb(253 224 171 / 0.65));
 }
-:root[data-tema='dark'] .hero .rank-superrio {
+:root[data-tema='dark'] .hero .rank-lendario {
   background: linear-gradient(180deg, #ffffff, #fef3c7 50%, #fbbf24);
   -webkit-background-clip: text;
   background-clip: text;
@@ -2027,6 +2027,90 @@ details summary:hover { color: var(--primary); }
 }
 
 .login-voltar { align-self: flex-start; margin-bottom: 0.4rem; }
+
+/* Leaderboard */
+.lb-abas { align-items: center; }
+.lb-separador { width: 1.5px; height: 1.8rem; background: var(--border); margin: 0 0.3rem; }
+
+.lb-voce-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  align-items: center;
+  border: 2px solid var(--primary);
+  background: var(--surface-strong);
+  color: var(--tinta);
+  border-radius: var(--raio);
+  padding: 0.9rem 1.1rem;
+  margin: 1rem 0;
+  font-weight: 800;
+}
+:root[data-tema='dark'] .lb-voce-card { color: var(--lavanda); }
+
+.lb-podio {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 1rem;
+  align-items: end;
+  margin: 1.4rem 0 1.2rem;
+}
+.lb-podio-item {
+  border: 2px solid var(--borda-cor);
+  border-radius: var(--raio);
+  background: var(--card);
+  box-shadow: var(--sombra-dura);
+  padding: 1rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.lb-podio-item.pos1 { padding-top: 1.8rem; padding-bottom: 1.8rem; border-color: #f59e0b; border-width: 3px; }
+.lb-podio-item.pos2 { padding-bottom: 1.2rem; }
+.lb-podio-item.pos3 { padding-bottom: 0.9rem; }
+.lb-podio-item.voce { outline: 3px solid var(--primary); outline-offset: 2px; }
+.lb-medalha {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.5rem;
+  border-radius: 99px;
+  font-weight: 900;
+  border: 2px solid var(--borda-cor);
+  background: var(--surface);
+  color: var(--fg);
+}
+.lb-medalha.m1 { background: linear-gradient(180deg, #fffbe6, #fde68a 55%, #f59e0b); color: #7c4a03; border-color: #f59e0b; }
+.lb-medalha.m2 { background: linear-gradient(180deg, #ffffff, #e5e7eb 60%, #9ca3af); color: #374151; border-color: #9ca3af; }
+.lb-medalha.m3 { background: linear-gradient(180deg, #fde8d7, #e8a06a 60%, #b45309); color: #5b2c07; border-color: #b45309; }
+.lb-pet { width: 52px; height: 52px; }
+.lb-turma { font-size: 0.85rem; }
+.lb-xp { font-weight: 900; color: var(--primary); font-size: 1.05rem; }
+
+.lb-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.lb-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--raio-menor);
+  background: var(--card);
+  padding: 0.5rem 0.9rem;
+}
+.lb-linha.voce { border-color: var(--primary); background: var(--surface-strong); }
+.lb-linha.voce .lb-apelido strong { color: var(--tinta); }
+:root[data-tema='dark'] .lb-linha.voce .lb-apelido strong { color: var(--lavanda); }
+.lb-pos {
+  font-weight: 900;
+  min-width: 1.8rem;
+  text-align: center;
+  color: var(--primary);
+}
+.lb-linha .lb-pet { width: 36px; height: 36px; }
+.lb-apelido { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; flex: 1; }
+.lb-apelido small { color: var(--fg-muted); font-weight: 700; }
 
 /* ===== Mobile: correções de layout (720px e 480px) ===== */
 @media (max-width: 720px) {

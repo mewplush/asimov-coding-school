@@ -248,13 +248,24 @@ export interface Turma {
 export async function criarTurma(professorId: string, nome: string): Promise<Turma> {
   const sb = exigirCliente();
   const codigo = `ASIMOV-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const linha = { professor_id: professorId, nome, codigo_convite: codigo };
   const { data, error } = await sb
     .from('turmas')
-    .insert({ professor_id: professorId, nome, codigo_convite: codigo })
+    .insert(linha)
     .select('id,nome,codigo_convite,professor_id')
     .single();
-  if (error) throw error;
-  return data as Turma;
+  if (!error && data) return data as Turma;
+  // Fallback: o INSERT ... RETURNING pode falhar na policy de SELECT enquanto
+  // a 0010 não roda. Insere sem retorno e busca pelo código (único).
+  const { error: erroInsert } = await sb.from('turmas').insert(linha);
+  if (erroInsert) throw error ?? erroInsert;
+  const { data: buscada, error: erroBusca } = await sb
+    .from('turmas')
+    .select('id,nome,codigo_convite,professor_id')
+    .eq('codigo_convite', codigo)
+    .maybeSingle();
+  if (erroBusca || !buscada) throw error ?? erroBusca;
+  return buscada as Turma;
 }
 
 export async function minhasTurmas(professorId: string): Promise<Turma[]> {
