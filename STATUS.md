@@ -20,6 +20,9 @@ Atualizado em 12 dez 2026. Site no ar: https://mewplush.github.io/asimov-coding-
   no painel. Zip de projeto (M08 em diante) via Storage na migration 0002.
 - Painel do professor: turmas e código de convite, fase de cada aluno
   (com contagem de lições), envios recebidos com código e feedback avaliativo.
+  Organização em abas: a visão geral da turma e **uma aba por aluno**, com
+  estatísticas (módulos, lições, quizzes), progresso módulo a módulo com barra
+  por lição e os Big Projects daquele aluno para avaliar sem rolar a lista toda.
 - Deploy no GitHub Pages via Actions, com URL e chave publishable do Supabase
   nas Variables do repositório.
 

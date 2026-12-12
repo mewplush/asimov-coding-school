@@ -43,6 +43,8 @@ type Progresso = Record<string, boolean>;
 type Vista = 'trilha' | 'licao' | 'aula' | 'professor';
 type ProjetoLocal = ProjetoEnvio;
 
+const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
+
 const ROTULO_BADGE: Record<string, string> = {
   'primeira-licao': '🌱 Primeira lição',
   'primeiro-modulo': '🚀 Primeiro módulo',
@@ -346,6 +348,7 @@ export default function App() {
   const [emailConvidado, setEmailConvidado] = useState('');
   const [msgConvidado, setMsgConvidado] = useState('');
   const [buscaAluno, setBuscaAluno] = useState('');
+  const [alunoSelId, setAlunoSelId] = useState<string | null>(null);
 
   const ehAlunoLocal = !temSupabase && sessaoLocal?.papel !== 'professor';
 
@@ -689,6 +692,7 @@ export default function App() {
 
   async function abrirTurma(t: Turma) {
     setTurmaSel(t);
+    setAlunoSelId(null);
     setBuscaAluno('');
     setMsgConvidado('');
     setAlunos(await alunosDaTurma(t.id).catch(() => []));
@@ -724,7 +728,7 @@ export default function App() {
     if (!turmaSel) return;
     const linhas = ['apelido;fase_atual;modulos_concluidos;licoes_concluidas'];
     for (const a of alunos) {
-      const mods = Object.values(a.progresso).filter(Boolean).length;
+      const mods = MODULOS.filter((m) => a.progresso[m.id]).length;
       const lics = Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length;
       linhas.push(`${a.apelido};${faseAtual(a.progresso)};${mods};${lics}`);
     }
@@ -741,7 +745,11 @@ export default function App() {
     const fb = (feedbacks[id] ?? '').trim();
     if (!fb) return;
     await avaliarProjeto(id, fb).catch(() => undefined);
-    if (turmaSel) await abrirTurma(turmaSel);
+    if (turmaSel) {
+      const aba = alunoSelId;
+      await abrirTurma(turmaSel);
+      setAlunoSelId(aba);
+    }
   }
 
   function bloqueado(idx: number) {
@@ -762,6 +770,54 @@ export default function App() {
     (alunoId: string) => alunos.find((a) => a.alunoId === alunoId)?.apelido ?? alunoId.slice(0, 8),
     [alunos],
   );
+
+  const alunoSel = alunoSelId ? alunos.find((a) => a.alunoId === alunoSelId) ?? null : null;
+  const enviosDoAluno = alunoSel ? enviosTurma.filter((p) => p.aluno_id === alunoSel.alunoId) : [];
+
+  function renderEnvio(p: ProjetoEnvio) {
+    return (
+      <article key={p.id} className="cartao-envio">
+        <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}{' '}
+        <span className="selo-inline">
+          {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
+        </span>
+        {p.feedback && <p className="muted">Feedback: {p.feedback}</p>}
+        {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
+          <p>
+            <button type="button" className="btn" onClick={() => void abrirZip(p.arquivo_url as string)}>
+              📦 Baixar zip do projeto
+            </button>
+          </p>
+        )}
+        {p.arquivo_url?.startsWith('local:') && (
+          <p className="muted">📦 Zip: {p.arquivo_url.slice(6)} (enviado em modo local)</p>
+        )}
+        <details>
+          <summary>Ver código</summary>
+          <pre className="codigo-projeto">{p.codigo}</pre>
+        </details>
+        {p.saida && (
+          <details>
+            <summary>Saída registrada</summary>
+            <pre className="codigo-projeto">{p.saida}</pre>
+          </details>
+        )}
+        <div className="campo" style={{ marginTop: '0.6rem' }}>
+          <label htmlFor={`fb-${p.id}`}>Feedback</label>
+          <textarea
+            id={`fb-${p.id}`}
+            value={feedbacks[p.id] ?? ''}
+            onChange={(e) => setFeedbacks((prev) => ({ ...prev, [p.id]: e.target.value }))}
+            rows={2}
+            placeholder="Escreva um feedback e marque como avaliado…"
+          />
+        </div>
+        <button type="button" className="btn" onClick={() => void avaliar(p.id)}>
+          ✓ Avaliar com feedback
+        </button>
+      </article>
+    );
+  }
 
   const ehJava = moduloAtual?.id === 'm12';
   const licaoDetalhe = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice] : undefined;
@@ -929,111 +985,178 @@ export default function App() {
                 <p className="muted">Nenhum aluno matriculado ainda. Compartilhe o código da turma.</p>
               ) : (
                 <>
-                  <div className="linha-acoes">
-                    <input
-                      aria-label="Buscar aluno"
-                      value={buscaAluno}
-                      onChange={(e) => setBuscaAluno(e.target.value)}
-                      placeholder="Buscar aluno pelo apelido..."
-                      style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
-                    />
-                    <button type="button" className="btn" onClick={exportarCsvTurma}>
-                      ⬇ Exportar CSV
+                  <div className="abas-alunos" role="tablist" aria-label="Alunos da turma">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={!alunoSelId}
+                      className={`aba-aluno${!alunoSelId ? ' ativa' : ''}`}
+                      onClick={() => setAlunoSelId(null)}
+                    >
+                      <span className="aba-avatar">👥</span>
+                      <span className="aba-texto">
+                        <strong>Visão geral</strong>
+                        <small>turma toda</small>
+                      </span>
                     </button>
-                  </div>
-                  <ul>
-                    {alunosFiltrados.length === 0 && <li className="muted">Nenhum aluno com esse apelido.</li>}
-                    {alunosFiltrados.map((a) => (
-                    <li key={a.alunoId}>
-                      <strong>{a.apelido}</strong>: fase atual: {faseAtual(a.progresso)} ·{' '}
-                      {Object.values(a.progresso).filter(Boolean).length}/{MODULOS.length} módulos
-                    </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              <h2>Professores desta turma</h2>
-              {professoresTurma.length === 0 ? (
-                <p className="muted">Só o dono por enquanto. Rode a migration 0004 para liberar convites de co-professor.</p>
-              ) : (
-                <ul>
-                  {professoresTurma.map((p) => (
-                    <li key={p.professor_id}>
-                      <strong>{p.apelido}</strong>:{' '}
-                      {p.professor_id === turmaSel.professor_id ? 'dono' : 'co-professor'}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {perfil && turmaSel.professor_id === perfil.id && (
-                <form onSubmit={convidarProf} className="linha-acoes">
-                  <input
-                    aria-label="Email do co-professor"
-                    type="email"
-                    value={emailConvidado}
-                    onChange={(e) => setEmailConvidado(e.target.value)}
-                    placeholder="Email do co-professor (conta já cadastrada)"
-                    style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
-                  />
-                  <button type="submit" className="btn">
-                    Convidar professor
-                  </button>
-                </form>
-              )}
-              {msgConvidado && <p aria-live="polite">{msgConvidado}</p>}
-              <p className="muted">
-                Co-professor vê alunos e projetos igual ao dono, mas só o dono convida e apaga a turma.
-              </p>
-              <h2>Big Projects recebidos</h2>
-              {enviosTurma.length === 0 ? (
-                <p className="muted">Nenhum envio ainda.</p>
-              ) : (
-                enviosTurma.map((p) => (
-                  <article key={p.id} className="cartao-envio">
-                    <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}{' '}
-                    <span className="selo-inline">
-                      {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
-                    </span>
-                    {p.feedback && (
-                      <p className="muted">
-                        Feedback: {p.feedback}
-                      </p>
-                    )}
-                    <details>
-                      <summary>Ver código</summary>
-                      <pre className="codigo-projeto">{p.codigo}</pre>
-                    </details>
-                    {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
-                      <p>
-                        <button type="button" className="btn" onClick={() => void abrirZip(p.arquivo_url as string)}>
-                          📦 Baixar zip do projeto
+                    {alunosFiltrados.map((a) => {
+                      const mods = MODULOS.filter((m) => a.progresso[m.id]).length;
+                      const lics = Object.keys(a.progresso).filter(
+                        (id) => /-a\d+$/.test(id) && a.progresso[id],
+                      ).length;
+                      return (
+                        <button
+                          key={a.alunoId}
+                          type="button"
+                          role="tab"
+                          aria-selected={alunoSelId === a.alunoId}
+                          className={`aba-aluno${alunoSelId === a.alunoId ? ' ativa' : ''}`}
+                          onClick={() => setAlunoSelId(a.alunoId)}
+                        >
+                          <span className="aba-avatar">{a.apelido.charAt(0).toUpperCase()}</span>
+                          <span className="aba-texto">
+                            <strong>{a.apelido}</strong>
+                            <small>
+                              {mods}/12 módulos · {lics} lições
+                            </small>
+                          </span>
                         </button>
+                      );
+                    })}
+                  </div>
+
+                  {alunoSel ? (
+                    <section className="detalhe-aluno" aria-label={`Progresso de ${alunoSel.apelido}`}>
+                      <div className="stats-aluno">
+                        <div className="stat-caixa">
+                          <strong>
+                            {MODULOS.filter((m) => alunoSel.progresso[m.id]).length}/{MODULOS.length}
+                          </strong>
+                          <span>módulos concluídos</span>
+                        </div>
+                        <div className="stat-caixa">
+                          <strong>
+                            {
+                              Object.keys(alunoSel.progresso).filter(
+                                (id) => /-a\d+$/.test(id) && alunoSel.progresso[id],
+                              ).length
+                            }
+                            /{TOTAL_LICOES}
+                          </strong>
+                          <span>lições concluídas</span>
+                        </div>
+                        <div className="stat-caixa">
+                          <strong>
+                            {
+                              Object.keys(alunoSel.progresso).filter(
+                                (id) => id.endsWith('-quiz') && alunoSel.progresso[id],
+                              ).length
+                            }
+                            /{MODULOS.length}
+                          </strong>
+                          <span>quizzes feitos</span>
+                        </div>
+                      </div>
+
+                      <h3>Módulos e lições</h3>
+                      <div className="grade-modulos-aluno">
+                        {MODULOS.map((m) => {
+                          const ls = licoesDe(m.id);
+                          const feitas = ls.filter((l) => alunoSel.progresso[l.id]).length;
+                          const feito = !!alunoSel.progresso[m.id];
+                          return (
+                            <div key={m.id} className="modulo-aluno">
+                              <span className="mod-numero">{m.numero}</span>
+                              <span className="modulo-aluno-titulo">{m.titulo}</span>
+                              <span className="barra-licoes">
+                                <span style={{ width: `${ls.length ? (feitas / ls.length) * 100 : 0}%` }} />
+                              </span>
+                              <span className="selo-inline">
+                                {feito ? '✅ concluído' : feitas > 0 ? `${feitas}/${ls.length} lições` : 'não iniciado'}
+                              </span>
+                              {!!alunoSel.progresso[`${m.id}-quiz`] && (
+                                <span className="selo-inline" title="Quiz concluído">
+                                  🧠 quiz
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <h3>Big Projects de {alunoSel.apelido}</h3>
+                      {enviosDoAluno.length === 0 ? (
+                        <p className="muted">Nenhum projeto enviado ainda.</p>
+                      ) : (
+                        enviosDoAluno.map(renderEnvio)
+                      )}
+                    </section>
+                  ) : (
+                    <>
+                      <div className="linha-acoes">
+                        <input
+                          aria-label="Buscar aluno"
+                          value={buscaAluno}
+                          onChange={(e) => setBuscaAluno(e.target.value)}
+                          placeholder="Buscar aluno pelo apelido..."
+                          style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                        />
+                        <button type="button" className="btn" onClick={exportarCsvTurma}>
+                          ⬇ Exportar CSV
+                        </button>
+                      </div>
+                      <ul>
+                        {alunosFiltrados.length === 0 && <li className="muted">Nenhum aluno com esse apelido.</li>}
+                        {alunosFiltrados.map((a) => (
+                          <li key={a.alunoId}>
+                            <strong>{a.apelido}</strong>: fase atual: {faseAtual(a.progresso)} ·{' '}
+                            {MODULOS.filter((m) => a.progresso[m.id]).length}/{MODULOS.length} módulos
+                          </li>
+                        ))}
+                      </ul>
+
+                      <h2>Professores desta turma</h2>
+                      {professoresTurma.length === 0 ? (
+                        <p className="muted">Só o dono por enquanto. Rode a migration 0004 para liberar convites de co-professor.</p>
+                      ) : (
+                        <ul>
+                          {professoresTurma.map((p) => (
+                            <li key={p.professor_id}>
+                              <strong>{p.apelido}</strong>:{' '}
+                              {p.professor_id === turmaSel.professor_id ? 'dono' : 'co-professor'}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {perfil && turmaSel.professor_id === perfil.id && (
+                        <form onSubmit={convidarProf} className="linha-acoes">
+                          <input
+                            aria-label="Email do co-professor"
+                            type="email"
+                            value={emailConvidado}
+                            onChange={(e) => setEmailConvidado(e.target.value)}
+                            placeholder="Email do co-professor (conta já cadastrada)"
+                            style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                          />
+                          <button type="submit" className="btn">
+                            Convidar professor
+                          </button>
+                        </form>
+                      )}
+                      {msgConvidado && <p aria-live="polite">{msgConvidado}</p>}
+                      <p className="muted">
+                        Co-professor vê alunos e projetos igual ao dono, mas só o dono convida e apaga a turma.
                       </p>
-                    )}
-                    {p.arquivo_url?.startsWith('local:') && (
-                      <p className="muted">📦 Zip: {p.arquivo_url.slice(6)} (enviado em modo local)</p>
-                    )}
-                    {p.saida && (
-                      <details>
-                        <summary>Saída registrada</summary>
-                        <pre className="codigo-projeto">{p.saida}</pre>
-                      </details>
-                    )}
-                    <div className="campo" style={{ marginTop: '0.6rem' }}>
-                      <label htmlFor={`fb-${p.id}`}>Feedback</label>
-                      <textarea
-                        id={`fb-${p.id}`}
-                        value={feedbacks[p.id] ?? ''}
-                        onChange={(e) => setFeedbacks((prev) => ({ ...prev, [p.id]: e.target.value }))}
-                        rows={2}
-                        placeholder="Escreva um feedback e marque como avaliado…"
-                      />
-                    </div>
-                    <button type="button" className="btn" onClick={() => void avaliar(p.id)}>
-                      ✓ Avaliar com feedback
-                    </button>
-                  </article>
-                ))
+
+                      <h2>Big Projects recebidos</h2>
+                      {enviosTurma.length === 0 ? (
+                        <p className="muted">Nenhum envio ainda.</p>
+                      ) : (
+                        enviosTurma.map(renderEnvio)
+                      )}
+                    </>
+                  )}
+                </>
               )}
             </>
           )}
