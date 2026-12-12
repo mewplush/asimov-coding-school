@@ -236,6 +236,12 @@ h3 { font-size: 1.08rem; font-weight: 800; }
 
 .btn-revisao { margin-top: 0.9rem; background: var(--card); }
 
+/* Sobre fundo roxo forte, os botões ganham fundo lilás */
+.hero .btn-revisao, .hero .chip-conquista {
+  background: var(--lavanda);
+  color: var(--tinta);
+}
+
 .linha-acoes { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1rem 0; align-items: center; }
 
 /* ---------- Estrutura ---------- */

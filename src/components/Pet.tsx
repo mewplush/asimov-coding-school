@@ -210,6 +210,15 @@ const CENTRO_FORMA: Record<FormaPet, { dx: number; dy: number }> = {
   flor: { dx: -3, dy: -12 },
 };
 
+const CENTRO_ESCALA: Record<FormaPet, [number, number]> = {
+  gota: [60, 70],
+  triangulo: [60, 67],
+  nuvem: [73, 86],
+  bolinha: [60, 88],
+  pill: [60, 90],
+  flor: [63, 82],
+};
+
 export function PetSvg({
   config,
   humor = 'normal',
@@ -226,9 +235,15 @@ export function PetSvg({
   const corOlho = clara ? '#171020' : '#ffffff';
   const corAcess = clara ? '#662d91' : '#e1d0f3';
   const { dx, dy } = CENTRO_FORMA[config.forma];
+  const [ecx, ecy] = CENTRO_ESCALA[config.forma];
   return (
     <svg viewBox="0 0 120 140" className={className} aria-hidden="true">
       <g transform={`translate(${dx} ${dy})`}>
+        {/* Contorno (halo): cópia escalada atrás para a silhueta não sumir
+            quando a cor do pet coincide com o fundo (ex.: roxo no login). */}
+        <g transform={`translate(${ecx} ${ecy}) scale(1.07) translate(${-ecx} ${-ecy})`} aria-hidden="true">
+          {corpo(config.forma, '#171020')}
+        </g>
         {corpo(config.forma, hex)}
         {config.acessorio !== 'oculos' && acessorio(config.acessorio, corAcess)}
         <g
