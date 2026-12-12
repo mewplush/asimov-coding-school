@@ -513,6 +513,12 @@ export default function App() {
   });
   const [humorPreview, setHumorPreview] = useState<HumorPet>('normal');
   const [msgPet, setMsgPet] = useState('');
+  const [olharHero, setOlharHero] = useState({ dx: 0, dy: 0 });
+  const [olharPet, setOlharPet] = useState({ dx: 0, dy: 0 });
+  const [olharLogin, setOlharLogin] = useState({ dx: 0, dy: 0 });
+  const heroPetRef = useRef<HTMLButtonElement>(null);
+  const petPreviewRef = useRef<HTMLDivElement>(null);
+  const loginPetRef = useRef<HTMLDivElement>(null);
 
   const ehAlunoLocal = !temSupabase && sessaoLocal?.papel !== 'professor';
 
@@ -764,6 +770,15 @@ export default function App() {
     setDesafioStatus(ok ? 'passou' : 'falhou');
   }
 
+  function calcularOlhar(el: HTMLElement | null, e: React.MouseEvent) {
+    if (!el) return { dx: 0, dy: 0 };
+    const r = el.getBoundingClientRect();
+    return {
+      dx: Math.max(-6, Math.min(6, (e.clientX - (r.left + r.width / 2)) / 28)),
+      dy: Math.max(-4, Math.min(4, (e.clientY - (r.top + r.height / 2)) / 28)),
+    };
+  }
+
   function registrarDiaHoje() {
     const agora = new Date();
     const chave = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
@@ -1001,12 +1016,9 @@ export default function App() {
       <header className="topo">
         <div className="logo">
           <span className="logo-marca" aria-hidden>
-            <PetSvg config={petConfig} humor="feliz" className="logo-pet" />
-          </span>
-          Asimov Coding School
-          <span className="logo-time" title="Asimov FTC #21081">
             <LogoAsimov />
           </span>
+          Asimov Coding School
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
           <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
@@ -1053,8 +1065,13 @@ export default function App() {
             className="cartao-login"
             onSubmit={(e) => void (ehProfessor ? entrarProfessorForm(e) : entrarAlunoForm(e))}
           >
-            <div className="login-lado">
-              <PetSvg config={petConfig} humor="sonolento" className="pet-login anim-bob" />
+            <div
+              className="login-lado"
+              ref={loginPetRef}
+              onMouseMove={(e) => setOlharLogin(calcularOlhar(loginPetRef.current, e))}
+              onMouseLeave={() => setOlharLogin({ dx: 0, dy: 0 })}
+            >
+              <PetSvg config={petConfig} humor="sonolento" olhar={olharLogin} className="pet-login anim-bob" />
               <h2 className="login-chamada">
                 Aprenda a programar.
                 <br />
@@ -1364,8 +1381,13 @@ export default function App() {
             acessório, dê um nome e salve. No login ele aparece sonolento, esperando você chegar.
           </p>
           <div className="pet-editor">
-            <section className="pet-preview">
-              <PetSvg config={petConfig} humor={humorPreview} className="pet-grande anim-bob" />
+            <section
+              className="pet-preview"
+              ref={petPreviewRef}
+              onMouseMove={(e) => setOlharPet(calcularOlhar(petPreviewRef.current, e))}
+              onMouseLeave={() => setOlharPet({ dx: 0, dy: 0 })}
+            >
+              <PetSvg config={petConfig} humor={humorPreview} olhar={olharPet} className="pet-grande anim-bob" />
               <p className="pet-nome-preview">{petConfig.nome || 'Sem nome'}</p>
               <p className="muted" style={{ fontSize: '0.85rem' }}>
                 Teste as expressões que ele usa nas lições:
@@ -1713,7 +1735,11 @@ export default function App() {
         </main>
       ) : (
         <main className="pagina">
-          <section className="hero">
+          <section
+            className="hero"
+            onMouseMove={(e) => setOlharHero(calcularOlhar(heroPetRef.current, e))}
+            onMouseLeave={() => setOlharHero({ dx: 0, dy: 0 })}
+          >
             <div className="hero-texto">
               <span className="hero-selo">SUA TRILHA · NO SEU RITMO</span>
               <h1>
@@ -1760,8 +1786,8 @@ export default function App() {
                 </div>
               )}
             </div>
-            <button type="button" className="hero-pet" onClick={() => setVista('pet')} title="Customizar meu pet" aria-label="Customizar meu pet">
-            <PetSvg config={petConfig} humor={streakDias >= 2 ? 'feliz' : 'normal'} className="pet-hero anim-bob" />
+            <button type="button" ref={heroPetRef} className="hero-pet" onClick={() => setVista('pet')} title="Customizar meu pet" aria-label="Customizar meu pet">
+            <PetSvg config={petConfig} humor={streakDias >= 2 ? 'feliz' : 'normal'} olhar={olharHero} className="pet-hero anim-bob" />
           </button>
           <div className="anel-caixa" aria-hidden="true">
             <svg className="anel" viewBox="0 0 120 120">

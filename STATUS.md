@@ -106,7 +106,8 @@ apagado em Storage junto.
   mascotes de referência): aba Meu pet para customizar forma, cor, acessório
   e nome, com persistência no perfil (`avatar` jsonb). O pet reage no login
   (sonolento), no dashboard (feliz com streak), nos desafios (pensando, ops
-  ao errar, celebrando ao passar) e no quiz. Expressões só nos olhos, sem
+  ao errar, celebrando ao passar) e no quiz; olhos acompanham o cursor no
+  login, no dashboard e na customização. Expressões só nos olhos, sem
   boca, no vocabulário de emoticons de traço (arcos, asteriscos, TT).
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.

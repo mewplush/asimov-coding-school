@@ -152,7 +152,7 @@ function olhos(humor: HumorPet, cor: string) {
   }
 }
 
-function acessorio(id: AcessorioPet, corAcess: string, humor: HumorPet = 'normal') {
+function acessorio(id: AcessorioPet, corAcess: string) {
   switch (id) {
     case 'estrela':
       return estrela(90, 34, 12, corAcess);
@@ -163,28 +163,14 @@ function acessorio(id: AcessorioPet, corAcess: string, humor: HumorPet = 'normal
           fill={corAcess}
         />
       );
-    case 'oculos': {
-      // Hastes acompanham o lado do olhar: centro sobe para fora, pensando
-      // levanta mais o lado do olhar, sonolento derruba as duas.
-      const hastes: Record<HumorPet, { e: [number, number, number, number]; d: [number, number, number, number] }> = {
-        normal: { e: [35, 82, 21, 70], d: [85, 82, 99, 70] },
-        feliz: { e: [35, 82, 21, 70], d: [85, 82, 99, 70] },
-        pensando: { e: [35, 84, 20, 76], d: [85, 80, 101, 62] },
-        celebrando: { e: [35, 82, 21, 70], d: [85, 82, 99, 70] },
-        sonolento: { e: [35, 90, 21, 97], d: [85, 90, 99, 97] },
-        ops: { e: [35, 82, 21, 70], d: [85, 82, 99, 70] },
-      };
-      const h = hastes[humor];
+    case 'oculos':
       return (
         <>
           <circle cx="46" cy="88" r="13" fill="none" stroke="#171020" strokeWidth="3.5" />
           <circle cx="74" cy="88" r="13" fill="none" stroke="#171020" strokeWidth="3.5" />
           <path d="M59 86h2" stroke="#171020" strokeWidth="3.5" strokeLinecap="round" />
-          <line x1={h.e[0]} y1={h.e[1]} x2={h.e[2]} y2={h.e[3]} stroke="#171020" strokeWidth="3.5" strokeLinecap="round" />
-          <line x1={h.d[0]} y1={h.d[1]} x2={h.d[2]} y2={h.d[3]} stroke="#171020" strokeWidth="3.5" strokeLinecap="round" />
         </>
       );
-    }
     case 'chapeu':
       return (
         <>
@@ -227,10 +213,12 @@ const CENTRO_FORMA: Record<FormaPet, { dx: number; dy: number }> = {
 export function PetSvg({
   config,
   humor = 'normal',
+  olhar,
   className,
 }: {
   config: PetConfig;
   humor?: HumorPet;
+  olhar?: { dx: number; dy: number };
   className?: string;
 }) {
   const hex = CORES_PET.find((c) => c.id === config.cor)?.hex ?? '#662d91';
@@ -242,9 +230,17 @@ export function PetSvg({
     <svg viewBox="0 0 120 140" className={className} aria-hidden="true">
       <g transform={`translate(${dx} ${dy})`}>
         {corpo(config.forma, hex)}
-        {config.acessorio !== 'oculos' && acessorio(config.acessorio, corAcess, humor)}
-        {olhos(humor, corOlho)}
-        {config.acessorio === 'oculos' && acessorio('oculos', corAcess, humor)}
+        {config.acessorio !== 'oculos' && acessorio(config.acessorio, corAcess)}
+        <g
+          style={
+            olhar
+              ? { transform: `translate(${olhar.dx}px, ${olhar.dy}px)`, transition: 'transform 120ms ease-out' }
+              : undefined
+          }
+        >
+          {olhos(humor, corOlho)}
+        </g>
+        {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
       </g>
     </svg>
   );

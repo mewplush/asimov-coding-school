@@ -150,7 +150,7 @@ h3 { font-size: 1.08rem; font-weight: 800; }
   box-shadow: 3px 3px 0 var(--sombra-botao);
 }
 
-.logo-pet { width: 30px; height: 30px; }
+.logo-marca img { height: 30px; width: auto; max-width: 34px; object-fit: contain; display: block; }
 
 .logo-marca svg { width: 1.45rem; height: 1.45rem; }
 
@@ -1076,8 +1076,8 @@ details summary:hover { color: var(--primary); }
 
 /* ---------- Pet do aluno ---------- */
 
-.btn-pet-topo { gap: 0.5rem; }
-.pet-mini { width: 26px; height: 26px; }
+.btn-pet-topo { gap: 0.65rem; padding-left: 0.8rem; }
+.pet-mini { width: 36px; height: 36px; }
 
 .hero-pet {
   background: none;
