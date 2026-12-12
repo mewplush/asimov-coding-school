@@ -112,15 +112,25 @@ export function requisitoCor(cor: string, ctx: ContextoDesbloqueio): string | nu
 
 export function requisitoAcessorio(acessorio: string, ctx: ContextoDesbloqueio): string | null {
   if (ctx.equipado.acessorio === acessorio) return null;
-  if (acessorio === 'oculos') return ctx.progresso['m06'] ? null : 'Conclua o módulo 06 (Erros e depuração)';
-  if (acessorio === 'coracao') return ctx.xp >= 150 ? null : `Desbloqueie com 150 XP (você tem ${ctx.xp})`;
+  if (acessorio === 'oculos') return requisitoRank(ctx, 'Curioso');
+  if (acessorio === 'lacinho') return requisitoRank(ctx, 'Aprendiz');
+  if (acessorio === 'estrela') return requisitoRank(ctx, 'Explorador');
+  if (acessorio === 'livrinho') return requisitoRank(ctx, 'Criador');
+  if (acessorio === 'chave') return requisitoRank(ctx, 'Inventor');
+  if (acessorio === 'caneca') return requisitoRank(ctx, 'Avançado');
+  if (acessorio === 'bruxo') return requisitoRank(ctx, 'Mestre');
+  if (acessorio === 'cromaticos') return requisitoRank(ctx, 'Elite');
+  if (acessorio === 'radical') return requisitoRank(ctx, 'Super');
+  if (acessorio === 'estrela-grande') return requisitoRank(ctx, 'Campeão');
+  if (acessorio === 'trofeu') return requisitoRank(ctx, 'Supremo');
+  if (acessorio === 'coroa') return requisitoRank(ctx, 'Lendário');
   if (acessorio === 'chapeu') return ctx.progresso['m08'] ? null : 'Conclua o módulo 08 (OOP)';
+  if (acessorio === 'fones') return requisitoRank(ctx, 'Construtor');
   if (acessorio === 'florzinha') {
     const q = quizzesFeitos(ctx.progresso);
     return q >= 3 ? null : `Faça 3 quizzes (você fez ${q})`;
   }
-  if (acessorio === 'fones') return requisitoRank(ctx, 'Construtor');
-  if (acessorio === 'coroa') return requisitoRank(ctx, 'Lendário');
+  // coracao: rank 1 (Iniciante), liberado desde o começo
   return null;
 }
 

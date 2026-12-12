@@ -5,7 +5,24 @@ import { useEffect, useState } from 'react';
 
 export type HumorPet = 'normal' | 'feliz' | 'pensando' | 'celebrando' | 'sonolento' | 'ops' | 'incomodado';
 export type FormaPet = 'gota' | 'triangulo' | 'nuvem' | 'bolinha' | 'pill' | 'flor' | 'losango' | 'raio' | 'coracao';
-export type AcessorioPet = 'nenhum' | 'estrela' | 'coracao' | 'oculos' | 'chapeu' | 'florzinha' | 'coroa' | 'fones';
+export type AcessorioPet =
+  | 'nenhum'
+  | 'estrela'
+  | 'coracao'
+  | 'oculos'
+  | 'chapeu'
+  | 'florzinha'
+  | 'coroa'
+  | 'fones'
+  | 'lacinho'
+  | 'livrinho'
+  | 'chave'
+  | 'caneca'
+  | 'bruxo'
+  | 'cromaticos'
+  | 'radical'
+  | 'estrela-grande'
+  | 'trofeu';
 
 export interface PetConfig {
   nome: string;
@@ -14,7 +31,7 @@ export interface PetConfig {
   acessorio: AcessorioPet;
 }
 
-export const PET_PADRAO: PetConfig = { nome: 'Pixel', forma: 'triangulo', cor: 'roxo', acessorio: 'estrela' };
+export const PET_PADRAO: PetConfig = { nome: 'Pixel', forma: 'triangulo', cor: 'roxo', acessorio: 'nenhum' };
 
 export const FORMAS_PET: { id: FormaPet; label: string }[] = [
   { id: 'gota', label: 'Gota' },
@@ -44,13 +61,22 @@ export const CORES_PET: { id: string; label: string; hex: string }[] = [
 
 export const ACESSORIOS_PET: { id: AcessorioPet; label: string }[] = [
   { id: 'nenhum', label: 'Nenhum' },
-  { id: 'estrela', label: 'Estrela' },
   { id: 'coracao', label: 'Coração' },
   { id: 'oculos', label: 'Óculos' },
-  { id: 'chapeu', label: 'Chapeuzinho' },
+  { id: 'lacinho', label: 'Lacinho' },
+  { id: 'estrela', label: 'Estrela' },
+  { id: 'livrinho', label: 'Livrinho' },
   { id: 'florzinha', label: 'Florzinha' },
+  { id: 'chave', label: 'Chave de boca' },
+  { id: 'chapeu', label: 'Chapeuzinho' },
   { id: 'fones', label: 'Fones' },
-  { id: 'coroa', label: 'Coroa' },
+  { id: 'caneca', label: 'Caneca' },
+  { id: 'bruxo', label: 'Chapéu de bruxo' },
+  { id: 'cromaticos', label: 'Óculos cromáticos' },
+  { id: 'radical', label: 'Radical' },
+  { id: 'estrela-grande', label: 'Estrela grande' },
+  { id: 'trofeu', label: 'Troféu' },
+  { id: 'coroa', label: 'Coroa daora' },
 ];
 
 function ehClara(hex: string): boolean {
@@ -234,6 +260,80 @@ function acessorio(id: AcessorioPet, corAcess: string) {
           <circle cx="60" cy="36" r="2.6" fill="#662d91" />
         </>
       );
+    case 'lacinho':
+      return (
+        <g fill={corAcess}>
+          <path d="M88 36 L73 27 Q69 36 73 45 Z" />
+          <path d="M88 36 L103 27 Q107 36 103 45 Z" />
+          <circle cx="88" cy="36" r="4.5" />
+        </g>
+      );
+    case 'livrinho':
+      return (
+        <g transform="rotate(-8 86 100)">
+          <rect x="76" y="88" width="20" height="25" rx="3" fill={corAcess} />
+          <rect x="80" y="92" width="12" height="17" rx="2" fill="#ffffff" opacity="0.85" />
+          <path d="M83 97h6M83 101h6" stroke="#171020" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+      );
+    case 'chave':
+      return (
+        <g transform="rotate(35 92 36)">
+          <path fillRule="evenodd" fill={corAcess} d="M92 22a11 11 0 1 0 0.01 0Z M92 22 L102 29 L92 36 Z" />
+          <rect x="88.5" y="33" width="7" height="24" rx="3.5" fill={corAcess} />
+        </g>
+      );
+    case 'caneca':
+      return (
+        <>
+          <rect x="76" y="80" width="20" height="23" rx="4" fill={corAcess} />
+          <path d="M96 86h4a6 6 0 0 1 0 12h-4" fill="none" stroke={corAcess} strokeWidth="3.5" />
+          <ellipse cx="86" cy="81" rx="9" ry="2.6" fill="#171020" opacity="0.75" />
+        </>
+      );
+    case 'bruxo':
+      return (
+        <>
+          <path d="M60 2 C68 8 70 16 66 24 L76 40 Q60 32 44 40 Z" fill={corAcess} />
+          <ellipse cx="60" cy="43" rx="34" ry="7" fill={corAcess} />
+          <rect x="47" y="33" width="26" height="5" rx="2.5" fill="#f59e0b" />
+        </>
+      );
+    case 'cromaticos':
+      return (
+        <>
+          <circle cx="46" cy="88" r="13" fill="#ffffff" fillOpacity="0.16" stroke="#d946ef" strokeOpacity="0.65" strokeWidth="3.5" />
+          <circle cx="74" cy="88" r="13" fill="#ffffff" fillOpacity="0.16" stroke="#38bdf8" strokeOpacity="0.65" strokeWidth="3.5" />
+          <path d="M59 86h2" stroke="#171020" strokeWidth="3.5" strokeLinecap="round" />
+        </>
+      );
+    case 'radical':
+      return (
+        <>
+          <path d="M28 64a32 27 0 0 1 64 0Z" fill={corAcess} />
+          <path d="M84 60q16 2 20 10-10 4-22 1Z" fill={corAcess} />
+          <rect x="33" y="79" width="23" height="16" rx="6" fill="#171020" fillOpacity="0.5" stroke="#171020" strokeOpacity="0.8" strokeWidth="3" />
+          <rect x="64" y="79" width="23" height="16" rx="6" fill="#171020" fillOpacity="0.5" stroke="#171020" strokeOpacity="0.8" strokeWidth="3" />
+          <path d="M56 85h8" stroke="#171020" strokeWidth="3.5" strokeLinecap="round" />
+        </>
+      );
+    case 'estrela-grande': {
+      const pts = Array.from({ length: 12 }, (_, i) => {
+        const a = (Math.PI / 6) * i - Math.PI / 2;
+        const r = i % 2 === 0 ? 16 : 7.5;
+        return `${(90 + r * Math.cos(a)).toFixed(1)},${(30 + r * Math.sin(a)).toFixed(1)}`;
+      }).join(' ');
+      return <polygon points={pts} fill="#facc15" stroke="#92400e" strokeWidth="1.8" strokeLinejoin="round" />;
+    }
+    case 'trofeu':
+      return (
+        <>
+          <path d="M76 26h24v12a12 12 0 0 1-24 0Z" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
+          <path d="M76 30h-6a6 6 0 0 0 6 10M100 30h6a6 6 0 0 1-6 10" fill="none" stroke="#92400e" strokeWidth="2.5" />
+          <rect x="85" y="48" width="6" height="8" fill="#f59e0b" stroke="#92400e" strokeWidth="1.6" />
+          <rect x="79" y="56" width="18" height="5" rx="2" fill="#fbbf24" stroke="#92400e" strokeWidth="1.6" />
+        </>
+      );
     case 'florzinha':
       return (
         <>
@@ -354,7 +454,7 @@ export function PetSvg({
           {corpo(config.forma, '#171020')}
         </g>
         {corpo(config.forma, hex)}
-        {config.acessorio !== 'oculos' && acessorio(config.acessorio, corAcess)}
+        {!['oculos', 'cromaticos', 'radical'].includes(config.acessorio) && acessorio(config.acessorio, corAcess)}
         <g
           style={
             olhar && humor !== 'sonolento'
@@ -366,7 +466,7 @@ export function PetSvg({
             transform={`translate(${60 + OLHO_FORMA[config.forma].dx} ${88 + OLHO_FORMA[config.forma].dy}) scale(${OLHO_FORMA[config.forma].s}) translate(-60 -88)`}
           >
             {olhos(humor, corOlho, piscando)}
-            {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
+            {['oculos', 'cromaticos', 'radical'].includes(config.acessorio) && acessorio(config.acessorio, corAcess)}
           </g>
         </g>
       </g>
