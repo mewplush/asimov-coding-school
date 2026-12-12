@@ -78,6 +78,13 @@ export function Icone({ nome }: { nome: string }) {
       </>
     ),
     moon: <path d="M20 13.8A8.2 8.2 0 1 1 10.2 4a6.6 6.6 0 0 0 9.8 9.8z" />,
+    home: (
+      <>
+        <path d="m3.5 11 8.5-7.5L20.5 11" />
+        <path d="M6 9.3V20h12V9.3" />
+        <path d="M9.8 20v-5.2h4.4V20" />
+      </>
+    ),
   }[nome] ?? null;
   return (
     <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -40,9 +40,8 @@ no seu ritmo, com Big Projects enviados ao professor ao fim de cada módulo.
 - **Publicação**: GitHub Pages via Actions (`.github/workflows/deploy.yml`);
   URL/chave publishable do Supabase entram pelas Variables do repo.
 
-Supabase: migrations 0001 a 0005 rodadas e verificadas (E2E de produção verde);
-**0006 e 0007 pendentes** (fix de professores e aprendizado adaptativo, ver STATUS.md).
-Variables do GitHub cadastradas. Próximo passo: rodar a 0006 e a 0007, testar o
-convite com uma segunda conta de professor e abrir a turma piloto.
+Supabase: migrations 0001 a 0007 rodadas e verificadas pela API (E2E de produção verde).
+Variables do GitHub cadastradas. Próximo passo: turma piloto com os testers e,
+quando a turma real entrar, apagar as contas de teste (ver STATUS.md).
 
 Valores: intensidade, disciplina e melhoria contínua: esforço acima de talento.

@@ -48,14 +48,10 @@ passou de ponta a ponta (ver a tabela acima).
 Rodadas e verificadas pela API em 12 dez 2026: 0004 (co-professor convidado
 pelo dono, não convida terceiros e lê matrículas) e 0005 (coluna de tempo).
 
-Pendente (P2): rodar **`supabase/migrations/0006_listar_professores_fix.sql`**
-(corrige o erro 42702 de ambiguidade na listagem de professores da turma).
-Sem ela, a lista de professores no painel cai para o fallback só-dono.
-
-Pendente (P2): rodar **`supabase/migrations/0007_aprendizado.sql`**
-(eventos de aprendizagem, SRS, histórico de versões e meta diária).
-Sem ela, o app usa os mesmos dados no aparelho (localStorage): telemetria,
-SRS e histórico continuam funcionando localmente e o painel degrada.
+Rodadas e verificadas pela API em 12 dez 2026: 0006 (listagem de professores
+da turma para dono e co-professor) e 0007 (coluna `meta_diaria_xp`, escrita e
+leitura de eventos, upsert de SRS, histórico de versões e leitura de eventos
+pelo professor). Nenhuma migration pendente.
 
 ## Contas de teste criadas durante o teste do MVP
 

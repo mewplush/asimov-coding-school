@@ -973,6 +973,15 @@ export default function App() {
     setVista('trilha');
   }
 
+  /** Botão home: volta à trilha (página inicial) de qualquer tela, salvando o tempo da lição aberta. */
+  function irParaHome() {
+    registrarTempoLicao();
+    setLicaoAtual(null);
+    setModuloAtual(null);
+    setVista('trilha');
+    window.scrollTo({ top: 0 });
+  }
+
   function abrirModulo(m: Modulo) {
     registrarTempoLicao();
     setModuloAtual(m);
@@ -1704,13 +1713,23 @@ export default function App() {
         <div className="barra-leitura" style={{ width: `${progressoLeitura}%` }} aria-hidden="true" />
       )}
       <header className="topo">
-        <div className="logo">
+        <button type="button" className="logo logo-btn" onClick={irParaHome} title="Página inicial" aria-label="Ir para a página inicial">
           <span className="logo-marca" aria-hidden>
             <img className="logo-triangulo" src={TRIANGULO_ASIMOV} alt="" />
           </span>
           Asimov Coding School
-        </div>
+        </button>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-home"
+            onClick={irParaHome}
+            title="Página inicial"
+            aria-label="Ir para a página inicial"
+            aria-current={vista === 'trilha' && !moduloAtual && !licaoAtual ? 'page' : undefined}
+          >
+            <Icone nome="home" /> Início
+          </button>
           {instalarEvento && (
             <button
               type="button"
@@ -2225,9 +2244,6 @@ export default function App() {
         </main>
       ) : vista === 'avaliacoes' ? (
         <main id="conteudo" className="pagina">
-          <button type="button" className="btn" onClick={() => setVista('trilha')}>
-            ← Voltar à trilha
-          </button>
           <p className="breadcrumb">Avaliações do professor</p>
           <h1>O que o professor achou dos seus projetos</h1>
           <p className="muted">
@@ -2375,9 +2391,6 @@ export default function App() {
         </main>
       ) : vista === 'portfolio' ? (
         <main id="conteudo" className="pagina">
-          <button type="button" className="btn" onClick={() => setVista('trilha')}>
-            ← Voltar à trilha
-          </button>
           <p className="breadcrumb">Portfólio</p>
           <h1>Meus Big Projects</h1>
           <p className="muted">
@@ -2434,9 +2447,6 @@ export default function App() {
         </main>
       ) : vista === 'pet' ? (
         <main id="conteudo" className="pagina">
-          <button type="button" className="btn" onClick={() => setVista('trilha')}>
-            ← Voltar à trilha
-          </button>
           <p className="breadcrumb">Meu pet</p>
           <h1>Seu pet, seu estilo</h1>
           <p className="muted">
@@ -2701,9 +2711,6 @@ export default function App() {
         </main>
       ) : moduloAtual ? (
         <main id="conteudo" className="pagina">
-          <button type="button" className="btn" onClick={() => { setModuloAtual(null); setVista('trilha'); }}>
-            ← Voltar à trilha
-          </button>
           <h1>
             {moduloAtual.numero}: {moduloAtual.titulo}
           </h1>
