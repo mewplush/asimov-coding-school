@@ -1767,6 +1767,47 @@ details summary:hover { color: var(--primary); }
   .sim-arena, .sim-vars { grid-template-columns: 1fr; }
 }
 
+/* Ranks finais coloridos: versão clara e escura de cada um */
+.rank { font-weight: 900; }
+
+.rank-elite { color: #ff7070; }
+:root[data-tema='dark'] .rank-elite { color: #ffb1b1; }
+
+.rank-genio { color: #5eb2ff; }
+:root[data-tema='dark'] .rank-genio { color: #8ec9ff; }
+
+.rank-lenda { color: #3ecf6e; }
+:root[data-tema='dark'] .rank-lenda { color: #86efac; }
+
+.rank-campeao { color: #ff9a2e; }
+:root[data-tema='dark'] .rank-campeao { color: #ffc078; }
+
+.rank-supremo {
+  background: linear-gradient(90deg, #e879f9, #38bdf8, #facc15);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-tema='dark'] .rank-supremo {
+  background: linear-gradient(90deg, #f0abfc, #7dd3fc, #fde047);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.rank-lendario {
+  background: linear-gradient(180deg, #fffbe6, #fde68a 55%, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 5px rgb(253 224 171 / 0.65));
+}
+:root[data-tema='dark'] .rank-lendario {
+  background: linear-gradient(180deg, #ffffff, #fef3c7 50%, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 7px rgb(253 224 171 / 0.85));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

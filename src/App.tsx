@@ -528,6 +528,16 @@ function tituloModulo(moduloId: string): string {
   return m ? `${m.numero}: ${m.titulo}` : moduloId;
 }
 
+/** Classe CSS do rank (slug sem acento): só os ranks finais têm cor própria. */
+function classeRank(nome: string): string {
+  const slug = nome
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-');
+  return `rank rank-${slug}`;
+}
+
 export default function App() {
   const { tema, alternar } = useTema();
   const [vista, setVista] = useState<Vista>('trilha');
@@ -2947,7 +2957,7 @@ export default function App() {
                     {concluidos}/{MODULOS.length} módulos concluídos
                   </p>
                   {streakDias >= 2 && <p className="hero-streak"><Icone nome="flame" /> {streakDias} dias seguidos de atividade</p>}
-                  <p className="hero-xp">XP {xp} · Nível {nivel.atual.nome}</p>
+                  <p className="hero-xp">XP {xp} · Nível <span className={classeRank(nivel.atual.nome)}>{nivel.atual.nome}</span></p>
                   {nivel.proximo && (
                     <div className="barra-trilha pequena" aria-hidden="true">
                       <div
@@ -2957,7 +2967,7 @@ export default function App() {
                       />
                     </div>
                   )}
-                  {nivel.proximo && <p className="hero-xp-sub">Faltam {nivel.restante} XP para {nivel.proximo.nome}</p>}
+                  {nivel.proximo && <p className="hero-xp-sub">Faltam {nivel.restante} XP para <span className={classeRank(nivel.proximo.nome)}>{nivel.proximo.nome}</span></p>}
                   <div className="meta-diaria" aria-label="Meta diária de XP">
                     <span>
                       Meta de hoje: <strong>{xpHojeValor}/{metaDiaria} XP</strong>
