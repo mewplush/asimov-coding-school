@@ -141,14 +141,22 @@ function licoesDe(moduloId: string): Licao[] {
   return LICOES[moduloId] ?? [];
 }
 
+/** Trechos corridos com código inline em destaque (Courier New, estilo W3Schools):
+ *  `código`, "texto exato", chamadas nome(...), índices nome[...] e ${interpolação}. */
+function partesRicas(t: string) {
+  const regex = /(\*\*[^*]+\*\*|`[^`]+`|\$\{[^}]+\}|[\wÀ-ÿ]+(?:\.[\wÀ-ÿ]+)*\([^)]*\)|[\wÀ-ÿ]+\[[^\]]+\]|"[^"]*")/g;
+  return t.split(regex).filter(Boolean).map((parte, j) => {
+    if (parte.startsWith('**') && parte.endsWith('**')) return <strong key={j}>{parte.slice(2, -2)}</strong>;
+    if (parte.startsWith('`') && parte.endsWith('`')) return <code key={j} className="cod">{parte.slice(1, -1)}</code>;
+    if (parte.startsWith('"') && parte.endsWith('"') && parte.length > 1) return <code key={j} className="cod">{parte}</code>;
+    if (/^(?:\$\{[^}]+\}|[\wÀ-ÿ]+(?:\.[\wÀ-ÿ]+)*\([^)]*\)|[\wÀ-ÿ]+\[[^\]]+\])$/.test(parte)) return <code key={j} className="cod">{parte}</code>;
+    return <span key={j}>{parte}</span>;
+  });
+}
+
 /** Texto da lição: parágrafos, bullets "•" e trechos `código`/**negrito**. */
 function renderTextoLicao(texto: string) {
-  const rico = (t: string) =>
-    t.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((parte, j) => {
-      if (parte.startsWith('**') && parte.endsWith('**')) return <strong key={j}>{parte.slice(2, -2)}</strong>;
-      if (parte.startsWith('`') && parte.endsWith('`')) return <code key={j}>{parte.slice(1, -1)}</code>;
-      return <span key={j}>{parte}</span>;
-    });
+  const rico = partesRicas;
   return texto.split('\n\n').map((p, i) => {
     const linhas = p.split('\n');
     if (linhas.every((l) => l.trim().startsWith('•'))) {
@@ -785,7 +793,7 @@ export default function App() {
           {licaoDetalhe.desafio && (
             <section className="cartao-desafio">
               <h2>🎯 Mini-desafio desta lição</h2>
-              <p>{licaoDetalhe.desafio.enunciado}</p>
+              <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
               {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir a lição.</p>}
               {desafioStatus === 'falhou' && (
                 <p className="erro-form">Ainda não — compare a saída no terminal com o enunciado e tente de novo.</p>
@@ -883,8 +891,8 @@ export default function App() {
           <h1>
             {moduloAtual.numero} — {moduloAtual.titulo}
           </h1>
-          <p className="muted">{moduloAtual.descricao}</p>
-          <p>{moduloAtual.resumo}</p>
+          <p className="muted">{partesRicas(moduloAtual.descricao)}</p>
+          <p>{partesRicas(moduloAtual.resumo)}</p>
 
           <h2>Lições do módulo</h2>
           <div className="trilha-licoes">
@@ -1012,7 +1020,7 @@ export default function App() {
               {moduloAtual.desafio && (
                 <section className="cartao-desafio">
                   <h2>🎯 Desafio do módulo</h2>
-                  <p>{moduloAtual.desafio.enunciado}</p>
+                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p>
                   {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir o módulo.</p>}
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não — compare a saída abaixo com o enunciado e tente de novo.</p>

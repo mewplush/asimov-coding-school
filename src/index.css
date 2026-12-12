@@ -726,18 +726,19 @@ details summary:hover { color: var(--primary); }
 .texto-licao li::marker { color: var(--primary); font-weight: 800; }
 :root[data-tema='dark'] .texto-licao li::marker { color: var(--lavanda); }
 
-.texto-licao code {
+.texto-licao code, code.cod {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 0.08em 0.38em;
-  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-  font-size: 0.87em;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.98em;
+  font-weight: 700;
   color: var(--primary);
   white-space: nowrap;
 }
 
-:root[data-tema='dark'] .texto-licao code { color: var(--lavanda); }
+:root[data-tema='dark'] .texto-licao code, :root[data-tema='dark'] code.cod { color: var(--lavanda); }
 
 input[type='file'] { cursor: pointer; }
 input[type='file']::file-selector-button {
