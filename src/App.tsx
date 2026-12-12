@@ -46,11 +46,11 @@ type ProjetoLocal = ProjetoEnvio;
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
 
 const ROTULO_BADGE: Record<string, string> = {
-  'primeira-licao': '🌱 Primeira lição',
-  'primeiro-modulo': '🚀 Primeiro módulo',
-  'metade-trilha': '🧭 Metade da trilha',
-  'ponte-java': '☕ Ponte para o Java',
-  'trilha-completa': '🏆 Trilha completa',
+  'primeira-licao': ' Primeira lição',
+  'primeiro-modulo': ' Primeiro módulo',
+  'metade-trilha': ' Metade da trilha',
+  'ponte-java': ' Ponte para o Java',
+  'trilha-completa': ' Trilha completa',
 };
 
 function lerLS<T>(chave: string, padrao: T): T {
@@ -93,6 +93,130 @@ function RoboMarca() {
   );
 }
 
+
+function Icone({ nome }: { nome: string }) {
+  const p = {
+    play: <path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none" />,
+    check: <path d="m4.5 12.5 5 5L19.5 7" />,
+    lock: (
+      <>
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        <circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
+      </>
+    ),
+    target: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <circle cx="12" cy="12" r="4.8" />
+        <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+      </>
+    ),
+    flame: (
+      <path
+        d="M12 2.8c1.1 3-2.2 4.6-2.2 7.1a2.2 2.2 0 0 0 4.4 0c1.9 1.5 3 3.4 3 5.6A5.7 5.7 0 0 1 11.5 21 5.8 5.8 0 0 1 5.7 15.5C5.7 9.4 10.8 6.9 12 2.8z"
+        fill="currentColor"
+        stroke="none"
+      />
+    ),
+    trophy: (
+      <>
+        <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+        <path d="M8 5.2H4.8a.8.8 0 0 0-.8.8c0 2 1.5 3.4 3.6 3.6M16 5.2h3.2a.8.8 0 0 1 .8.8c0 2-1.5 3.4-3.6 3.6" />
+        <path d="M12 13v3M8.5 20h7M12 16v4" />
+      </>
+    ),
+    download: (
+      <>
+        <path d="M12 3v11" />
+        <path d="m6.5 10 5.5 5.5L17.5 10" />
+        <path d="M4 20.5h16" />
+      </>
+    ),
+    save: (
+      <>
+        <path d="M5 3h11l3 3v15H5z" />
+        <path d="M8 3v5h7V3" />
+        <rect x="8" y="13" width="8" height="8" />
+      </>
+    ),
+    send: (
+      <>
+        <path d="M21.5 2.5 11 13" />
+        <path d="M21.5 2.5 14.3 21.5l-3.4-6.9L4 10.7z" />
+      </>
+    ),
+    box: (
+      <>
+        <path d="M3 8l9-5 9 5v8l-9 5-9-5z" />
+        <path d="m3 8 9 5 9-5" />
+        <path d="M12 13v8" />
+      </>
+    ),
+    users: (
+      <>
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3.5 19.5c.8-3.2 2.9-5 5.5-5s4.7 1.8 5.5 5" />
+        <path d="M15.8 5.3a3.2 3.2 0 0 1 0 5.8M17.9 15c1.3.8 2.2 2.2 2.6 4.5" />
+      </>
+    ),
+    printer: (
+      <>
+        <path d="M6 9V3h12v6" />
+        <rect x="4" y="9" width="16" height="7" rx="2" />
+        <path d="M6 14h12v7H6z" />
+      </>
+    ),
+  }[nome] ?? null;
+  return (
+    <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {p}
+    </svg>
+  );
+}
+
+function RoboIlustracao() {
+  return (
+    <svg className="robo-ilustra" viewBox="0 0 340 250" aria-hidden="true">
+      <ellipse cx="170" cy="224" rx="142" ry="13" fill="#ffffff" opacity="0.16" />
+      <g transform="rotate(-4 240 90)">
+        <rect x="150" y="36" width="172" height="112" rx="14" fill="#ffffff" stroke="#171020" strokeWidth="3" />
+        <circle cx="168" cy="54" r="4.5" fill="#662d91" />
+        <circle cx="182" cy="54" r="4.5" fill="#e1d0f3" />
+        <circle cx="196" cy="54" r="4.5" fill="#e1d0f3" />
+        <rect x="166" y="68" width="118" height="7" rx="3.5" fill="#e1d0f3" />
+        <text x="166" y="102" fontFamily="'Courier New', Courier, monospace" fontWeight="700" fontSize="13" fill="#662d91">
+          falar("oi, Kronos!")
+        </text>
+        <rect x="166" y="114" width="140" height="7" rx="3.5" fill="#e1d0f3" opacity="0.75" />
+        <rect x="166" y="128" width="92" height="7" rx="3.5" fill="#e1d0f3" opacity="0.75" />
+      </g>
+      <line x1="95" y1="50" x2="95" y2="30" stroke="#171020" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="95" cy="24" r="8" fill="#e1d0f3" stroke="#171020" strokeWidth="4" />
+      <path d="M58 140 C38 134 29 114 34 96" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
+      <circle cx="34" cy="90" r="9" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
+      <rect x="52" y="48" width="86" height="68" rx="18" fill="#e1d0f3" stroke="#171020" strokeWidth="4" />
+      <rect x="42" y="76" width="10" height="22" rx="5" fill="#662d91" stroke="#171020" strokeWidth="3" />
+      <rect x="138" y="76" width="10" height="22" rx="5" fill="#662d91" stroke="#171020" strokeWidth="3" />
+      <rect x="66" y="64" width="58" height="36" rx="12" fill="#171020" />
+      <circle cx="82" cy="80" r="5" fill="#e1d0f3" />
+      <circle cx="108" cy="80" r="5" fill="#e1d0f3" />
+      <path d="M86 92q9 7 18 0" fill="none" stroke="#e1d0f3" strokeWidth="3" strokeLinecap="round" />
+      <rect x="88" y="116" width="14" height="8" fill="#171020" />
+      <rect x="58" y="124" width="74" height="62" rx="16" fill="#662d91" stroke="#171020" strokeWidth="4" />
+      <rect x="74" y="140" width="42" height="26" rx="8" fill="#ffffff" opacity="0.95" />
+      <rect x="81" y="148" width="28" height="4.5" rx="2.25" fill="#662d91" />
+      <rect x="81" y="156" width="19" height="4.5" rx="2.25" fill="#e1d0f3" />
+      <path d="M132 140 C152 148 158 162 156 176" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
+      <circle cx="156" cy="180" r="9" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
+      <rect x="76" y="186" width="12" height="24" rx="5" fill="#171020" />
+      <rect x="102" y="186" width="12" height="24" rx="5" fill="#171020" />
+      <ellipse cx="82" cy="214" rx="13" ry="5" fill="#171020" />
+      <ellipse cx="108" cy="214" rx="13" ry="5" fill="#171020" />
+    </svg>
+  );
+}
+
 const LOGO_ASIMOV = `${import.meta.env.BASE_URL}marca/asimov-logo.png`;
 
 function LogoAsimov({ className }: { className?: string }) {
@@ -106,7 +230,7 @@ function QuizDoModulo({
 }: {
   moduloId: string;
   jaConcluido: boolean;
-  aoConcluir: () => void;
+  aoConcluir: (acertos: number) => void;
 }) {
   const perguntas = QUIZ[moduloId] ?? [];
   const [idx, setIdx] = useState(0);
@@ -117,8 +241,8 @@ function QuizDoModulo({
   if (jaConcluido && !terminou) {
     return (
       <section className="cartao-desafio quiz">
-        <h2>🧠 Quiz do módulo</h2>
-        <p className="ok-msg">✅ Quiz concluído. Bom trabalho!</p>
+        <h2><Icone nome="target" /> Quiz do módulo</h2>
+        <p className="ok-msg">✓ Quiz concluído. Bom trabalho!</p>
       </section>
     );
   }
@@ -131,12 +255,12 @@ function QuizDoModulo({
     setAcertos(total);
     if (ultima) {
       setTerminou(true);
-      aoConcluir();
+      aoConcluir(total);
     }
   }
   return (
     <section className="cartao-desafio quiz">
-      <h2>🧠 Quiz do módulo</h2>
+      <h2><Icone nome="target" /> Quiz do módulo</h2>
       {!terminou ? (
         <>
           <p className="muted" style={{ marginTop: 0 }}>
@@ -165,7 +289,7 @@ function QuizDoModulo({
           {escolhida !== null && (
             <>
               <p className={escolhida === p.correta ? 'ok-msg' : 'erro-form'}>
-                {escolhida === p.correta ? '✅ Isso aí!' : '❌ Não foi dessa vez.'} {p.explicacao}
+                {escolhida === p.correta ? '✓ Isso aí!' : 'Não foi dessa vez.'} {p.explicacao}
               </p>
               {!ultima && (
                 <button
@@ -183,10 +307,30 @@ function QuizDoModulo({
           )}
         </>
       ) : (
-        <p className="ok-msg">
-          Quiz concluído: {acertos}/{perguntas.length} acertos.{' '}
-          {acertos === perguntas.length ? 'Perfeito! 🏆' : 'Bom trabalho: revise os erros e siga em frente!'}
-        </p>
+        <>
+          <p className={acertos >= 2 ? 'ok-msg' : 'erro-form'}>
+            {acertos}/{perguntas.length} acertos.{' '}
+            {acertos === perguntas.length
+              ? 'Perfeito!'
+              : acertos >= 2
+                ? 'Bom trabalho!'
+                : 'Precisa de pelo menos 2 acertos para concluir.'}
+          </p>
+          {acertos < 2 && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setIdx(0);
+                setEscolhida(null);
+                setAcertos(0);
+                setTerminou(false);
+              }}
+            >
+              Tentar de novo
+            </button>
+          )}
+        </>
       )}
     </section>
   );
@@ -403,7 +547,7 @@ export default function App() {
   }, []);
 
   const alunoIdAtual = perfil?.papel === 'aluno' ? perfil.id : null;
-  const concluidos = useMemo(() => Object.values(progresso).filter(Boolean).length, [progresso]);
+  const concluidos = useMemo(() => MODULOS.filter((m) => progresso[m.id]).length, [progresso]);
   const streakDias = diasSeguidos(diasAtividade);
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
@@ -537,7 +681,7 @@ export default function App() {
         if (arquivoZip) {
           try {
             caminhoZip = await enviarZipProjeto(alunoIdAtual, moduloAtual.id, arquivoZip);
-            zipMsg = ` 📦 ${arquivoZip.name} anexado.`;
+            zipMsg = `  ${arquivoZip.name} anexado.`;
           } catch {
             zipMsg = ' ⚠️ Não consegui anexar o zip (bucket/migration 0002 pendente): salvei só o código.';
           }
@@ -566,12 +710,12 @@ export default function App() {
           enviado_em: enviar ? new Date().toISOString() : null,
           avaliado_em: null,
         };
-        if (arquivoZip) zipMsg = ` 📦 ${arquivoZip.name} anexado (modo local: só o nome fica guardado).`;
+        if (arquivoZip) zipMsg = `  ${arquivoZip.name} anexado (modo local: só o nome fica guardado).`;
         const nova = [salvo, ...lerLS<ProjetoLocal[]>('asimov.projetos', []).filter((p) => p.modulo_id !== moduloAtual.id)];
         salvarLS('asimov.projetos', nova);
         setProjetos(nova);
       }
-      setMsgProjeto((enviar ? `Big Project "${titulo}" enviado ao professor ✅` : 'Rascunho salvo ✅') + zipMsg);
+      setMsgProjeto((enviar ? `Big Project "${titulo}" enviado ao professor ✓` : 'Rascunho salvo ✓') + zipMsg);
     } catch (err) {
       setMsgProjeto(err instanceof Error ? err.message : 'Não foi possível salvar.');
     }
@@ -717,7 +861,7 @@ export default function App() {
     try {
       const apelidoNovo = await convidarProfessor(turmaSel.id, emailConvidado);
       setEmailConvidado('');
-      setMsgConvidado(`✅ ${apelidoNovo} agora é co-professor desta turma.`);
+      setMsgConvidado(`✓ ${apelidoNovo} agora é co-professor desta turma.`);
       setProfessoresTurma(await listarProfessoresTurma(turmaSel.id).catch(() => professoresTurma));
     } catch (err) {
       setMsgConvidado(err instanceof Error ? err.message : 'Não consegui convidar.');
@@ -779,18 +923,18 @@ export default function App() {
       <article key={p.id} className="cartao-envio">
         <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}{' '}
         <span className="selo-inline">
-          {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
+          {p.status === 'avaliado' ? '✓ avaliado' : p.status === 'enviado' ? ' enviado' : ' rascunho'}
         </span>
         {p.feedback && <p className="muted">Feedback: {p.feedback}</p>}
         {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
           <p>
             <button type="button" className="btn" onClick={() => void abrirZip(p.arquivo_url as string)}>
-              📦 Baixar zip do projeto
+              <Icone nome="box" /> Baixar zip do projeto
             </button>
           </p>
         )}
         {p.arquivo_url?.startsWith('local:') && (
-          <p className="muted">📦 Zip: {p.arquivo_url.slice(6)} (enviado em modo local)</p>
+          <p className="muted"> Zip: {p.arquivo_url.slice(6)} (enviado em modo local)</p>
         )}
         <details>
           <summary>Ver código</summary>
@@ -870,10 +1014,22 @@ export default function App() {
             className="cartao-login"
             onSubmit={(e) => void (ehProfessor ? entrarProfessorForm(e) : entrarAlunoForm(e))}
           >
-            <div className="login-cabeca">
-              <div className="login-robo" aria-hidden>
-                <RoboMarca />
+            <div className="login-lado">
+              <RoboIlustracao />
+              <h2 className="login-chamada">
+                Aprenda a programar.
+                <br />
+                De verdade.
+              </h2>
+              <p className="login-sub">
+                Da Nebula no navegador ao Java do robô, no seu ritmo e com projetos de verdade.
+              </p>
+              <div className="login-logo-time">
+                <LogoAsimov />
               </div>
+            </div>
+            <div className="login-form">
+            <div className="login-cabeca">
               <span className="login-selo">ASIMOV FTC #21081</span>
               <h1 style={{ marginTop: '0.8rem' }}>{ehProfessor ? 'Área do professor' : 'Entrar'}</h1>
               <p className="muted">
@@ -935,17 +1091,13 @@ export default function App() {
             >
               {modoCadastro ? 'Já tenho conta: entrar' : 'Primeira vez? Criar conta'}
             </button>
-            <div className="login-marca-time">
-              <LogoAsimov />
-              <p>
-                Escola de programação da <strong>Asimov FTC #21081</strong> · Londrina, PR
-              </p>
-            </div>
+            
             {!temSupabase && (
               <p className="muted" style={{ fontSize: '0.85rem' }}>
                 Modo local (mock): configure o Supabase para contas reais: ver SUPABASE.md.
               </p>
             )}
+          </div>
           </form>
         </main>
       ) : vista === 'professor' && ehProf ? (
@@ -993,7 +1145,7 @@ export default function App() {
                       className={`aba-aluno${!alunoSelId ? ' ativa' : ''}`}
                       onClick={() => setAlunoSelId(null)}
                     >
-                      <span className="aba-avatar">👥</span>
+                      <span className="aba-avatar"><Icone nome="users" /></span>
                       <span className="aba-texto">
                         <strong>Visão geral</strong>
                         <small>turma toda</small>
@@ -1072,11 +1224,11 @@ export default function App() {
                                 <span style={{ width: `${ls.length ? (feitas / ls.length) * 100 : 0}%` }} />
                               </span>
                               <span className="selo-inline">
-                                {feito ? '✅ concluído' : feitas > 0 ? `${feitas}/${ls.length} lições` : 'não iniciado'}
+                                {feito ? (<><Icone nome="check" /> concluído</>) : feitas > 0 ? `${feitas}/${ls.length} lições` : 'não iniciado'}
                               </span>
                               {!!alunoSel.progresso[`${m.id}-quiz`] && (
                                 <span className="selo-inline" title="Quiz concluído">
-                                  🧠 quiz
+                                  Quiz ✓
                                 </span>
                               )}
                             </div>
@@ -1102,7 +1254,7 @@ export default function App() {
                           style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
                         />
                         <button type="button" className="btn" onClick={exportarCsvTurma}>
-                          ⬇ Exportar CSV
+                          <Icone nome="download" /> Exportar CSV
                         </button>
                       </div>
                       <ul>
@@ -1175,9 +1327,9 @@ export default function App() {
 
           {licaoDetalhe.desafio && (
             <section className="cartao-desafio">
-              <h2>🎯 Mini-desafio desta lição</h2>
+              <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
               <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
-              {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir a lição.</p>}
+              {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
               {desafioStatus === 'falhou' && (
                 <p className="erro-form">Ainda não: compare a saída no terminal com o enunciado e tente de novo.</p>
               )}
@@ -1210,11 +1362,11 @@ export default function App() {
                   disabled={executando}
                   onClick={() => void rodarComo(entradaTexto)}
                 >
-                  {executando ? 'Rodando…' : '▶ Rodar'}
+                  {executando ? 'Rodando…' : (<><Icone nome="play" /> Rodar</>)}
                 </button>
                 {licaoDetalhe.desafio && (
                   <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
-                    🎯 Verificar mini-desafio
+                    <Icone nome="target" /> Verificar mini-desafio
                   </button>
                 )}
               </div>
@@ -1293,9 +1445,9 @@ export default function App() {
                   <span className="licao-numero">{feita ? '✓' : idx + 1}</span>
                   <span className="licao-texto">
                     <strong>{l.titulo}</strong>
-                    <small>{l.desafio ? '🎯 com mini-desafio verificável' : 'leitura + prática no editor'}</small>
+                    <small>{l.desafio ? ' com mini-desafio verificável' : 'leitura + prática no editor'}</small>
                   </span>
-                  <span className="licao-seta">{travada ? '🔒' : '→'}</span>
+                  <span className="licao-seta">{travada ? <Icone nome="lock" /> : '→'}</span>
                 </button>
               );
             })}
@@ -1330,11 +1482,11 @@ export default function App() {
                   disabled={executando}
                   onClick={() => void rodarComo(entradaTexto)}
                 >
-                  {executando ? 'Rodando…' : '▶ Rodar'}
+                  {executando ? 'Rodando…' : (<><Icone nome="play" /> Rodar</>)}
                 </button>
                 {moduloAtual.desafio && (
                   <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafio()}>
-                    🎯 Verificar desafio
+                    <Icone nome="target" /> Verificar desafio
                   </button>
                 )}
               </div>
@@ -1370,7 +1522,7 @@ export default function App() {
           </p>
           {['m08', 'm09', 'm10', 'm11', 'm12'].includes(moduloAtual.id) && (
             <div className="campo">
-              <label htmlFor="zip-projeto">📦 Zip do projeto (VS Code): anexa ao salvar/enviar</label>
+              <label htmlFor="zip-projeto"> Zip do projeto (VS Code): anexa ao salvar/enviar</label>
               <input
                 id="zip-projeto"
                 type="file"
@@ -1386,13 +1538,13 @@ export default function App() {
           )}
           <div className="linha-acoes">
             <button type="button" className="btn" onClick={() => void salvarProjeto(false)}>
-              💾 Salvar rascunho
+              <Icone nome="save" /> Salvar rascunho
             </button>
             <button type="button" className="btn" onClick={() => void salvarProjeto(true)}>
-              📥 Enviar Big Project
+              <Icone nome="send" /> Enviar Big Project
             </button>
             <button type="button" className="btn btn-primario" onClick={() => void concluirModulo()}>
-              ✓ Concluir módulo
+              <Icone nome="check" /> Concluir módulo
             </button>
           </div>
           {msgProjeto && <p aria-live="polite">{msgProjeto}</p>}
@@ -1402,9 +1554,9 @@ export default function App() {
 
               {moduloAtual.desafio && (
                 <section className="cartao-desafio">
-                  <h2>🎯 Desafio do módulo</h2>
+                  <h2><Icone nome="target" /> Desafio do módulo</h2>
                   <p>{partesRicas(moduloAtual.desafio.enunciado)}</p>
-                  {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir o módulo.</p>}
+                  {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir o módulo.</p>}
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>
                   )}
@@ -1414,7 +1566,7 @@ export default function App() {
                 key={moduloAtual.id}
                 moduloId={moduloAtual.id}
                 jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
-                aoConcluir={() => void salvarQuiz(moduloAtual.id)}
+                aoConcluir={(n) => { if (n >= 2) void salvarQuiz(moduloAtual.id); }}
               />
             </aside>
           </div>
@@ -1424,7 +1576,7 @@ export default function App() {
           <section className="hero">
             <div className="hero-texto">
               <span className="hero-selo">SUA TRILHA · NO SEU RITMO</span>
-              <h1>Olá, {nomeExibido}! 👋</h1>
+              <h1>Olá, {nomeExibido}! </h1>
               <p>
                 {ehProf && !ehAlunoLocal
                   ? 'Você entrou como professor. Use o Painel do professor para criar turmas e acompanhar o progresso.'
@@ -1432,20 +1584,28 @@ export default function App() {
               </p>
               {!(ehProf && !ehAlunoLocal) && (
                 <>
-                  <div
-                    className="barra-trilha"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={MODULOS.length}
-                    aria-valuenow={concluidos}
-                    aria-label={`${concluidos} de ${MODULOS.length} módulos concluídos`}
-                  >
-                    <div style={{ width: `${MODULOS.length ? (concluidos / MODULOS.length) * 100 : 0}%` }} />
-                  </div>
-                  <p style={{ marginTop: '0.5rem', fontSize: '0.88rem' }}>
+                  <p style={{ marginTop: '0.9rem', fontSize: '0.92rem', fontWeight: 800 }}>
                     {concluidos}/{MODULOS.length} módulos concluídos
                   </p>
-                  {streakDias >= 2 && <p className="hero-streak">🔥 {streakDias} dias seguidos de atividade</p>}
+                  {streakDias >= 2 && <p className="hero-streak"><Icone nome="flame" /> {streakDias} dias seguidos de atividade</p>}
+                  {(() => {
+                    const feitas = MODULOS.flatMap((m) =>
+                      licoesDe(m.id).map((l, i) => ({ m, l, i })).filter((x) => progresso[x.l.id]),
+                    );
+                    if (!feitas.length) return null;
+                    return (
+                      <button
+                        type="button"
+                        className="btn btn-revisao"
+                        onClick={() => {
+                          const s = feitas[Math.floor(Math.random() * feitas.length)];
+                          abrirLicao(s.m, s.i);
+                        }}
+                      >
+                        ↻ Revisão relâmpago
+                      </button>
+                    );
+                  })()}
                 </>
               )}
               {conquistas.length > 0 && (
@@ -1458,24 +1618,34 @@ export default function App() {
                 </div>
               )}
             </div>
-            <div className="hero-robo" aria-hidden>
-              <RoboMarca />
-            </div>
-          </section>
+            <div className="anel-caixa" aria-hidden="true">
+            <svg className="anel" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" className="anel-trilho" />
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                className="anel-valor"
+                strokeDasharray={2 * Math.PI * 52}
+                strokeDashoffset={2 * Math.PI * 52 * (1 - (MODULOS.length ? concluidos / MODULOS.length : 0))}
+              />
+            </svg>
+            <span className="anel-texto">{MODULOS.length ? Math.round((concluidos / MODULOS.length) * 100) : 0}%</span>
+          </div></section>
           {concluidos === MODULOS.length && MODULOS.length > 0 && (
             <section className="cartao-certificado">
               <div className="cert-robo" aria-hidden>
                 <RoboMarca />
               </div>
               <div>
-                <h2 style={{ marginTop: 0 }}>🏆 Trilha concluída!</h2>
+                <h2 style={{ marginTop: 0 }}><Icone nome="trophy" /> Trilha concluída!</h2>
                 <p>
                   Certificado de conclusão da trilha Nebula (M01 a M12) para <strong>{nomeExibido}</strong>, em{' '}
                   {new Date().toLocaleDateString('pt-BR')}.
                 </p>
                 <p className="muted">Da Nebula ao Java da FTC: build, test, fail, learn, rebuild.</p>
                 <button type="button" className="btn btn-primario" onClick={() => window.print()}>
-                  🖨️ Imprimir certificado
+                  <Icone nome="printer" /> Imprimir certificado
                 </button>
               </div>
             </section>
@@ -1504,7 +1674,7 @@ export default function App() {
                     </span>
                   )}
                   <span className="selo">
-                    {feito ? '✅ concluído' : travado ? '🔒 conclua o anterior' : '▶ continuar'}
+                    {feito ? (<><Icone nome="check" /> concluído</>) : travado ? (<><Icone nome="lock" /> conclua o anterior</>) : (<><Icone nome="play" /> continuar</>)}
                   </span>
                 </button>
               );
@@ -1518,10 +1688,10 @@ export default function App() {
                 {projetos.map((p) => (
                   <li key={p.id}>
                     <strong>{tituloModulo(p.modulo_id)}</strong>: {p.titulo}:{' '}
-                    {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
+                    {p.status === 'avaliado' ? '✓ avaliado' : p.status === 'enviado' ? ' enviado' : ' rascunho'}
                     {p.feedback ? ` · Professor: “${p.feedback}”` : ''}
                     {p.arquivo_url
-                      ? ` · 📦 ${p.arquivo_url.startsWith('local:') ? p.arquivo_url.slice(6) : 'zip anexado'}`
+                      ? ` ·  ${p.arquivo_url.startsWith('local:') ? p.arquivo_url.slice(6) : 'zip anexado'}`
                       : ''}
                   </li>
                 ))}

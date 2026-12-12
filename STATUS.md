@@ -37,6 +37,7 @@ Atualizado em 12 dez 2026. Site no ar: https://mewplush.github.io/asimov-coding-
 | API Supabase: RPC `validar_codigo_turma` | PASSOU | Código inválido volta lista vazia, sem erro |
 | API Supabase: bucket `projetos` e coluna `arquivo_url` | PASSOU | Bucket existe (sonda retorna `Object not found` dentro dele); migration 0002 aplicada após o fix `nome` para `name` |
 | E2E no site real (após a 0003): professor, turma, aluno, lição, Big Project, feedback e zip | PASSOU | Professor criou a turma MVP Teste (ASIMOV-5H83NK); aluno concluiu a lição 1 do M01 e enviou o Big Project; professor avaliou com feedback e o aluno viu; zip de teste subiu pelo Storage e baixou pelo botão do painel (HTTP 200, 137 bytes) |
+| Quiz com nota mínima (E2E aluno) | PASSOU | 1/3 acertos barrou com "Tentar de novo" e não salvou; 3/3 salvou e persistiu após reload |
 
 ## Bloqueio resolvido e pendência nova
 
@@ -88,6 +89,12 @@ apagado em Storage junto.
   progresso, e certificado de conclusão quando a trilha inteira fecha.
 - Painel do professor: busca de aluno, exportar CSV da turma e convite de
   co-professor por e-mail (requer a migration 0004).
+- Redesign editorial completo (referências Duolingo, Khan Academy,
+  freeCodeCamp e Brilliant): fontes Baloo 2 e Nunito, botões sólidos com
+  sombra de pressão, ícones SVG próprios no lugar dos emojis da interface,
+  login dividido com ilustração do robô e anel de progresso no hero.
+- Quiz com nota mínima (2 de 3 para salvar, com tentar de novo) e botão
+  Revisão relâmpago no dashboard sorteando uma lição já concluída.
 
 ## Melhorias sugeridas (priorizadas)
 
