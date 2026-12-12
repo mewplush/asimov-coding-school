@@ -6,7 +6,7 @@ const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 function configValida(u?: string, k?: string): boolean {
   if (!u || !k) return false;
   if (u.includes('SEU-PROJETO') || k.includes('SUA-CHAVE')) return false;
-  // Chave secreta (sb_secret_) NUNCA vai para o frontend — ela vasaria no
+  // Chave secreta (sb_secret_) NUNCA vai para o frontend: ela vasaria no
   // bundle. Use a publishable/anon (sb_publishable_… ou eyJ…) da mesma página.
   if (k.startsWith('sb_secret_')) {
     console.warn('[Asimov] VITE_SUPABASE_ANON_KEY parece ser a chave SECRETA (sb_secret_). Troque pela publishable/anon em Project Settings → API. App no modo local por segurança.');
@@ -152,6 +152,7 @@ export interface Turma {
   id: string;
   nome: string;
   codigo_convite: string;
+  professor_id: string;
 }
 
 export async function criarTurma(professorId: string, nome: string): Promise<Turma> {
@@ -160,7 +161,7 @@ export async function criarTurma(professorId: string, nome: string): Promise<Tur
   const { data, error } = await sb
     .from('turmas')
     .insert({ professor_id: professorId, nome, codigo_convite: codigo })
-    .select('id,nome,codigo_convite')
+    .select('id,nome,codigo_convite,professor_id')
     .single();
   if (error) throw error;
   return data as Turma;
@@ -168,13 +169,51 @@ export async function criarTurma(professorId: string, nome: string): Promise<Tur
 
 export async function minhasTurmas(professorId: string): Promise<Turma[]> {
   const sb = exigirCliente();
+  // RPC da migration 0004 enxerga turmas onde sou dono OU co-professor.
+  const { data: rpcData, error: rpcErr } = await sb.rpc('minhas_turmas');
+  if (!rpcErr && rpcData) return rpcData as Turma[];
   const { data, error } = await sb
     .from('turmas')
-    .select('id,nome,codigo_convite')
+    .select('id,nome,codigo_convite,professor_id')
     .eq('professor_id', professorId)
     .order('criada_em', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Turma[];
+}
+
+export interface ProfessorDaTurma {
+  professor_id: string;
+  apelido: string;
+  papel: string;
+  desde: string;
+}
+
+/** Dono + co-professores da turma (RPC da migration 0004). */
+export async function listarProfessoresTurma(turmaId: string): Promise<ProfessorDaTurma[]> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.rpc('listar_professores_turma', { p_turma: turmaId });
+  if (error) throw error;
+  return (data ?? []) as ProfessorDaTurma[];
+}
+
+/** Dono convida outro professor pelo e-mail da conta dele. Retorna o apelido do convidado. */
+export async function convidarProfessor(turmaId: string, email: string): Promise<string> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.rpc('convidar_professor', { p_turma: turmaId, p_email: email.trim() });
+  if (error) throw error;
+  return String(data ?? '');
+}
+
+/** Datas (YYYY-MM-DD) de atividade do aluno a partir de progresso.atualizado_em. */
+export async function datasProgresso(alunoId: string): Promise<string[]> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.from('progresso').select('atualizado_em').eq('aluno_id', alunoId);
+  if (error) throw error;
+  const dias = new Set<string>();
+  for (const linha of (data ?? []) as { atualizado_em: string }[]) {
+    if (linha.atualizado_em) dias.add(linha.atualizado_em.slice(0, 10));
+  }
+  return [...dias];
 }
 
 export interface AlunoDaTurma {

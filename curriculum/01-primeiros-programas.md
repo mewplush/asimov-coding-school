@@ -1,4 +1,4 @@
-# Módulo 01 — Primeiros programas
+# Módulo 01: Primeiros programas
 
 **Objetivo:** escrever e rodar os primeiros programas em Nebula, entendendo
 saída, comentários, variáveis e tipos básicos.
@@ -7,12 +7,12 @@ saída, comentários, variáveis e tipos básicos.
 
 ## Aulas
 
-1. **O que é programar / por que robôs obedecem código** — sequência de instruções; o ciclo build→test→fail→learn→rebuild.
-2. **Primeiro programa** — `falar("...")`, comentários `#`, rodar no editor.
-3. **Variáveis** — `declarar nome = valor`, nomear bem (teleporte de `x` proibido: nomes contam história).
-4. **Tipos básicos** — `inteiro`, `real`, `texto`, `booleano`, `nulo`; `tipo()` como detector.
-5. **Texto e interpolação** — concatenação com `+` e `"${nome} ${a + b}"`.
-6. **Entrada de dados** — `entrada()`.
+1. **O que é programar / por que robôs obedecem código**: sequência de instruções; o ciclo build→test→fail→learn→rebuild.
+2. **Primeiro programa**: `falar("...")`, comentários `#`, rodar no editor.
+3. **Variáveis**: `declarar nome = valor`, nomear bem (teleporte de `x` proibido: nomes contam história).
+4. **Tipos básicos**: `inteiro`, `real`, `texto`, `booleano`, `nulo`; `tipo()` como detector.
+5. **Texto e interpolação**: concatenação com `+` e `"${nome} ${a + b}"`.
+6. **Entrada de dados**: `entrada()`.
 
 ## Oficina guiada
 
@@ -21,7 +21,7 @@ saída, comentários, variáveis e tipos básicos.
 ## Erros comuns ensinados
 
 - Esquecer aspas num texto (`falar(oi)` → nome não declarado).
-- `=` (atribuição) vs `==` (comparação) — prévia do módulo 02.
+- `=` (atribuição) vs `==` (comparação): prévia do módulo 02.
 - Nome com acento/espaço inválido; acentos funcionam nos *valores*, identificadores são ASCII.
 
 ## Big Project → [Diário de bordo do robô](big-projects.md#m01)

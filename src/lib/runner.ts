@@ -1,6 +1,6 @@
 // Runner Nebula no browser: Web Worker + rustneb compilado para WebAssembly
-// (public/nebwasm/, gerado do crate nebwasm — ver WASM.md). O worker roda
-// fora da thread principal: loop infinito do aluno não trava a página —
+// (public/nebwasm/, gerado do crate nebwasm: ver WASM.md). O worker roda
+// fora da thread principal: loop infinito do aluno não trava a página:
 // o timeout mata o worker e um novo é criado na próxima execução.
 
 export interface ResultadoExecucao {
@@ -57,7 +57,7 @@ function chamar(tipo: 'executar' | 'diagnosticar', codigo: string, entrada = '',
       // Loop infinito: mata o worker travado e o recria na próxima chamada.
       worker?.terminate();
       worker = null;
-      rejeitar(new Error('Tempo limite excedido (15s) — provável loop infinito. Execução interrompida.'));
+      rejeitar(new Error('Tempo limite excedido (15s): provável loop infinito. Execução interrompida.'));
     }, timeoutMs);
     pendente = { id, resolver, rejeitar, timer };
     w.postMessage({ id, tipo, codigo, entrada });

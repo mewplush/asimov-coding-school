@@ -1,4 +1,4 @@
-# Módulo 07 — Classes e objetos
+# Módulo 07: Classes e objetos
 
 **Objetivo:** modelar entidades do robô como classes com estado e comportamento.
 
@@ -6,12 +6,12 @@
 
 ## Aulas
 
-1. **Classes vs objetos** — a planta vs o robô construído; `classe Robo`.
-2. **`construtor(esse, ...)`** — inicializar estado; `esse` implícito nos métodos.
-3. **Métodos e campos** — `esse.posicao`, `esse.bateria`; ler/escrever campo é `esse.campo`.
-4. **Método especial de texto** — `funcao texto usando (esse) -> texto`: converter objeto em texto com `falar()` e `"${robo}"`.
-5. **Tipos anotados em campos** — `: inteiro`, `: texto`... e o que a anotação cobra na chamada.
-6. **Composição** — um `Robo` que *tem* sensores (objetos dentro de objetos).
+1. **Classes vs objetos**: a planta vs o robô construído; `classe Robo`.
+2. **`construtor(esse, ...)`**: inicializar estado; `esse` implícito nos métodos.
+3. **Métodos e campos**: `esse.posicao`, `esse.bateria`; ler/escrever campo é `esse.campo`.
+4. **Método especial de texto**: `funcao texto usando (esse) -> texto`: converter objeto em texto com `falar()` e `"${robo}"`.
+5. **Tipos anotados em campos**: `: inteiro`, `: texto`... e o que a anotação cobra na chamada.
+6. **Composição**: um `Robo` que *tem* sensores (objetos dentro de objetos).
 
 ## Oficina guiada
 
@@ -21,7 +21,7 @@ diferentes com a mesma classe.
 
 ## Erros comuns ensinados
 
-- Esquecer `esse.` no campo (vira variável nova — e o LSP aponta).
+- Esquecer `esse.` no campo (vira variável nova: e o LSP aponta).
 - Método que lê campo sem passar pelo `esse.` do objeto certo.
 - Esperar que dois objetos dividam estado (são instâncias separadas!).
 

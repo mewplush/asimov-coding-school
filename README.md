@@ -1,14 +1,14 @@
 # Asimov Coding School
 
 Escola de programação da **Asimov FTC #21081** (Londrina, PR) para jovens
-brasileiros aprenderem a programar — começando em **Nebula** (rápido, em
+brasileiros aprenderem a programar: começando em **Nebula** (rápido, em
 português, roda no browser) e **transferindo pro Java**, a linguagem real dos
 robôs FTC. A Nebula é a ponte; o destino é o código que vai pro robô.
 
-> *"Intensity distorts time."* — quando estamos totalmente comprometidos com um
+> *"Intensity distorts time."*: quando estamos totalmente comprometidos com um
 > processo, horas viram minutos. Talento é só parte da equação: o que
 > controlamos é o esforço. Construímos, testamos, falhamos, aprendemos,
-> reconstruímos — com intensidade e propósito.
+> reconstruímos: com intensidade e propósito.
 
 O aluno chega aqui depois de já conhecer a Asimov e escolher a área de
 programação. Sem páginas institucionais: **conta → mapa da trilha → lições**,
@@ -16,13 +16,14 @@ no seu ritmo, com Big Projects enviados ao professor ao fim de cada módulo.
 
 ## Repositório
 
-- [`DESIGN.md`](DESIGN.md) — arquitetura do app (stack, design system, contas Supabase,
+- [`DESIGN.md`](DESIGN.md): arquitetura do app (stack, design system, contas Supabase,
   painel do professor, fases VS Code)
-- [`curriculum/`](curriculum/00-mapa-da-trilha.md) — o roteiro do curso, módulo a módulo
+- [`curriculum/`](curriculum/00-mapa-da-trilha.md): o roteiro do curso, módulo a módulo
+- [`STATUS.md`](STATUS.md): estado do MVP, testes executados, bloqueio atual (migration 0003) e roadmap
 
 ## Status
 
-🚧 App em construção — já no ar no repo:
+🚧 App em construção: já no ar no repo:
 
 - **App web** (Vite + React + TypeScript): login por código de turma +
   apelido/senha, trilha M01–M12 em **67 lições** com mini-desafios verificáveis
@@ -35,12 +36,13 @@ no seu ritmo, com Big Projects enviados ao professor ao fim de cada módulo.
   progresso sincronizado, Big Projects com feedback do professor no painel.
   Sem configuração, roda em modo local (mock em `localStorage`).
 - **Currículo testado**: `scripts/teste-curriculo.mjs` roda o código inicial e a
-  solução de referência de cada desafio (M01–M11) no WASM — 33 verificações.
+  solução de referência de cada desafio (M01–M11) no WASM: suíte completa verde.
 - **Publicação**: GitHub Pages via Actions (`.github/workflows/deploy.yml`);
   URL/chave publishable do Supabase entram pelas Variables do repo.
 
-✅ Supabase configurado (SQL inicial rodado + "Confirm email" desligado) e
-Variables do GitHub cadastradas. Próximo passo operacional: cadastrar o
-professor, criar a turma e liberar o código pros alunos.
+Supabase: migrations 0001, 0002 e 0003 rodadas (E2E de produção verde);
+**0004 pendente** (co-professores por convite, ver STATUS.md).
+Variables do GitHub cadastradas. Próximo passo: rodar a 0004, testar o
+convite com uma segunda conta de professor e abrir a turma piloto.
 
-Valores: intensidade, disciplina e melhoria contínua — esforço acima de talento.
+Valores: intensidade, disciplina e melhoria contínua: esforço acima de talento.

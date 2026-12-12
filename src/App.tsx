@@ -24,7 +24,11 @@ import {
   minhasConquistas,
   enviarZipProjeto,
   urlZipProjeto,
+  listarProfessoresTurma,
+  convidarProfessor,
+  datasProgresso,
   apelidoValido,
+  type ProfessorDaTurma,
   type Perfil,
   type Turma,
   type AlunoDaTurma,
@@ -32,6 +36,7 @@ import {
 } from './lib/supabase';
 import { executarNebula, type ResultadoExecucao } from './lib/runner';
 import { LICOES, type Licao } from './data/licoes';
+import { QUIZ } from './data/quizzes';
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
@@ -92,6 +97,99 @@ function LogoAsimov({ className }: { className?: string }) {
   return <img className={className} src={LOGO_ASIMOV} alt="Logo oficial da Asimov FTC #21081" />;
 }
 
+function QuizDoModulo({
+  moduloId,
+  jaConcluido,
+  aoConcluir,
+}: {
+  moduloId: string;
+  jaConcluido: boolean;
+  aoConcluir: () => void;
+}) {
+  const perguntas = QUIZ[moduloId] ?? [];
+  const [idx, setIdx] = useState(0);
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  const [acertos, setAcertos] = useState(0);
+  const [terminou, setTerminou] = useState(false);
+  if (!perguntas.length) return null;
+  if (jaConcluido && !terminou) {
+    return (
+      <section className="cartao-desafio quiz">
+        <h2>🧠 Quiz do módulo</h2>
+        <p className="ok-msg">✅ Quiz concluído. Bom trabalho!</p>
+      </section>
+    );
+  }
+  const p = perguntas[idx];
+  const ultima = idx + 1 === perguntas.length;
+  function responder(i: number) {
+    if (escolhida !== null) return;
+    setEscolhida(i);
+    const total = acertos + (i === p.correta ? 1 : 0);
+    setAcertos(total);
+    if (ultima) {
+      setTerminou(true);
+      aoConcluir();
+    }
+  }
+  return (
+    <section className="cartao-desafio quiz">
+      <h2>🧠 Quiz do módulo</h2>
+      {!terminou ? (
+        <>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Pergunta {idx + 1} de {perguntas.length}
+          </p>
+          <p>
+            <strong>{partesRicas(p.pergunta)}</strong>
+          </p>
+          <div className="quiz-opcoes">
+            {p.opcoes.map((op, i) => {
+              const certa = escolhida !== null && i === p.correta;
+              const errada = escolhida === i && i !== p.correta;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`quiz-opcao${certa ? ' certa' : ''}${errada ? ' errada' : ''}`}
+                  disabled={escolhida !== null}
+                  onClick={() => responder(i)}
+                >
+                  {partesRicas(op)}
+                </button>
+              );
+            })}
+          </div>
+          {escolhida !== null && (
+            <>
+              <p className={escolhida === p.correta ? 'ok-msg' : 'erro-form'}>
+                {escolhida === p.correta ? '✅ Isso aí!' : '❌ Não foi dessa vez.'} {p.explicacao}
+              </p>
+              {!ultima && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setIdx(idx + 1);
+                    setEscolhida(null);
+                  }}
+                >
+                  Próxima pergunta →
+                </button>
+              )}
+            </>
+          )}
+        </>
+      ) : (
+        <p className="ok-msg">
+          Quiz concluído: {acertos}/{perguntas.length} acertos.{' '}
+          {acertos === perguntas.length ? 'Perfeito! 🏆' : 'Bom trabalho: revise os erros e siga em frente!'}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -125,13 +223,29 @@ function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string
   return <div ref={ref} className="editor-caixa" aria-label="Editor de código" />;
 }
 
+/** Dias seguidos de atividade (estilo Duolingo): conta para trás de hoje (ou ontem). */
+function diasSeguidos(datas: string[]): number {
+  const conjunto = new Set(datas);
+  const hoje = new Date();
+  const chave = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const cursor = new Date(hoje);
+  if (!conjunto.has(chave(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let total = 0;
+  while (conjunto.has(chave(cursor))) {
+    total++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return total;
+}
+
 function faseAtual(progresso: Progresso): string {
   for (const m of MODULOS) {
     if (!progresso[m.id]) {
       const ls = LICOES[m.id] ?? [];
       const feitas = ls.filter((l) => progresso[l.id]).length;
       const sufixo = feitas > 0 ? ` (${feitas}/${ls.length} lições)` : '';
-      return `${m.numero} — ${m.titulo}${sufixo}`;
+      return `${m.numero}: ${m.titulo}${sufixo}`;
     }
   }
   return 'Trilha concluída 🎉';
@@ -183,7 +297,7 @@ function renderTextoLicao(texto: string) {
 
 function tituloModulo(moduloId: string): string {
   const m = MODULOS.find((x) => x.id === moduloId);
-  return m ? `${m.numero} — ${m.titulo}` : moduloId;
+  return m ? `${m.numero}: ${m.titulo}` : moduloId;
 }
 
 export default function App() {
@@ -216,6 +330,7 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erroForm, setErroForm] = useState('');
+  const [erroSessao, setErroSessao] = useState('');
 
   const [turmas, setTurmas] = useState<Turma[]>([]);
   const [nomeTurma, setNomeTurma] = useState('');
@@ -226,21 +341,35 @@ export default function App() {
 
   const [projetos, setProjetos] = useState<ProjetoLocal[]>([]);
   const [conquistas, setConquistas] = useState<string[]>([]);
+  const [diasAtividade, setDiasAtividade] = useState<string[]>([]);
+  const [professoresTurma, setProfessoresTurma] = useState<ProfessorDaTurma[]>([]);
+  const [emailConvidado, setEmailConvidado] = useState('');
+  const [msgConvidado, setMsgConvidado] = useState('');
+  const [buscaAluno, setBuscaAluno] = useState('');
 
   const ehAlunoLocal = !temSupabase && sessaoLocal?.papel !== 'professor';
 
   const carregarSessaoSupabase = useCallback(async (userId: string) => {
-    const p = await carregarPerfil(userId);
-    setPerfil(p);
-    if (p?.papel === 'aluno') {
-      const prog = await carregarProgresso(userId).catch(() => ({} as Progresso));
-      setProgresso(prog);
-      const [proj, conqu] = await Promise.all([
-        meusProjetos(userId).catch(() => [] as ProjetoEnvio[]),
-        minhasConquistas(userId).catch(() => [] as string[]),
-      ]);
-      setProjetos(proj);
-      setConquistas(conqu);
+    try {
+      const p = await carregarPerfil(userId);
+      setPerfil(p);
+      setErroSessao('');
+      if (p?.papel === 'aluno') {
+        const prog = await carregarProgresso(userId).catch(() => ({} as Progresso));
+        setProgresso(prog);
+        const [proj, conqu] = await Promise.all([
+          meusProjetos(userId).catch(() => [] as ProjetoEnvio[]),
+          minhasConquistas(userId).catch(() => [] as string[]),
+        ]);
+        setProjetos(proj);
+        setConquistas(conqu);
+        datasProgresso(userId).then(setDiasAtividade).catch(() => undefined);
+      }
+    } catch (err) {
+      console.error('[Asimov] falha ao carregar sessão:', err);
+      setErroSessao(
+        'Não consegui carregar seu perfil no servidor (erro de conexão ou de permissão no banco). Seus dados locais estão salvos no aparelho: tente sair e entrar de novo.',
+      );
     }
   }, []);
 
@@ -266,11 +395,13 @@ export default function App() {
       setProgresso(lerLS<Progresso>('asimov.progresso', {}));
       setProjetos(lerLS<ProjetoLocal[]>('asimov.projetos', []));
       setConquistas(lerLS<string[]>('asimov.conquistas', []));
+      setDiasAtividade(lerLS<string[]>('asimov.dias', []));
     }
   }, []);
 
   const alunoIdAtual = perfil?.papel === 'aluno' ? perfil.id : null;
   const concluidos = useMemo(() => Object.values(progresso).filter(Boolean).length, [progresso]);
+  const streakDias = diasSeguidos(diasAtividade);
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
   const ehProf =
@@ -282,8 +413,12 @@ export default function App() {
     setOcupado(true);
     try {
       if (temSupabase) {
-        if (modoCadastro) await cadastrarAluno(codigoTurma, apelido, senha);
-        else await entrarAluno(codigoTurma, apelido, senha);
+        const u = modoCadastro
+          ? await cadastrarAluno(codigoTurma, apelido, senha)
+          : await entrarAluno(codigoTurma, apelido, senha);
+        // Recarrega o perfil explicitamente: o evento de auth pode disparar
+        // antes de perfil/matrícula existirem no cadastro novo.
+        if (u) await carregarSessaoSupabase(u.id);
       } else {
         const cod = codigoTurma.trim().toUpperCase();
         const ap = apelido.trim().toLowerCase();
@@ -311,8 +446,11 @@ export default function App() {
     setOcupado(true);
     try {
       if (temSupabase) {
-        if (ehProfessor && modoCadastro) await cadastrarProfessor(email, senha, apelido);
-        else await entrarProfessor(email, senha);
+        const u =
+          ehProfessor && modoCadastro
+            ? await cadastrarProfessor(email, senha, apelido)
+            : await entrarProfessor(email, senha);
+        if (u) await carregarSessaoSupabase(u.id);
       } else {
         // Modo local: painel vazio só pra demo da UI (turmas reais exigem Supabase).
         const nome = (apelido.trim() || email.split('@')[0] || 'professor').toLowerCase();
@@ -336,6 +474,10 @@ export default function App() {
     localStorage.removeItem('asimov.sessao');
     setSessaoLocal(null);
     setPerfil(null);
+    setErroSessao('');
+    setEhProfessor(false);
+    setModoCadastro(false);
+    setLicaoAtual(null);
     setModuloAtual(null);
     setVista('trilha');
   }
@@ -394,7 +536,7 @@ export default function App() {
             caminhoZip = await enviarZipProjeto(alunoIdAtual, moduloAtual.id, arquivoZip);
             zipMsg = ` 📦 ${arquivoZip.name} anexado.`;
           } catch {
-            zipMsg = ' ⚠️ Não consegui anexar o zip (bucket/migration 0002 pendente) — salvei só o código.';
+            zipMsg = ' ⚠️ Não consegui anexar o zip (bucket/migration 0002 pendente): salvei só o código.';
           }
         }
         salvo = await salvarProjetoEnvio({
@@ -454,12 +596,35 @@ export default function App() {
     setDesafioStatus(ok ? 'passou' : 'falhou');
   }
 
+  function registrarDiaHoje() {
+    const agora = new Date();
+    const chave = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+    setDiasAtividade((prev) => (prev.includes(chave) ? prev : [...prev, chave]));
+    if (!temSupabase) {
+      const dias = lerLS<string[]>('asimov.dias', []);
+      if (!dias.includes(chave)) salvarLS('asimov.dias', [...dias, chave]);
+    }
+  }
+
+  async function salvarQuiz(moduloId: string) {
+    const chave = `${moduloId}-quiz`;
+    const novo = { ...progresso, [chave]: true };
+    setProgresso(novo);
+    registrarDiaHoje();
+    if (temSupabase && alunoIdAtual) {
+      await salvarProgresso(alunoIdAtual, chave).catch(() => undefined);
+    } else if (!temSupabase) {
+      salvarLS('asimov.progresso', novo);
+    }
+  }
+
   async function concluirLicao() {
     if (!licaoAtual) return;
     const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
     if (!licao) return;
     const novo = { ...progresso, [licao.id]: true };
     setProgresso(novo);
+    registrarDiaHoje();
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, licao.id).catch(() => undefined);
     } else if (!temSupabase) {
@@ -502,6 +667,7 @@ export default function App() {
     if (!moduloAtual) return;
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
+    registrarDiaHoje();
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, moduloAtual.id).catch(() => undefined);
     } else if (!temSupabase) {
@@ -523,8 +689,11 @@ export default function App() {
 
   async function abrirTurma(t: Turma) {
     setTurmaSel(t);
+    setBuscaAluno('');
+    setMsgConvidado('');
     setAlunos(await alunosDaTurma(t.id).catch(() => []));
     setEnviosTurma(await projetosDaTurma(t.id).catch(() => []));
+    setProfessoresTurma(await listarProfessoresTurma(t.id).catch(() => []));
   }
 
   async function novaTurma(e: React.FormEvent) {
@@ -535,6 +704,37 @@ export default function App() {
       setNomeTurma('');
       await recarregarTurmas();
     }
+  }
+
+  async function convidarProf(e: React.FormEvent) {
+    e.preventDefault();
+    if (!turmaSel || !emailConvidado.trim()) return;
+    setMsgConvidado('');
+    try {
+      const apelidoNovo = await convidarProfessor(turmaSel.id, emailConvidado);
+      setEmailConvidado('');
+      setMsgConvidado(`✅ ${apelidoNovo} agora é co-professor desta turma.`);
+      setProfessoresTurma(await listarProfessoresTurma(turmaSel.id).catch(() => professoresTurma));
+    } catch (err) {
+      setMsgConvidado(err instanceof Error ? err.message : 'Não consegui convidar.');
+    }
+  }
+
+  function exportarCsvTurma() {
+    if (!turmaSel) return;
+    const linhas = ['apelido;fase_atual;modulos_concluidos;licoes_concluidas'];
+    for (const a of alunos) {
+      const mods = Object.values(a.progresso).filter(Boolean).length;
+      const lics = Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length;
+      linhas.push(`${a.apelido};${faseAtual(a.progresso)};${mods};${lics}`);
+    }
+    const blob = new Blob(['\ufeff' + linhas.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `turma-${turmaSel.nome.replace(/\s+/g, '-').toLowerCase()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   async function avaliar(id: string) {
@@ -553,6 +753,10 @@ export default function App() {
     if (ehProf && vista === 'professor') void recarregarTurmas();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vista, ehProf]);
+
+  const alunosFiltrados = alunos.filter((a) =>
+    a.apelido.toLowerCase().includes(buscaAluno.trim().toLowerCase()),
+  );
 
   const apelidoDe = useCallback(
     (alunoId: string) => alunos.find((a) => a.alunoId === alunoId)?.apelido ?? alunoId.slice(0, 8),
@@ -594,6 +798,15 @@ export default function App() {
           )}
         </div>
       </header>
+
+      {erroSessao && (
+        <div className="banner-erro" role="alert">
+          <span>{erroSessao}</span>
+          <button type="button" className="btn" onClick={sair}>
+            Sair
+          </button>
+        </div>
+      )}
 
       {!logado ? (
         <main className="pagina">
@@ -664,7 +877,7 @@ export default function App() {
               style={{ width: '100%', marginTop: '0.6rem' }}
               onClick={() => setModoCadastro((v) => !v)}
             >
-              {modoCadastro ? 'Já tenho conta — entrar' : 'Primeira vez? Criar conta'}
+              {modoCadastro ? 'Já tenho conta: entrar' : 'Primeira vez? Criar conta'}
             </button>
             <div className="login-marca-time">
               <LogoAsimov />
@@ -674,7 +887,7 @@ export default function App() {
             </div>
             {!temSupabase && (
               <p className="muted" style={{ fontSize: '0.85rem' }}>
-                Modo local (mock): configure o Supabase para contas reais — ver SUPABASE.md.
+                Modo local (mock): configure o Supabase para contas reais: ver SUPABASE.md.
               </p>
             )}
           </form>
@@ -693,7 +906,7 @@ export default function App() {
               aria-label="Nome da turma"
               value={nomeTurma}
               onChange={(e) => setNomeTurma(e.target.value)}
-              placeholder="Nome da turma (ex.: Turma A — manhã)"
+              placeholder="Nome da turma (ex.: Turma A: manhã)"
               style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
             />
             <button type="submit" className="btn btn-primario">Criar turma</button>
@@ -708,29 +921,76 @@ export default function App() {
               </button>
             ))}
           </div>
-          {turmas.length === 0 && <p className="muted">Nenhuma turma ainda — crie a primeira acima.</p>}
+          {turmas.length === 0 && <p className="muted">Nenhuma turma ainda: crie a primeira acima.</p>}
           {turmaSel && (
             <>
-              <h2>Alunos — {turmaSel.nome}</h2>
+              <h2>Alunos: {turmaSel.nome}</h2>
               {alunos.length === 0 ? (
                 <p className="muted">Nenhum aluno matriculado ainda. Compartilhe o código da turma.</p>
               ) : (
-                <ul>
-                  {alunos.map((a) => (
+                <>
+                  <div className="linha-acoes">
+                    <input
+                      aria-label="Buscar aluno"
+                      value={buscaAluno}
+                      onChange={(e) => setBuscaAluno(e.target.value)}
+                      placeholder="Buscar aluno pelo apelido..."
+                      style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                    />
+                    <button type="button" className="btn" onClick={exportarCsvTurma}>
+                      ⬇ Exportar CSV
+                    </button>
+                  </div>
+                  <ul>
+                    {alunosFiltrados.length === 0 && <li className="muted">Nenhum aluno com esse apelido.</li>}
+                    {alunosFiltrados.map((a) => (
                     <li key={a.alunoId}>
-                      <strong>{a.apelido}</strong> — fase atual: {faseAtual(a.progresso)} ·{' '}
+                      <strong>{a.apelido}</strong>: fase atual: {faseAtual(a.progresso)} ·{' '}
                       {Object.values(a.progresso).filter(Boolean).length}/{MODULOS.length} módulos
+                    </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <h2>Professores desta turma</h2>
+              {professoresTurma.length === 0 ? (
+                <p className="muted">Só o dono por enquanto. Rode a migration 0004 para liberar convites de co-professor.</p>
+              ) : (
+                <ul>
+                  {professoresTurma.map((p) => (
+                    <li key={p.professor_id}>
+                      <strong>{p.apelido}</strong>:{' '}
+                      {p.professor_id === turmaSel.professor_id ? 'dono' : 'co-professor'}
                     </li>
                   ))}
                 </ul>
               )}
+              {perfil && turmaSel.professor_id === perfil.id && (
+                <form onSubmit={convidarProf} className="linha-acoes">
+                  <input
+                    aria-label="Email do co-professor"
+                    type="email"
+                    value={emailConvidado}
+                    onChange={(e) => setEmailConvidado(e.target.value)}
+                    placeholder="Email do co-professor (conta já cadastrada)"
+                    style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                  />
+                  <button type="submit" className="btn">
+                    Convidar professor
+                  </button>
+                </form>
+              )}
+              {msgConvidado && <p aria-live="polite">{msgConvidado}</p>}
+              <p className="muted">
+                Co-professor vê alunos e projetos igual ao dono, mas só o dono convida e apaga a turma.
+              </p>
               <h2>Big Projects recebidos</h2>
               {enviosTurma.length === 0 ? (
                 <p className="muted">Nenhum envio ainda.</p>
               ) : (
                 enviosTurma.map((p) => (
                   <article key={p.id} className="cartao-envio">
-                    <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)} — {p.titulo}{' '}
+                    <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}{' '}
                     <span className="selo-inline">
                       {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
                     </span>
@@ -784,7 +1044,7 @@ export default function App() {
             ← Voltar ao módulo
           </button>
           <p className="breadcrumb">
-            {licaoAtual.modulo.numero} · Lição {licaoAtual.indice + 1} de {licoesDe(licaoAtual.modulo.id).length} —{' '}
+            {licaoAtual.modulo.numero} · Lição {licaoAtual.indice + 1} de {licoesDe(licaoAtual.modulo.id).length}{' · '}
             {licaoAtual.modulo.titulo}
           </p>
           <h1>{licaoDetalhe.titulo}</h1>
@@ -796,14 +1056,14 @@ export default function App() {
               <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
               {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir a lição.</p>}
               {desafioStatus === 'falhou' && (
-                <p className="erro-form">Ainda não — compare a saída no terminal com o enunciado e tente de novo.</p>
+                <p className="erro-form">Ainda não: compare a saída no terminal com o enunciado e tente de novo.</p>
               )}
             </section>
           )}
 
           {licaoAtual.modulo.id === 'm12' ? (
             <p className="muted">
-              Esta é uma lição de Java: o editor é só rascunho — compile e rode no VS Code com JDK
+              Esta é uma lição de Java: o editor é só rascunho: compile e rode no VS Code com JDK
               (ou teste no OnBot Java). Conclua a lição quando tiver traduzido no seu ambiente.
             </p>
           ) : (
@@ -889,7 +1149,7 @@ export default function App() {
             ← Voltar à trilha
           </button>
           <h1>
-            {moduloAtual.numero} — {moduloAtual.titulo}
+            {moduloAtual.numero}: {moduloAtual.titulo}
           </h1>
           <p className="muted">{partesRicas(moduloAtual.descricao)}</p>
           <p>{partesRicas(moduloAtual.resumo)}</p>
@@ -980,14 +1240,14 @@ export default function App() {
             </div>
           )}
 
-          <h2>Big Project — {moduloAtual.projetoFinal}</h2>
+          <h2>Big Project: {moduloAtual.projetoFinal}</h2>
           <p className="muted">
             Salve o rascunho enquanto trabalha e envie quando terminar: cai direto no painel do
             professor da sua turma.
           </p>
           {['m08', 'm09', 'm10', 'm11', 'm12'].includes(moduloAtual.id) && (
             <div className="campo">
-              <label htmlFor="zip-projeto">📦 Zip do projeto (VS Code) — anexa ao salvar/enviar</label>
+              <label htmlFor="zip-projeto">📦 Zip do projeto (VS Code): anexa ao salvar/enviar</label>
               <input
                 id="zip-projeto"
                 type="file"
@@ -1023,10 +1283,16 @@ export default function App() {
                   <p>{partesRicas(moduloAtual.desafio.enunciado)}</p>
                   {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir o módulo.</p>}
                   {desafioStatus === 'falhou' && (
-                    <p className="erro-form">Ainda não — compare a saída abaixo com o enunciado e tente de novo.</p>
+                    <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>
                   )}
                 </section>
               )}
+              <QuizDoModulo
+                key={moduloAtual.id}
+                moduloId={moduloAtual.id}
+                jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
+                aoConcluir={() => void salvarQuiz(moduloAtual.id)}
+              />
             </aside>
           </div>
         </main>
@@ -1039,7 +1305,7 @@ export default function App() {
               <p>
                 {ehProf && !ehAlunoLocal
                   ? 'Você entrou como professor. Use o Painel do professor para criar turmas e acompanhar o progresso.'
-                  : 'Sem datas, sem pressa: build, test, fail, learn, rebuild — cada módulo libera o próximo.'}
+                  : 'Sem datas, sem pressa: build, test, fail, learn, rebuild: cada módulo libera o próximo.'}
               </p>
               {!(ehProf && !ehAlunoLocal) && (
                 <>
@@ -1056,6 +1322,7 @@ export default function App() {
                   <p style={{ marginTop: '0.5rem', fontSize: '0.88rem' }}>
                     {concluidos}/{MODULOS.length} módulos concluídos
                   </p>
+                  {streakDias >= 2 && <p className="hero-streak">🔥 {streakDias} dias seguidos de atividade</p>}
                 </>
               )}
               {conquistas.length > 0 && (
@@ -1072,6 +1339,24 @@ export default function App() {
               <RoboMarca />
             </div>
           </section>
+          {concluidos === MODULOS.length && MODULOS.length > 0 && (
+            <section className="cartao-certificado">
+              <div className="cert-robo" aria-hidden>
+                <RoboMarca />
+              </div>
+              <div>
+                <h2 style={{ marginTop: 0 }}>🏆 Trilha concluída!</h2>
+                <p>
+                  Certificado de conclusão da trilha Nebula (M01 a M12) para <strong>{nomeExibido}</strong>, em{' '}
+                  {new Date().toLocaleDateString('pt-BR')}.
+                </p>
+                <p className="muted">Da Nebula ao Java da FTC: build, test, fail, learn, rebuild.</p>
+                <button type="button" className="btn btn-primario" onClick={() => window.print()}>
+                  🖨️ Imprimir certificado
+                </button>
+              </div>
+            </section>
+          )}
           <div className="grade-modulos">
             {MODULOS.map((m, idx) => {
               const feito = !!progresso[m.id];
@@ -1109,7 +1394,7 @@ export default function App() {
               <ul>
                 {projetos.map((p) => (
                   <li key={p.id}>
-                    <strong>{tituloModulo(p.modulo_id)}</strong> — {p.titulo}:{' '}
+                    <strong>{tituloModulo(p.modulo_id)}</strong>: {p.titulo}:{' '}
                     {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
                     {p.feedback ? ` · Professor: “${p.feedback}”` : ''}
                     {p.arquivo_url
@@ -1127,7 +1412,7 @@ export default function App() {
         <footer className="rodape">
           <LogoAsimov />
           <p>
-            <strong>Asimov Coding School</strong> · Asimov FTC #21081 — Londrina, PR
+            <strong>Asimov Coding School</strong> · Asimov FTC #21081 · Londrina, PR
             <br />
             <em>Intensity distorts time.</em>
           </p>

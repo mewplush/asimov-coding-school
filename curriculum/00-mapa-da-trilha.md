@@ -20,7 +20,7 @@ desbloqueia o próximo. Revisitar qualquer lição é sempre livre.
 | 11 | [Estruturas e grafos](11-estruturas-e-grafos.md) | pilha/fila/deque, grafos, BFS/DFS, DP | Rota autônoma (capstone) |
 | 12 | [Ponte para o Java](12-ponte-para-java.md) | a mesma programação na sintaxe da FTC | Robo em Java (travessia) |
 
-> **Objetivo final: Java.** A FTC roda Java — a Nebula é a ponte rápida e em
+> **Objetivo final: Java.** A FTC roda Java: a Nebula é a ponte rápida e em
 > português pra chegar lá (conceitos transferem; sintaxe, não). Os módulos
 > 10–11 podem ser cursados já em Java depois da ponte, a critério da turma.
 
@@ -44,11 +44,11 @@ OnBot Java (M12).
 
 **Verificação automática:** `node scripts/teste-curriculo.mjs` roda o código
 inicial e uma solução de referência de cada desafio (M01–M11) no interprete
-WASM — 33 verificações. Rode depois de qualquer edição na trilha.
+WASM: 33 verificações. Rode depois de qualquer edição na trilha.
 
 ## Regras de ouro da trilha
 
-1. Um conceito novo por lição — nunca dois ao mesmo tempo.
+1. Um conceito novo por lição: nunca dois ao mesmo tempo.
 2. Todo erro de compilador aparece antes numa aula de "erro comum".
 3. Nenhuma lição termina sem o aluno **rodar** algo e ver o resultado.
 4. O Big Project de cada módulo mistura tudo que o módulo ensinou.

@@ -626,6 +626,25 @@ details summary:hover { color: var(--primary); }
 
 .rodape p { margin: 0; line-height: 1.5; }
 
+/* ---------- Banner de erro de sessão ---------- */
+
+.banner-erro {
+  max-width: 1120px;
+  margin: 1rem auto 0;
+  padding: 0.85rem 1.15rem;
+  border: 1px solid var(--border);
+  border-left: 6px solid #b3261e;
+  border-radius: var(--raio-menor);
+  background: var(--surface);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.5;
+}
+
+:root[data-tema='dark'] .banner-erro { border-left-color: #ff9d94; }
+
 /* ---------- Responsivo ---------- */
 
 @media (max-width: 920px) {
@@ -751,4 +770,66 @@ input[type='file']::file-selector-button {
   background: var(--card);
   color: var(--fg);
   cursor: pointer;
+}
+
+/* ---------- Quiz, streak e certificado ---------- */
+
+.hero-streak {
+  margin-top: 0.55rem !important;
+  font-weight: 800;
+  color: var(--lavanda) !important;
+}
+
+.quiz-opcoes { display: grid; gap: 0.55rem; margin: 0.8rem 0; }
+
+.quiz-opcao {
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border-radius: var(--raio-menor);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.45;
+  transition: transform 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.quiz-opcao:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--primary); box-shadow: var(--sombra); }
+.quiz-opcao:disabled { cursor: default; opacity: 0.85; }
+.quiz-opcao.certa { background: var(--gradiente-marca); color: var(--branco); border-color: transparent; }
+.quiz-opcao.errada { border-color: #b3261e; color: #b3261e; }
+:root[data-tema='dark'] .quiz-opcao.errada { border-color: #ff9d94; color: #ff9d94; }
+
+.cartao-certificado {
+  margin-top: 1.4rem;
+  border: 2px solid transparent;
+  border-radius: 26px;
+  padding: 1.8rem 2rem;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, var(--roxo), var(--lavanda)) border-box;
+  box-shadow: var(--sombra-forte);
+  display: flex;
+  gap: 1.4rem;
+  align-items: center;
+  animation: subir 420ms ease both;
+}
+
+.cert-robo {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: var(--gradiente-marca);
+  color: var(--branco);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 30px rgb(102 45 145 / 0.4);
+}
+
+.cert-robo svg { width: 3.5rem; height: 3.5rem; }
+
+@media (max-width: 560px) {
+  .cartao-certificado { flex-direction: column; text-align: center; padding: 1.5rem 1.2rem; }
 }

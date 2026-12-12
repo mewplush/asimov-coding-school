@@ -1,4 +1,4 @@
-# Módulo 05 — Dados
+# Módulo 05: Dados
 
 **Objetivo:** modelar informações com textos ricos, dicionários, conjuntos e a stdlib.
 
@@ -6,11 +6,11 @@
 
 ## Aulas
 
-1. **Texto a fundo** — `subtexto`, `dividir`/`picotar`, `juntar`, `substituir`, `maiusculo`/`minusculo`, `limpar`, `encontrar`, `repetir`, `começa_com`/`termina_com`.
-2. **Dicionários** — `{chave: valor}`, acesso com `[]` (chave ausente = erro com mensagem boa), `chaves()`/`valores()`, iterar pares.
-3. **Conjuntos e contadores** — `Colecoes.Conjunto`, `Contador`: únicos e frequências sem reinventar a roda.
-4. **Imports e módulos** — `de <modulo> importar <nomes>`; stdlib como utilitários; suas próprias funções em outro arquivo (`modulos/`).
-5. **JSON** — `Json.analisar` / `Json.texto_de`: ler/gravar dados estruturados (telemetria real!).
+1. **Texto a fundo**: `subtexto`, `dividir`/`picotar`, `juntar`, `substituir`, `maiusculo`/`minusculo`, `limpar`, `encontrar`, `repetir`, `começa_com`/`termina_com`.
+2. **Dicionários**: `{chave: valor}`, acesso com `[]` (chave ausente = erro com mensagem boa), `chaves()`/`valores()`, iterar pares.
+3. **Conjuntos e contadores**: `Colecoes.Conjunto`, `Contador`: únicos e frequências sem reinventar a roda.
+4. **Imports e módulos**: `de <modulo> importar <nomes>`; stdlib como utilitários; suas próprias funções em outro arquivo (`modulos/`).
+5. **JSON**: `Json.analisar` / `Json.texto_de`: ler/gravar dados estruturados (telemetria real!).
 
 ## Oficina guiada
 

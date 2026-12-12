@@ -1,0 +1,113 @@
+# Status do MVP
+
+Atualizado em 12 dez 2026. Site no ar: https://mewplush.github.io/asimov-coding-school/
+
+## O que está pronto
+
+- App Vite + React + TypeScript, tema claro/escuro na paleta oficial
+  (`#662d91`, branco, preto, `#e1d0f3`), logo oficial da Asimov no header,
+  login, rodapé, favicon, manifest PWA e tags sociais.
+- Login do aluno por **código de turma + apelido + senha** (e-mail sintético
+  `sha256(codigo.apelido)@asimov.school`, sem dados pessoais) e do professor
+  por e-mail real. Sem Supabase válido, roda em modo local (mock).
+- Trilha de **12 módulos e 67 lições**: 60 lições de M01 a M11 com
+  mini-desafio verificável no WASM, 7 lições de Java no M12 (VS Code/JDK).
+  Cadeado sequencial por módulo e por lição, progresso sincronizado,
+  conquistas (badges) sem ranking.
+- Runner Nebula no browser: rustneb compilado para WebAssembly em Web Worker
+  (timeout de 15s), stdlib embutida, campo de entrada e terminal integrado.
+- Big Projects: salvar rascunho, enviar código e saída ao professor, feedback
+  no painel. Zip de projeto (M08 em diante) via Storage na migration 0002.
+- Painel do professor: turmas e código de convite, fase de cada aluno
+  (com contagem de lições), envios recebidos com código e feedback avaliativo.
+- Deploy no GitHub Pages via Actions, com URL e chave publishable do Supabase
+  nas Variables do repositório.
+
+## Testes executados
+
+| Teste | Resultado | Evidência |
+|---|---|---|
+| Currículo (`node scripts/teste-curriculo.mjs`) | PASSOU | Starters de módulos e lições rodam sem diagnósticos; toda solução de referência atinge a saída esperada; erro de sintaxe limpo e nomeado |
+| Build de produção (`npm run build`) | PASSOU | `tsc` + Vite verdes, assets WASM no `dist` |
+| CI (GitHub Pages) | PASSOU | Workflow de deploy verde, site responde 200 |
+| E2E no navegador, modo local | PASSOU | Login de aluno, trilha, lição 1 do M01 (rodar, mini-desafio, concluir, avançar), desafio do módulo e Big Project |
+| API Supabase: RPC `validar_codigo_turma` | PASSOU | Código inválido volta lista vazia, sem erro |
+| API Supabase: bucket `projetos` e coluna `arquivo_url` | PASSOU | Bucket existe (sonda retorna `Object not found` dentro dele); migration 0002 aplicada após o fix `nome` para `name` |
+| E2E no site real (após a 0003): professor, turma, aluno, lição, Big Project, feedback e zip | PASSOU | Professor criou a turma MVP Teste (ASIMOV-5H83NK); aluno concluiu a lição 1 do M01 e enviou o Big Project; professor avaliou com feedback e o aluno viu; zip de teste subiu pelo Storage e baixou pelo botão do painel (HTTP 200, 137 bytes) |
+
+## Bloqueio resolvido e pendência nova
+
+Resolvido em 12 dez 2026: a migration 0003 foi rodada e o E2E de produção
+passou de ponta a ponta (ver a tabela acima).
+
+Pendente (P1): rodar **`supabase/migrations/0004_coprofessores.sql`** para
+ativar os convites de co-professor (o dono convida pelo e-mail da conta).
+Sem ela, o painel mostra só o dono e o convite retorna erro; o resto do app
+funciona normalmente.
+
+## Contas de teste criadas durante o teste do MVP
+
+- Professor: `mvp.teste@asimov.local`, apelido `prof_mvp` (criada em 12 dez 2026
+  no teste do MVP, já usada no E2E completo).
+- Aluno: apelido `aluno_mvp` na turma MVP Teste (código `ASIMOV-5H83NK`), com
+  lição 1 do M01 concluída, Big Project avaliado e um envio M08 com zip de teste.
+- Devem ser apagados depois que a turma real entrar (ver limpeza abaixo).
+
+Limpeza sugerida no SQL Editor, depois do reteste:
+
+```sql
+delete from public.turmas where nome = 'MVP Teste';
+delete from public.perfis where apelido in ('prof_mvp', 'aluno_mvp');
+delete from auth.users where email = 'mvp.teste@asimov.local';
+```
+
+O aluno de teste usa e-mail sintético `@asimov.school` (não legível): listar
+os usuários recentes em Authentication > Users e apagar o de teste por lá.
+O zip de teste fica no bucket `projetos` (pasta do aluno de teste) e pode ser
+apagado em Storage junto.
+
+## Próxima fase: piloto com turma real
+
+1. Rodar a 0004, testar o convite de co-professor e limpar as contas de teste.
+2. Cadastrar o professor real, criar a turma piloto e liberar o código.
+3. Acompanhar por algumas semanas no painel: lições concluídas, gargalos
+   por módulo e feedbacks dos Big Projects.
+4. Coletar feedback dos alunos sobre dificuldade das lições e do editor.
+
+## Melhorias já aplicadas nesta rodada
+
+- Banner de erro de sessão: falha ao carregar o perfil não fica mais silenciosa.
+- Fix da corrida no cadastro: o perfil é recarregado logo após signUp/login
+  (antes a primeira tela pós-cadastro podia cair no login até o reload).
+- Quiz de fechamento por módulo: 3 perguntas com feedback imediato (estilo
+  Khan Academy), progresso salvo como `modulo-quiz`.
+- Streak de dias seguidos no hero (estilo Duolingo) a partir das datas de
+  progresso, e certificado de conclusão quando a trilha inteira fecha.
+- Painel do professor: busca de aluno, exportar CSV da turma e convite de
+  co-professor por e-mail (requer a migration 0004).
+
+## Melhorias sugeridas (priorizadas)
+
+- **P1 Convite de co-professor ponta a ponta**: após rodar a 0004, testar com
+  uma segunda conta de professor (convite, listagem, leitura e download de zip).
+- **P1 CI com testes**: rodar `scripts/teste-curriculo.mjs` e um smoke de build
+  a cada push, além do deploy atual.
+- **P1 Avatar cosmético do robô**: a coluna `avatar` (jsonb) já existe no schema;
+  desbloquear acessórios com conquistas/XP.
+- **P2 Validador de zip**: Edge Function deszipa o projeto, confere o `app.neb`
+  e roda uma saída esperada, marcando o envio no painel. Hoje o zip é só anexo.
+- **P2 Painel do professor**: exportar CSV da turma, buscar aluno, detalhe de
+  progresso por lição e selo de "feedback novo" para o aluno.
+- **P2 Teste de zip ponta a ponta**: exercitar o upload real (M08+) com arquivo
+  de verdade; bucket e policies já foram conferidos por API.
+- **P3 Acessibilidade**: auditoria Lighthouse, navegação por teclado no editor
+  e revisão de contraste do tema claro.
+- **P3 PWA**: ícone e manifest prontos; falta só o prompt de instalação.
+- **P3 Governança**: transferir o repo para a org `Asimovldn` (aguarda admin da
+  org) e rotacionar a antiga chave secreta `sb_secret_` que já apareceu num
+  `.env.local`; o frontend usa só a publishable (o app ignora `sb_secret_`).
+
+## Convenções de texto
+
+Textos do app e dos documentos: sem travessão. Usar dois-pontos, ponto médio
+ou vírgula no lugar.

@@ -1,4 +1,4 @@
-# Módulo 08 — OOP (herança, encapsulamento e polimorfismo)
+# Módulo 08: OOP (herança, encapsulamento e polimorfismo)
 
 **Objetivo:** reutilizar e especializar classes como times reais fazem com subsistemas do robô.
 
@@ -6,10 +6,10 @@
 
 ## Aulas
 
-1. **Herança** — `classe RoboBase`, `classe RoboTracao extende RoboBase`: o que sobe de graça e o que se especializa.
-2. **Sobrescrever métodos** — polimorfismo na prática: mesmo chamado, comportamentos diferentes (`texto()` de cada subclasse).
-3. **Encapsulamento** — campos internos (`esse.__internos`), expor só o necessário via métodos; convenção de "privado com dois underscores" é convenção da casa, não muralha.
-4. **Abstração** — interface mínima: o que o resto do programa precisa saber do objeto (e nada mais).
+1. **Herança**: `classe RoboBase`, `classe RoboTracao extende RoboBase`: o que sobe de graça e o que se especializa.
+2. **Sobrescrever métodos**: polimorfismo na prática: mesmo chamado, comportamentos diferentes (`texto()` de cada subclasse).
+3. **Encapsulamento**: campos internos (`esse.__internos`), expor só o necessário via métodos; convenção de "privado com dois underscores" é convenção da casa, não muralha.
+4. **Abstração**: interface mínima: o que o resto do programa precisa saber do objeto (e nada mais).
 
 ## Oficina guiada
 
@@ -25,5 +25,5 @@
 ## Big Project → [Frota de robôs](big-projects.md#m08)
 
 Sistema com base + subclasses, uso polimórfico num roteiro só, e encapsulamento
-consistente — **primeiro projeto entregue como `.zip` rodando `app.neb`**
+consistente: **primeiro projeto entregue como `.zip` rodando `app.neb`**
 (ver módulo 09; a entrega deste projeto já usa o novo fluxo).

@@ -2,7 +2,7 @@
 
 O botão **Rodar** executa Nebula de verdade no navegador: o interpretador
 rustneb compilado para WebAssembly (`public/nebwasm/nebwasm_bg.wasm`),
-rodando num **Web Worker** — loop infinito do aluno não trava a página
+rodando num **Web Worker**: loop infinito do aluno não trava a página
 (timeout de 15s mata e recria o worker). A stdlib Nebula vai embutida no
 módulo (build.rs do crate `nebwasm`).
 
@@ -25,7 +25,7 @@ wasm-bindgen --target web --out-dir <Asimov>\public\nebwasm `
   --out-name nebwasm <...\target\wasm32-unknown-unknown\release\nebwasm.wasm
 ```
 
-⚠️ `public/nebwasm/worker.js` é escrito à mão e mora no mesmo diretório —
+⚠️ `public/nebwasm/worker.js` é escrito à mão e mora no mesmo diretório:
 o wasm-bindgen só sobrescreve `nebwasm.js`/`nebwasm_bg.wasm`, não apague a pasta.
 
 ## Limitações no browser (de propósito)

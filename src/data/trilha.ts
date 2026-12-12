@@ -23,7 +23,7 @@ export const MODULOS: Modulo[] = [
     id: 'm01',
     numero: 'M01',
     titulo: 'Primeiros programas',
-    descricao: 'falar, variáveis, tipos e interpolação — seu primeiro programa rodando.',
+    descricao: 'falar, variáveis, tipos e interpolação: seu primeiro programa rodando.',
     resumo:
       'Um programa é uma sequência de instruções que o computador executa em ordem. Você vai declarar variáveis com tipos (inteiro, real, texto, booleano, nulo), imprimir com falar() e ler o teclado com entrada(). A interpolação "${nome}" cola valores dentro do texto.',
     projetoFinal: 'Diário de bordo do robô',
@@ -35,7 +35,7 @@ export const MODULOS: Modulo[] = [
       'Interpolação "${nome}"',
       'Entrada com entrada()',
     ],
-    codigoInicial: '# Módulo 01 — seu primeiro programa: aperte Rodar\ndeclarar robo = "Kronos"\ndeclarar bateria = 87\nfalar("Robo ${robo} voando com ${bateria}% de bateria")\n',
+    codigoInicial: '# Módulo 01: seu primeiro programa: aperte Rodar\ndeclarar robo = "Kronos"\ndeclarar bateria = 87\nfalar("Robo ${robo} voando com ${bateria}% de bateria")\n',
     desafio: {
       enunciado: 'Leia um nome com entrada() e fale exatamente "Ola, ${nome}!" usando interpolação (ex.: Ola, Kronos!).',
       entrada: 'Kronos\n',
@@ -48,7 +48,7 @@ export const MODULOS: Modulo[] = [
     titulo: 'Decisões',
     descricao: 'se/senão, comparações e lógica booleana para o programa escolher caminhos.',
     resumo:
-      'Programas precisam escolher caminhos. Com se / senão se / senão e comparações (<, >, <=, >=, ==, !=) o robô só avança quando a bateria permite. Combine condições com e, ou, nao — a Nebula avalia da esquerda pra direita com curto-circuito.',
+      'Programas precisam escolher caminhos. Com se / senão se / senão e comparações (<, >, <=, >=, ==, !=) o robô só avança quando a bateria permite. Combine condições com e, ou, nao: a Nebula avalia da esquerda pra direita com curto-circuito.',
     projetoFinal: 'Sistema de alerta da arena',
     aulas: [
       'Booleanos e valores verdadeiros/falsos',
@@ -70,7 +70,7 @@ export const MODULOS: Modulo[] = [
     id: 'm03',
     numero: 'M03',
     titulo: 'Loops e listas',
-    descricao: 'enquanto, para cada, listas e acumuladores — repetir sem cansar.',
+    descricao: 'enquanto, para cada, listas e acumuladores: repetir sem cansar.',
     resumo:
       'Repetir é o superpoder do computador. enquanto repete até a condição falhar (cuidado com o loop infinito!), para cada percorre uma lista item a item. Listas guardam vários valores: acesse por índice, some com colocar(), remova com estourar(). Acumulador = variável que vai somando no caminho.',
     projetoFinal: 'Extrator de telemetria',
@@ -93,9 +93,9 @@ export const MODULOS: Modulo[] = [
     id: 'm04',
     numero: 'M04',
     titulo: 'Funções',
-    descricao: 'funcao, parâmetros, retorno e escopo — uma função por tarefa do robô.',
+    descricao: 'funcao, parâmetros, retorno e escopo: uma função por tarefa do robô.',
     resumo:
-      'Função é uma tarefa com nome: declara com funcao nome usando (params), e quem chama passa valores e recebe o retorno. Uma função por tarefa, escopo local pras variáveis de dentro — e funções podem chamar funções.',
+      'Função é uma tarefa com nome: declara com funcao nome usando (params), e quem chama passa valores e recebe o retorno. Uma função por tarefa, escopo local pras variáveis de dentro: e funções podem chamar funções.',
     projetoFinal: 'Biblioteca de manobras',
     aulas: [
       'Por que funções?',
@@ -141,7 +141,7 @@ export const MODULOS: Modulo[] = [
     titulo: 'Erros e depuração',
     descricao: 'Ler mensagens, isolar defeitos e tratar falhas com tentar/capturar.',
     resumo:
-      'Errar faz parte: a mensagem de erro diz arquivo, linha e coluna — leia a primeira linha com calma. Isole o defeito (imprima valores, reduza o programa ao mínimo) e trate o previsível com tentar/capturar erro, como converter um texto que pode não ser número.',
+      'Errar faz parte: a mensagem de erro diz arquivo, linha e coluna: leia a primeira linha com calma. Isole o defeito (imprima valores, reduza o programa ao mínimo) e trate o previsível com tentar/capturar erro, como converter um texto que pode não ser número.',
     projetoFinal: 'Validador robusto',
     aulas: [
       'Anatomia de um erro (arquivo/linha/coluna)',
@@ -161,7 +161,7 @@ export const MODULOS: Modulo[] = [
     id: 'm07',
     numero: 'M07',
     titulo: 'Classes e objetos',
-    descricao: 'classe, construtor(esse), métodos e campos — o robô como objeto.',
+    descricao: 'classe, construtor(esse), métodos e campos: o robô como objeto.',
     resumo:
       'Classe é a planta; objeto é o robô montado a partir dela. construtor(esse, ...) inicializa os campos, métodos são funções com esse como primeiro parâmetro, e esse.campo acessa o estado de cada objeto. Um objeto por robô, cada um com sua bateria.',
     projetoFinal: 'Robo-objeto simulado',
@@ -174,7 +174,7 @@ export const MODULOS: Modulo[] = [
     ],
     codigoInicial: 'classe Robo\n  construtor(esse, nome)\n    esse.nome = nome\n    esse.bateria = 100\n  fim\n  funcao status usando (esse) -> texto\n    retornar "${esse.nome}: ${esse.bateria}%"\n  fim\nfim\ndeclarar r = Robo("Kronos")\nfalar(r.status())\n',
     desafio: {
-      enunciado: 'O código inicial já cria um Robo chamado Kronos — faça o status() dele sair exatamente "Kronos: 100%".',
+      enunciado: 'O código inicial já cria um Robo chamado Kronos: faça o status() dele sair exatamente "Kronos: 100%".',
       entrada: '',
       saidaEsperada: 'Kronos: 100%',
     },
@@ -183,9 +183,9 @@ export const MODULOS: Modulo[] = [
     id: 'm08',
     numero: 'M08',
     titulo: 'OOP',
-    descricao: 'Herança, encapsulamento e polimorfismo — subsistemas como times reais.',
+    descricao: 'Herança, encapsulamento e polimorfismo: subsistemas como times reais.',
     resumo:
-      'Herança (extende) reaproveita a classe-mãe e sobrescreve só o que muda: chamar mover() num RoboMecanum executa a versão dele — polimorfismo. Encapsulamento: exponha a API mínima e esconda o detalhe interno, como os times de subsistema da FTC fazem.',
+      'Herança (extende) reaproveita a classe-mãe e sobrescreve só o que muda: chamar mover() num RoboMecanum executa a versão dele: polimorfismo. Encapsulamento: exponha a API mínima e esconda o detalhe interno, como os times de subsistema da FTC fazem.',
     projetoFinal: 'Frota de robôs (primeiro zip)',
     aulas: [
       'Herança com extende',
@@ -206,7 +206,7 @@ export const MODULOS: Modulo[] = [
     titulo: 'Transição VS Code',
     descricao: 'Ambiente real: extensão, workspace, app.neb e submissão por zip.',
     resumo:
-      'A partir daqui o trabalho sai do browser: VS Code com a extensão Nebula, CLI neb, e o projeto organizado com o arquivo de entrada app.neb na raiz. O Big Project vira zip do projeto — é esse o fluxo real de entrega (e o mesmo espírito do envio pra FTC).',
+      'A partir daqui o trabalho sai do browser: VS Code com a extensão Nebula, CLI neb, e o projeto organizado com o arquivo de entrada app.neb na raiz. O Big Project vira zip do projeto: é esse o fluxo real de entrega (e o mesmo espírito do envio pra FTC).',
     projetoFinal: 'Reentrega OOP no VS Code',
     aulas: [
       'Extensão vscode-nebula e o CLI neb',
@@ -216,7 +216,7 @@ export const MODULOS: Modulo[] = [
       'Arquivos pela stdlib no VS Code: ler_arquivo/escrever_arquivo',
       'Zipar, enviar e validar a saída',
     ],
-    codigoInicial: '# app.neb — ponto de entrada do projeto\nfalar("rodando no VS Code!")\n',
+    codigoInicial: '# app.neb: ponto de entrada do projeto\nfalar("rodando no VS Code!")\n',
     desafio: {
       enunciado: 'Seu app.neb deve falar exatamente "rodando no VS Code!". Depois, zip o projeto no VS Code e anexe na entrega.',
       entrada: '',
@@ -227,9 +227,9 @@ export const MODULOS: Modulo[] = [
     id: 'm10',
     numero: 'M10',
     titulo: 'Algoritmos',
-    descricao: 'Busca, ordenação e recursão — medir antes de otimizar.',
+    descricao: 'Busca, ordenação e recursão: medir antes de otimizar.',
     resumo:
-      'Algoritmo é receita com custo: busca linear olha um por um, binária corta o problema pela metade (exige lista ordenada). Ordenar, recursar e memoizar são as ferramentas clássicas — meça antes de otimizar, sempre.',
+      'Algoritmo é receita com custo: busca linear olha um por um, binária corta o problema pela metade (exige lista ordenada). Ordenar, recursar e memoizar são as ferramentas clássicas: meça antes de otimizar, sempre.',
     projetoFinal: 'Medidor de algoritmos',
     aulas: [
       'Algoritmo e Big O intuitivo',
@@ -251,7 +251,7 @@ export const MODULOS: Modulo[] = [
     titulo: 'Estruturas e grafos',
     descricao: 'Pilha, fila, deque e a rota autônoma com BFS sobre grafos.',
     resumo:
-      'Pilha empilha/desempilha (LIFO), fila atende em ordem (FIFO) e grafos ligam vértices por arestas — a arena do robô é um grafo disfarçado. BFS explora por camadas e acha o caminho mínimo; é assim que a rota autônoma é planejada.',
+      'Pilha empilha/desempilha (LIFO), fila atende em ordem (FIFO) e grafos ligam vértices por arestas: a arena do robô é um grafo disfarçado. BFS explora por camadas e acha o caminho mínimo; é assim que a rota autônoma é planejada.',
     projetoFinal: 'Rota autônoma (capstone)',
     aulas: [
       'Pilha, fila e deque (Colecoes)',
@@ -273,7 +273,7 @@ export const MODULOS: Modulo[] = [
     titulo: 'Ponte para o Java',
     descricao: 'A mesma programação, na sintaxe da FTC: destino final da trilha.',
     resumo:
-      'A FTC roda Java — a Nebula foi a ponte rápida e em português pra você chegar aqui. Os conceitos transferem 100% (variáveis, decisões, loops, funções, objetos), a sintaxe não: ponto e vírgula, chaves, tipos declarados, String com S maiúsculo. Este módulo acontece no VS Code, com JDK, sem runner do browser.',
+      'A FTC roda Java: a Nebula foi a ponte rápida e em português pra você chegar aqui. Os conceitos transferem 100% (variáveis, decisões, loops, funções, objetos), a sintaxe não: ponto e vírgula, chaves, tipos declarados, String com S maiúsculo. Este módulo acontece no VS Code, com JDK, sem runner do browser.',
     projetoFinal: 'Robo em Java (travessia)',
     aulas: [
       'O mesmo programa em Java (ponto e vírgulo, chaves)',
@@ -284,7 +284,7 @@ export const MODULOS: Modulo[] = [
       'ArrayList e HashMap',
       'OnBot Java: o degrau rápido antes do Android Studio',
     ],
-    codigoInicial: '// Robo.java (trecho) — a travessia acontece no VS Code\nclass Robo {\n  String nome;\n  int bateria = 100;\n  Robo(String nome) { this.nome = nome; }\n}\n',
+    codigoInicial: '// Robo.java (trecho): a travessia acontece no VS Code\nclass Robo {\n  String nome;\n  int bateria = 100;\n  Robo(String nome) { this.nome = nome; }\n}\n',
     desafio: null,
   },
 ];
