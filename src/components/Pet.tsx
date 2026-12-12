@@ -385,7 +385,7 @@ const CENTRO_ESCALA: Record<FormaPet, [number, number]> = {
 const OLHO_FORMA: Record<FormaPet, { dx: number; dy: number; s: number }> = {
   gota: { dx: 0, dy: 0, s: 1 },
   triangulo: { dx: 0, dy: 2, s: 1 },
-  nuvem: { dx: -8, dy: -10, s: 0.92 },
+  nuvem: { dx: 2, dy: -8, s: 0.95 },
   bolinha: { dx: 0, dy: -4, s: 1 },
   pill: { dx: 0, dy: -6, s: 0.95 },
   flor: { dx: -3, dy: -8, s: 0.92 },
