@@ -683,6 +683,13 @@ export default function App() {
   const [onboardingFeito, setOnboardingFeito] = useState<boolean>(() => lerLS<boolean>('asimov.onboarding-visto', false));
   const [celebracaoRank, setCelebracaoRank] = useState<string | null>(null);
   const [msgRelato, setMsgRelato] = useState('');
+  const [acordouLogin, setAcordouLogin] = useState(false);
+  const [puloLogin, setPuloLogin] = useState(0);
+  const [petFelizTemp, setPetFelizTemp] = useState(false);
+  const [puloDesafio, setPuloDesafio] = useState(0);
+  const jaAcordouRef = useRef(false);
+  const jaDigitouRef = useRef(false);
+  const timerFelizRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [editandoProf, setEditandoProf] = useState<string | null>(null);
   const [edicaoProf, setEdicaoProf] = useState<Record<string, string>>({});
   const [msgEdicaoProf, setMsgEdicaoProf] = useState<Record<string, string>>({});
@@ -1091,10 +1098,32 @@ export default function App() {
     setPerfil(null);
     setErroSessao('');
     setEhProfessor(false);
+    jaAcordouRef.current = false;
+    setAcordouLogin(false);
+    setPuloLogin(0);
     setModoCadastro(false);
     setLicaoAtual(null);
     setModuloAtual(null);
     setVista('trilha');
+  }
+
+  /** Pet do login: dormindo (sonolento) até a primeira tecla; aí acorda, pula e fica feliz. */
+  function acordarLogin() {
+    if (jaAcordouRef.current) return;
+    jaAcordouRef.current = true;
+    setAcordouLogin(true);
+    setPuloLogin(1);
+  }
+
+  /** Primeira digitação no editor da lição/módulo: o pet pula e fica feliz por um instante. */
+  function aoMudarCodigo(v: string) {
+    setCodigo(v);
+    if (jaDigitouRef.current) return;
+    jaDigitouRef.current = true;
+    setPuloDesafio(1);
+    setPetFelizTemp(true);
+    if (timerFelizRef.current) clearTimeout(timerFelizRef.current);
+    timerFelizRef.current = setTimeout(() => setPetFelizTemp(false), 2400);
   }
 
   /** Botão home: volta à trilha (página inicial) de qualquer tela, salvando o tempo da lição aberta. */
@@ -1129,6 +1158,8 @@ export default function App() {
 
   function abrirModulo(m: Modulo) {
     registrarTempoLicao();
+    jaDigitouRef.current = false;
+    setPetFelizTemp(false);
     setModuloAtual(m);
     setLicaoAtual(null);
     setArquivoZip(null);
@@ -1282,6 +1313,8 @@ export default function App() {
     const licao = licoesDe(modulo.id)[indice];
     if (!licao) return;
     registrarTempoLicao();
+    jaDigitouRef.current = false;
+    setPetFelizTemp(false);
     setModuloAtual(modulo);
     setLicaoAtual({ modulo, indice });
     const rasc = lerRascunho(licao.id);
@@ -1864,6 +1897,8 @@ export default function App() {
 
   const ehJava = moduloAtual?.id === 'm12';
   const licaoDetalhe = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice] : undefined;
+  const humorDesafioPet: HumorPet =
+    desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'incomodado' : petFelizTemp ? 'feliz' : 'pensando';
 
   return (
     <>
@@ -1999,7 +2034,9 @@ export default function App() {
               onMouseMove={(e) => setOlharLogin(calcularOlhar(loginPetRef.current, e))}
               onMouseLeave={() => setOlharLogin({ dx: 0, dy: 0 })}
             >
-              <PetSvg config={petConfig} humor="sonolento" olhar={olharLogin} className="pet-login anim-bob" />
+              <span key={puloLogin} className={puloLogin ? 'pet-pulo-wrap' : undefined}>
+                <PetSvg config={petConfig} humor={acordouLogin ? 'feliz' : 'sonolento'} olhar={olharLogin} className="pet-login anim-bob" />
+              </span>
               <h2 className="login-chamada">
                 Aprenda a programar.
                 <br />
@@ -2039,12 +2076,12 @@ export default function App() {
               <>
                 <div className="campo">
                   <label htmlFor="email">E-mail</label>
-                  <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                  <input id="email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); acordarLogin(); }} autoComplete="email" />
                 </div>
                 {modoCadastro && (
                   <div className="campo">
                     <label htmlFor="apelidoProf">Seu apelido</label>
-                    <input id="apelidoProf" value={apelido} onChange={(e) => setApelido(e.target.value)} autoComplete="nickname" />
+                    <input id="apelidoProf" value={apelido} onChange={(e) => { setApelido(e.target.value); acordarLogin(); }} autoComplete="nickname" />
                   </div>
                 )}
               </>
@@ -2052,17 +2089,17 @@ export default function App() {
               <>
                 <div className="campo">
                   <label htmlFor="codigo">Código da turma</label>
-                  <input id="codigo" value={codigoTurma} onChange={(e) => setCodigoTurma(e.target.value)} placeholder="Ex.: ASIMOV-2026" autoComplete="off" />
+                  <input id="codigo" value={codigoTurma} onChange={(e) => { setCodigoTurma(e.target.value); acordarLogin(); }} placeholder="Ex.: ASIMOV-2026" autoComplete="off" />
                 </div>
                 <div className="campo">
                   <label htmlFor="apelido">Apelido</label>
-                  <input id="apelido" value={apelido} onChange={(e) => setApelido(e.target.value)} placeholder="Ex.: kronos_dev" autoComplete="username" />
+                  <input id="apelido" value={apelido} onChange={(e) => { setApelido(e.target.value); acordarLogin(); }} placeholder="Ex.: kronos_dev" autoComplete="username" />
                 </div>
               </>
             )}
             <div className="campo">
               <label htmlFor="senha">Senha</label>
-              <input id="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" />
+              <input id="senha" type="password" value={senha} onChange={(e) => { setSenha(e.target.value); acordarLogin(); }} autoComplete="current-password" />
             </div>
             <button type="submit" className="btn btn-primario" style={{ width: '100%' }} disabled={ocupado}>
               {ocupado ? 'Um instante…' : modoCadastro ? 'Criar conta' : 'Entrar →'}
@@ -2785,7 +2822,7 @@ export default function App() {
                 Teste as expressões que ele usa nas lições:
               </p>
               <div className="pet-humores" role="group" aria-label="Testar expressões do pet">
-                {(['normal', 'feliz', 'pensando', 'celebrando', 'sonolento', 'ops'] as HumorPet[]).map((h) => (
+                {(['normal', 'feliz', 'pensando', 'celebrando', 'sonolento', 'ops', 'incomodado'] as HumorPet[]).map((h) => (
                   <button
                     key={h}
                     type="button"
@@ -2923,7 +2960,7 @@ export default function App() {
                       <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
                       <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
                     </div>
-                    <PetSvg config={petConfig} humor={desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'ops' : 'pensando'} className="pet-desafio" />
+                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} className="pet-desafio" /></span>
                   </div>
                   {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
                   {desafioStatus === 'falhou' && (
@@ -2952,11 +2989,11 @@ export default function App() {
                     Esta é uma lição de Java: o editor é só rascunho: compile e rode no VS Code com JDK
                     (ou teste no OnBot Java). Conclua a lição quando tiver traduzido no seu ambiente.
                   </p>
-                  <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
+                  <EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} />
                 </>
               ) : (
                 <>
-                  <Suspense fallback={<div className="editor-caixa editor-carregando">Carregando editor…</div>}><EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} /></Suspense>
+                  <Suspense fallback={<div className="editor-caixa editor-carregando">Carregando editor…</div>}><EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} /></Suspense>
                   {msgRascunho && <p className="rascunho-aviso">{msgRascunho}</p>}
                   <div className="ide-baixo">
                     <div className="campo ide-entrada">
@@ -3063,7 +3100,7 @@ export default function App() {
           <div className="licao-grade">
             <div className="licao-principal">
               <h2 style={{ marginTop: '0.4rem' }}>Editor</h2>
-          <Suspense fallback={<div className="editor-caixa editor-carregando">Carregando editor…</div>}><EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} /></Suspense>
+          <Suspense fallback={<div className="editor-caixa editor-carregando">Carregando editor…</div>}><EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} /></Suspense>
                   {msgRascunho && <p className="rascunho-aviso">{msgRascunho}</p>}
 
           {ehJava ? (
@@ -3185,7 +3222,7 @@ export default function App() {
               {moduloAtual.desafio && (
                 <section className="cartao-desafio">
                   <div className="desafio-topo"><div><h2><Icone nome="target" /> Desafio do módulo</h2>
-                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p></div><PetSvg config={petConfig} humor={desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'ops' : 'pensando'} className="pet-desafio" /></div>
+                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p></div><span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} className="pet-desafio" /></span></div>
                   {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir o módulo.</p>}
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>

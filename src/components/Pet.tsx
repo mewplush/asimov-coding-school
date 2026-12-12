@@ -1,9 +1,9 @@
 // Pet do aluno: criaturinha de formas simples com olhinhos (estilo "dots").
 // A expressão muda por contexto (humor) e o visual é customizável na aba Meu pet.
 
-export type HumorPet = 'normal' | 'feliz' | 'pensando' | 'celebrando' | 'sonolento' | 'ops';
-export type FormaPet = 'gota' | 'triangulo' | 'nuvem' | 'bolinha' | 'pill' | 'flor';
-export type AcessorioPet = 'nenhum' | 'estrela' | 'coracao' | 'oculos' | 'chapeu' | 'florzinha';
+export type HumorPet = 'normal' | 'feliz' | 'pensando' | 'celebrando' | 'sonolento' | 'ops' | 'incomodado';
+export type FormaPet = 'gota' | 'triangulo' | 'nuvem' | 'bolinha' | 'pill' | 'flor' | 'losango' | 'raio' | 'coracao';
+export type AcessorioPet = 'nenhum' | 'estrela' | 'coracao' | 'oculos' | 'chapeu' | 'florzinha' | 'coroa' | 'fones';
 
 export interface PetConfig {
   nome: string;
@@ -21,6 +21,9 @@ export const FORMAS_PET: { id: FormaPet; label: string }[] = [
   { id: 'bolinha', label: 'Bolinha' },
   { id: 'pill', label: 'Pill' },
   { id: 'flor', label: 'Flor' },
+  { id: 'losango', label: 'Losango' },
+  { id: 'raio', label: 'Raio' },
+  { id: 'coracao', label: 'Coração' },
 ];
 
 export const CORES_PET: { id: string; label: string; hex: string }[] = [
@@ -30,6 +33,11 @@ export const CORES_PET: { id: string; label: string; hex: string }[] = [
   { id: 'preto', label: 'Preto tinta', hex: '#171020' },
   { id: 'branco', label: 'Branco', hex: '#ffffff' },
   { id: 'cinza', label: 'Cinza', hex: '#8f8a99' },
+  { id: 'rosa', label: 'Rosa chiclete', hex: '#e7549b' },
+  { id: 'azul', label: 'Azul pensado', hex: '#3b82c4' },
+  { id: 'verde', label: 'Verde menta', hex: '#2fa866' },
+  { id: 'laranja', label: 'Laranja sol', hex: '#e8791d' },
+  { id: 'dourado', label: 'Dourado campeão', hex: '#e3a008' },
 ];
 
 export const ACESSORIOS_PET: { id: AcessorioPet; label: string }[] = [
@@ -39,6 +47,8 @@ export const ACESSORIOS_PET: { id: AcessorioPet; label: string }[] = [
   { id: 'oculos', label: 'Óculos' },
   { id: 'chapeu', label: 'Chapeuzinho' },
   { id: 'florzinha', label: 'Florzinha' },
+  { id: 'fones', label: 'Fones' },
+  { id: 'coroa', label: 'Coroa' },
 ];
 
 function ehClara(hex: string): boolean {
@@ -66,6 +76,17 @@ function corpo(forma: FormaPet, cor: string) {
       );
     case 'pill':
       return <rect x="20" y="64" width="80" height="52" rx="26" fill={cor} />;
+    case 'losango':
+      return <path d="M60 16 L100 72 Q104 82 94 84 L60 118 Q52 124 44 118 L26 84 Q16 82 20 72 Z" fill={cor} />;
+    case 'raio':
+      return <path d="M68 10 L26 76 Q22 84 30 84 L50 84 L40 118 Q38 126 46 120 L94 54 Q98 46 88 46 L66 46 Z" fill={cor} />;
+    case 'coracao':
+      return (
+        <path
+          d="M60 112 C18 80 14 46 36 30 C48 21 60 30 60 44 C60 30 72 21 84 30 C106 46 102 80 60 112 Z"
+          fill={cor}
+        />
+      );
     case 'flor':
       return (
         <>
@@ -129,10 +150,20 @@ function olhos(humor: HumorPet, cor: string) {
     case 'sonolento':
       return (
         <>
+          <path d="M40 88q7 8 14 0" fill="none" stroke={cor} strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M66 88q7 8 14 0" fill="none" stroke={cor} strokeWidth="4.5" strokeLinecap="round" />
+          <text x="88" y="66" fontSize="10" fontWeight="900" fill={cor} className="pet-zzz">z</text>
+          <text x="97" y="54" fontSize="13" fontWeight="900" fill={cor} className="pet-zzz">z</text>
+          <text x="107" y="40" fontSize="16" fontWeight="900" fill={cor} className="pet-zzz">Z</text>
+        </>
+      );
+    case 'incomodado':
+      return (
+        <>
           <rect x="40" y="88" width="14" height="5" rx="2.5" fill={cor} />
           <rect x="66" y="88" width="14" height="5" rx="2.5" fill={cor} />
-          <circle cx="47" cy="98" r="2.6" fill={cor} opacity="0.75" />
-          <circle cx="73" cy="98" r="2.6" fill={cor} opacity="0.75" />
+          <circle cx="47" cy="99" r="2.6" fill={cor} opacity="0.8" />
+          <circle cx="73" cy="99" r="2.6" fill={cor} opacity="0.8" />
         </>
       );
     case 'ops':
@@ -178,6 +209,22 @@ function acessorio(id: AcessorioPet, corAcess: string) {
           <rect x="34" y="50" width="52" height="7" rx="3.5" fill={corAcess} />
         </>
       );
+    case 'fones':
+      return (
+        <>
+          <path d="M28 82a32 32 0 0 1 64 0" fill="none" stroke={corAcess} strokeWidth="7" strokeLinecap="round" />
+          <rect x="20" y="76" width="13" height="22" rx="6.5" fill={corAcess} />
+          <rect x="87" y="76" width="13" height="22" rx="6.5" fill={corAcess} />
+        </>
+      );
+    case 'coroa':
+      return (
+        <>
+          <path d="M36 32 L42 10 L55 24 L60 6 L65 24 L78 10 L84 32 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="2" strokeLinejoin="round" />
+          <rect x="36" y="32" width="48" height="8" rx="3" fill="#fbbf24" stroke="#92400e" strokeWidth="2" />
+          <circle cx="60" cy="36" r="2.6" fill="#662d91" />
+        </>
+      );
     case 'florzinha':
       return (
         <>
@@ -208,6 +255,9 @@ const CENTRO_FORMA: Record<FormaPet, { dx: number; dy: number }> = {
   bolinha: { dx: 0, dy: -18 },
   pill: { dx: 0, dy: -20 },
   flor: { dx: -3, dy: -12 },
+  losango: { dx: 0, dy: -6 },
+  raio: { dx: -2, dy: -6 },
+  coracao: { dx: 0, dy: 4 },
 };
 
 const CENTRO_ESCALA: Record<FormaPet, [number, number]> = {
@@ -217,6 +267,9 @@ const CENTRO_ESCALA: Record<FormaPet, [number, number]> = {
   bolinha: [60, 88],
   pill: [60, 90],
   flor: [63, 82],
+  losango: [60, 68],
+  raio: [60, 64],
+  coracao: [60, 66],
 };
 
 export function PetSvg({
@@ -236,8 +289,15 @@ export function PetSvg({
   const corAcess = clara ? '#662d91' : '#e1d0f3';
   const { dx, dy } = CENTRO_FORMA[config.forma];
   const [ecx, ecy] = CENTRO_ESCALA[config.forma];
+  const classeFinal = [
+    className ?? '',
+    humor === 'celebrando' ? 'pet-celebrando-anim' : '',
+    humor === 'sonolento' ? 'pet-sonolento-anim' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <svg viewBox="0 0 120 140" className={className} aria-hidden="true">
+    <svg viewBox="0 0 120 140" className={classeFinal} aria-hidden="true">
       <g transform={`translate(${dx} ${dy})`}>
         {/* Contorno (halo): cópia escalada atrás para a silhueta não sumir
             quando a cor do pet coincide com o fundo (ex.: roxo no login). */}
@@ -248,7 +308,7 @@ export function PetSvg({
         {config.acessorio !== 'oculos' && acessorio(config.acessorio, corAcess)}
         <g
           style={
-            olhar
+            olhar && humor !== 'sonolento'
               ? { transform: `translate(${olhar.dx}px, ${olhar.dy}px)`, transition: 'transform 120ms ease-out' }
               : undefined
           }

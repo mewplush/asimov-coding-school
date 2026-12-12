@@ -75,12 +75,24 @@ function quizzesFeitos(progresso: Record<string, boolean>): number {
   return Object.keys(progresso).filter((id) => id.endsWith('-quiz') && progresso[id]).length;
 }
 
+/** Requisito por rank da trilha: null quando o XP atual já alcança o rank. */
+function requisitoRank(ctx: ContextoDesbloqueio, nomeRank: string): string | null {
+  const alvo = NIVEIS_XP.find((n) => n.nome === nomeRank);
+  if (!alvo) return null;
+  const atual = nivelDoXP(ctx.xp).atual;
+  if (NIVEIS_XP.indexOf(atual) >= NIVEIS_XP.indexOf(alvo)) return null;
+  return `Alcance o rank ${nomeRank} (${alvo.min} XP)`;
+}
+
 /** Retorna o texto do requisito quando bloqueado, ou null quando liberado. */
 export function requisitoForma(forma: string, ctx: ContextoDesbloqueio): string | null {
   if (ctx.equipado.forma === forma) return null;
   if (forma === 'pill') return ctx.xp >= 120 ? null : `Desbloqueie com 120 XP (você tem ${ctx.xp})`;
   if (forma === 'nuvem') return ctx.xp >= 300 ? null : `Desbloqueie com 300 XP (você tem ${ctx.xp})`;
   if (forma === 'flor') return ctx.progresso['m07'] ? null : 'Conclua o módulo 07 (Classes e objetos)';
+  if (forma === 'losango') return requisitoRank(ctx, 'Inventor');
+  if (forma === 'raio') return requisitoRank(ctx, 'Mestre');
+  if (forma === 'coracao') return requisitoRank(ctx, 'Super');
   return null;
 }
 
@@ -90,6 +102,11 @@ export function requisitoCor(cor: string, ctx: ContextoDesbloqueio): string | nu
   if (cor === 'cinza') return ctx.progresso['m03'] ? null : 'Conclua o módulo 03 (Loops e listas)';
   if (cor === 'preto') return ctx.xp >= 200 ? null : `Desbloqueie com 200 XP (você tem ${ctx.xp})`;
   if (cor === 'branco') return ctx.xp >= 600 ? null : `Desbloqueie com 600 XP (você tem ${ctx.xp})`;
+  if (cor === 'rosa') return requisitoRank(ctx, 'Criador');
+  if (cor === 'azul') return requisitoRank(ctx, 'Programador');
+  if (cor === 'verde') return requisitoRank(ctx, 'Estrategista');
+  if (cor === 'laranja') return requisitoRank(ctx, 'Elite');
+  if (cor === 'dourado') return requisitoRank(ctx, 'Lendário');
   return null;
 }
 
@@ -102,6 +119,8 @@ export function requisitoAcessorio(acessorio: string, ctx: ContextoDesbloqueio):
     const q = quizzesFeitos(ctx.progresso);
     return q >= 3 ? null : `Faça 3 quizzes (você fez ${q})`;
   }
+  if (acessorio === 'fones') return requisitoRank(ctx, 'Construtor');
+  if (acessorio === 'coroa') return requisitoRank(ctx, 'Lendário');
   return null;
 }
 
