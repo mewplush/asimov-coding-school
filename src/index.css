@@ -1,0 +1,177 @@
+/* Design tokens — paleta oficial Asimov Coding School */
+:root {
+  --roxo: #662d91;
+  --lavanda: #e1d0f3;
+  --branco: #ffffff;
+  --preto: #000000;
+}
+
+:root[data-tema='light'] {
+  --bg: var(--branco);
+  --fg: var(--preto);
+  --fg-muted: rgb(0 0 0 / 0.62);
+  --primary: var(--roxo);
+  --on-primary: var(--branco);
+  --surface: rgb(225 208 243 / 0.45);
+  --surface-strong: var(--lavanda);
+  --border: rgb(102 45 145 / 0.28);
+  --editor-bg: #faf7fd;
+}
+
+:root[data-tema='dark'] {
+  --bg: var(--preto);
+  --fg: var(--lavanda);
+  --fg-muted: rgb(225 208 243 / 0.68);
+  --primary: var(--roxo);
+  --on-primary: var(--branco);
+  --surface: rgb(225 208 243 / 0.1);
+  --surface-strong: rgb(102 45 145 / 0.45);
+  --border: rgb(225 208 243 / 0.28);
+  --editor-bg: #0d0714;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { min-height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+button, input, textarea { font: inherit; }
+
+.topo {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  z-index: 10;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.logo-marca {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn:hover { filter: brightness(1.06); }
+.btn:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-primario {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.pagina {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.cartao-login {
+  max-width: 420px;
+  margin: 10vh auto 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 1rem;
+  padding: 1.75rem;
+}
+
+.campo { display: grid; gap: 0.35rem; margin-bottom: 1rem; }
+.campo label { font-weight: 700; font-size: 0.9rem; }
+.campo input {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.erro-form { color: #b3261e; font-weight: 600; margin: 0 0 1rem; }
+:root[data-tema='dark'] .erro-form { color: #ff8a80; }
+
+.grade-modulos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.cartao-modulo {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+  width: 100%;
+}
+
+.cartao-modulo:hover { filter: brightness(1.05); }
+.cartao-modulo.bloqueado { opacity: 0.55; cursor: not-allowed; }
+.cartao-modulo .mod-numero { font-size: 0.78rem; font-weight: 800; color: var(--primary); letter-spacing: 0.06em; }
+:root[data-tema='dark'] .cartao-modulo .mod-numero { color: var(--lavanda); }
+.cartao-modulo h3 { margin: 0.3rem 0 0.4rem; }
+.cartao-modulo p { margin: 0; color: var(--fg-muted); font-size: 0.92rem; }
+.selo { display: inline-block; margin-top: 0.7rem; font-size: 0.78rem; font-weight: 700; }
+
+.editor-caixa {
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--editor-bg);
+}
+
+.editor-caixa .cm-editor { min-height: 220px; font-size: 15px; }
+.editor-caixa .cm-scroller { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+
+.saida {
+  border: 1px dashed var(--border);
+  border-radius: 0.9rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  white-space: pre-wrap;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  min-height: 4rem;
+}
+
+.linha-acoes { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1rem 0; }
+.muted { color: var(--fg-muted); }

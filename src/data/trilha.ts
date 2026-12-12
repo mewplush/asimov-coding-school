@@ -1,0 +1,166 @@
+export interface Modulo {
+  id: string;
+  numero: string;
+  titulo: string;
+  descricao: string;
+  projetoFinal: string;
+  aulas: string[];
+  codigoInicial: string;
+}
+
+export const MODULOS: Modulo[] = [
+  {
+    id: 'm01',
+    numero: 'M01',
+    titulo: 'Primeiros programas',
+    descricao: 'falar, variáveis, tipos e interpolação — seu primeiro programa rodando.',
+    projetoFinal: 'Diário de bordo do robô',
+    aulas: [
+      'O que é programar (e o ciclo build → test → fail → learn → rebuild)',
+      'Primeiro programa com falar()',
+      'Variáveis com declarar',
+      'Tipos: inteiro, real, texto, booleano, nulo',
+      'Interpolação "${nome}"',
+      'Entrada com entrada()',
+    ],
+    codigoInicial: '# Módulo 01 — tente rodar (engine WASM em breve)\ndeclarar robo = "Kronos"\ndeclarar bateria = 87\nfalar("Robo ${robo} voando com ${bateria}% de bateria")\n',
+  },
+  {
+    id: 'm02',
+    numero: 'M02',
+    titulo: 'Decisões',
+    descricao: 'se/senão, comparações e lógica booleana para o programa escolher caminhos.',
+    projetoFinal: 'Sistema de alerta da arena',
+    aulas: [
+      'Booleanos e valores verdadeiros/falsos',
+      'Comparações < > <= >= == !=',
+      'se / senão se / senão',
+      'Lógica e / ou / nao',
+      'Curto-circuito',
+      'Decisões encadeadas legíveis',
+    ],
+    codigoInicial: 'declarar bateria = 15\nse bateria < 20 entao\n  falar("VOLTE PARA A BASE")\nsenao\n  falar("SIGA A MISSÃO")\nfim\n',
+  },
+  {
+    id: 'm03',
+    numero: 'M03',
+    titulo: 'Loops e listas',
+    descricao: 'enquanto, para cada, listas e acumuladores — repetir sem cansar.',
+    projetoFinal: 'Extrator de telemetria',
+    aulas: [
+      'Listas: criar, acessar e atribuir por índice',
+      'Métodos de lista: colocar, estourar, contem',
+      'enquanto ... faca (e o loop infinito)',
+      'para cada x em lista faca',
+      'Acumuladores: somar, contar, filtrar',
+      'faixa() e tuplas',
+    ],
+    codigoInicial: 'declarar leituras = [10, -3, 42, 0, 7]\ndeclarar soma = 0\npara cada l em leituras faca\n  soma = soma + l\nfim\nfalar(soma)\n',
+  },
+  {
+    id: 'm04',
+    numero: 'M04',
+    titulo: 'Funções',
+    descricao: 'funcao, parâmetros, retorno e escopo — uma função por tarefa do robô.',
+    projetoFinal: 'Biblioteca de manobras',
+    aulas: [
+      'Por que funções?',
+      'Declarar e chamar: funcao nome usando (...)',
+      'Parâmetros, ordem e valores padrão',
+      'Retornar (e o retorno nulo silencioso)',
+      'Escopo local vs global',
+      'Funções chamando funções; lambdas e variádicos',
+    ],
+    codigoInicial: 'funcao dobro usando (x: inteiro) -> inteiro\n  retornar x * 2\nfim\nfalar(dobro(21))\n',
+  },
+  {
+    id: 'm05',
+    numero: 'M05',
+    titulo: 'Dados',
+    descricao: 'textos, dicionários, conjuntos e imports da stdlib Nebula.',
+    projetoFinal: 'Inventário de peças',
+    aulas: [
+      'Texto a fundo: subtexto, dividir, juntar, substituir',
+      'Dicionários {chave: valor}',
+      'Conjuntos e contadores (Colecoes)',
+      'Imports: de modulo importar nomes',
+      'JSON: analisar e gerar',
+    ],
+    codigoInicial: 'declarar estoque = {motor: 2, roda: 4}\nestoque["motor"] = estoque["motor"] - 1\nfalar(estoque)\n',
+  },
+  {
+    id: 'm06',
+    numero: 'M06',
+    titulo: 'Erros e depuração',
+    descricao: 'Ler mensagens, isolar defeitos e tratar falhas com tentar/capturar.',
+    projetoFinal: 'Validador robusto',
+    aulas: [
+      'Anatomia de um erro (arquivo/linha/coluna)',
+      'Técnicas: isolar, imprimir, reduzir ao mínimo',
+      'tentar/capturar erro',
+      'conferir ... usando "Tipo" detalhes "..."',
+      'Casos de borda e testes do próprio programa',
+    ],
+    codigoInicial: 'tentar\n  declarar x = inteiro("abc")\ncapturar erro\n  falar("Deu ruim: ${erro.mensagem}")\nfim\n',
+  },
+  {
+    id: 'm07',
+    numero: 'M07',
+    titulo: 'Classes e objetos',
+    descricao: 'classe, construtor(esse), métodos e campos — o robô como objeto.',
+    projetoFinal: 'Robo-objeto simulado',
+    aulas: [
+      'Classes vs objetos',
+      'construtor(esse, ...) e estado inicial',
+      'Métodos e campos com esse.',
+      'Método texto(): objeto virando texto',
+      'Composição: robô que tem sensores',
+    ],
+    codigoInicial: 'classe Robo\n  construtor(esse, nome)\n    esse.nome = nome\n    esse.bateria = 100\n  fim\n  funcao status usando (esse) -> texto\n    retornar "${esse.nome}: ${esse.bateria}%"\n  fim\nfim\ndeclarar r = Robo("Kronos")\nfalar(r.status())\n',
+  },
+  {
+    id: 'm08',
+    numero: 'M08',
+    titulo: 'OOP',
+    descricao: 'Herança, encapsulamento e polimorfismo — subsistemas como times reais.',
+    projetoFinal: 'Frota de robôs (primeiro zip)',
+    aulas: [
+      'Herança com extende',
+      'Sobrescrever métodos (polimorfismo)',
+      'Encapsulamento: API mínima, detalhe interno',
+      'Abstração: o que o resto do programa precisa saber',
+    ],
+    codigoInicial: 'classe Robo\n  funcao mover usando (esse)\n    retornar "andando"\n  fim\nfim\nclasse RoboMecanum extende Robo\n  funcao mover usando (esse)\n    retornar "strafing"\n  fim\nfim\nfalar(RoboMecanum().mover())\n',
+  },
+  {
+    id: 'm09',
+    numero: 'M09',
+    titulo: 'Transição VS Code',
+    descricao: 'Ambiente real: extensão, workspace, app.neb e submissão por zip.',
+    projetoFinal: 'Reentrega OOP no VS Code',
+    aulas: [
+      'Extensão vscode-nebula e o CLI neb',
+      'Anatomia do projeto (app.neb)',
+      'neb run / neb fmt / painel Problems',
+      'Imports locais',
+      'Zipar, enviar e validar a saída',
+    ],
+    codigoInicial: '# app.neb — ponto de entrada do projeto\nfalar("rodando no VS Code!")\n',
+  },
+  {
+    id: 'm12',
+    numero: 'M12',
+    titulo: 'Ponte para o Java',
+    descricao: 'A mesma programação, na sintaxe da FTC: destino final da trilha.',
+    projetoFinal: 'Robo em Java (travessia)',
+    aulas: [
+      'O mesmo programa em Java (ponto e vírgula, chaves)',
+      'Tipos Java: int, double, boolean, String',
+      'if / while / for em Java',
+      'Métodos static e retorno explícito',
+      'Classes Java: construtor, this, getters',
+      'ArrayList e HashMap',
+    ],
+    codigoInicial: '// Robo.java (trecho) — a travessia acontece no VS Code\nclass Robo {\n  String nome;\n  int bateria = 100;\n  Robo(String nome) { this.nome = nome; }\n}\n',
+  },
+];
