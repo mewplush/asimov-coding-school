@@ -18,6 +18,11 @@ desbloqueia o próximo. Revisitar qualquer lição é sempre livre.
 | 09 | [Transição VS Code](09-transicao-vscode.md) | extensão, workspace, `app.neb`, zip | Reentrega do projeto do módulo 08 no VS Code |
 | 10 | [Algoritmos](10-algoritmos.md) | busca, ordenação, recursão | Corrida de ordenação / medidor |
 | 11 | [Estruturas e grafos](11-estruturas-e-grafos.md) | pilha/fila/deque, grafos, BFS/DFS, DP | Rota autônoma (capstone) |
+| 12 | [Ponte para o Java](12-ponte-para-java.md) | a mesma programação na sintaxe da FTC | Robo em Java (travessia) |
+
+> **Objetivo final: Java.** A FTC roda Java — a Nebula é a ponte rápida e em
+> português pra chegar lá (conceitos transferem; sintaxe, não). Os módulos
+> 10–11 podem ser cursados já em Java depois da ponte, a critério da turma.
 
 Detalhes de cada Big Project em [big-projects.md](big-projects.md).
 Termos em [glossario.md](glossario.md).

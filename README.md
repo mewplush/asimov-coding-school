@@ -1,8 +1,9 @@
 # Asimov Coding School
 
 Escola de programação da **Asimov FTC #21081** (Londrina, PR) para jovens
-brasileiros aprenderem a programar em **Nebula** — a linguagem do ecossistema
-desta equipe — rumo a programar robôs FTC de verdade.
+brasileiros aprenderem a programar — começando em **Nebula** (rápido, em
+português, roda no browser) e **transferindo pro Java**, a linguagem real dos
+robôs FTC. A Nebula é a ponte; o destino é o código que vai pro robô.
 
 > *"Intensity distorts time."* — quando estamos totalmente comprometidos com um
 > processo, horas viram minutos. Talento é só parte da equação: o que

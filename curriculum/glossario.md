@@ -19,6 +19,21 @@ Termos usados no curso (PT-BR) e seus equivalentes na linguagem.
 | classe / construtor | `classe Nome` / `construtor(esse, ...)` | Métodos estão dentro da classe |
 | este objeto | `esse` | Implícito nos métodos |
 | ponto de entrada | **`app.neb`** | Arquivo que o validador roda (fallback silencioso: `main.neb`) |
+| lista Java | `ArrayList<T>` | Equivalente no módulo 12 |
+| dicionário Java | `HashMap<K,V>` | Equivalente no módulo 12 |
+
+## Tradução rápida Nebula → Java (módulo 12)
+
+| Nebula (ponte) | Java (FTC) |
+|---|---|
+| `falar(x)` | `System.out.println(x);` |
+| `declarar n: inteiro = 0` | `int n = 0;` |
+| `se cond entao ... fim` | `if (cond) { ... }` |
+| `enquanto cond faca ... fim` | `while (cond) { ... }` |
+| `para cada x em lista faca` | `for (Tipo x : lista) { ... }` |
+| `funcao dobro usando (x: inteiro) -> inteiro` | `static int dobro(int x) { ... }` |
+| `esse` | `this` |
+| `texto(s)` | `String.valueOf(s)` / `s.toString()` |
 | dicionário | `{chave: valor}` | Chaves texto nos exemplos do curso |
 | lista | `[1, 2, 3]` | Índices começam em 0 |
 | texto (string) | `"..."` | Interpolação: `"${expressao}"` |

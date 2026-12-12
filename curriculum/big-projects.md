@@ -79,3 +79,11 @@ Robô simulado numa arena em grade: sair da base, passar pelos elementos e
 estacionar, planejando com BFS sobre o grafo da arena. Arena secreta na
 validação. **Critérios:** caminho mínimo válido nas três arenas; código legível;
 `Robo` do módulo 07 reusada (nada de reescrever o robô).
+
+## M12 — Robo em Java (travessia pra FTC) {#m12}
+
+A frota de robôs do módulo 08 reescrita em **Java puro**: base + duas
+subclasses, compilando e rodando no VS Code, entregue como zip de projeto
+Java. **Critérios:** mesmos comportamentos do projeto Nebula, sintaxe Java
+correta (ponto e vírgula, chaves, tipos), classes espelhando o design anterior
+— a prova de que o que transferiu foi o *pensamento*, não o dialeto.

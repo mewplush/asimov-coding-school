@@ -7,6 +7,13 @@
 > O aluno chega aqui **depois** de já conhecer a Asimov e ter escolhido programar.
 > Não há páginas institucionais no app: login → mapa da trilha → lições.
 
+**Objetivo final: Java.** O robô FTC roda Java — é a linguagem que o aluno vai
+usar de verdade no time. A Nebula entra só como **ponte pedagógica**: keywords
+em português, roda instantâneo no browser, erros em PT-BR. Nada além disso:
+ecossistema pequeno, sintaxe própria, sem mercado — não vendemos a Nebula como
+"a melhor linguagem"; ela é o andaime rápido pra aprender *pensar em código*,
+e o curso termina transferindo esse pensamento pro Java (ver §10.1).
+
 Valores que viram pedagogia (não só slogan):
 
 - **"Intensity distorts time"** — foco profundo vence velocidade vazia.
@@ -30,6 +37,11 @@ Valores que viram pedagogia (não só slogan):
 > O rustneb (Rust) é hoje mais completo que o NebForge (Nebula); por isso o
 > runner do browser usa o rustneb compilado para WASM. O NebForge segue como
 > compilador nativo do ecossistema — a escola só consome a engine estável.
+
+> **Honestidade de escopo:** a Nebula é a linguagem da casa (projeto do time),
+> não uma linguagem de mercado. O curso a usa como trampolim de baixo atrito
+> (PT-BR, zero instalação, feedback instantâneo) rumo ao **Java da FTC** —
+> os conceitos transferem; a sintaxe, não (ver §10.1, ponte).
 
 ## 2. Arquitetura
 
@@ -157,6 +169,30 @@ meu-projeto/
 - Submissão = `.zip` → Supabase Storage (privado) → Edge Function: unzip seguro (anti zip-slip, limites), roda `app.neb` no sandbox WASM com FS virtual do zip, compara stdout com o `.out` esperado por cenário (normaliza só fim-de-linha), exige exit 0.
 - Daí em diante a trilha avançada (algoritmos/estruturas/capstone) acontece no VS Code; a plataforma mantém teoria, quiz, envios e o painel.
 
+### 10.1 Ponte para o Java (o destino)
+
+A FTC usa **Java** — é a linguagem do robô. Depois do OOP + VS Code, o curso
+ensina a *mesma* programação na sintaxe Java (módulo 12). O que transfere é o
+**pensamento** (sequência, decisão, loop, função/método, classe, estado,
+algoritmo); o que **não** transfere é o hábito de sintaxe Nebula — e o módulo
+assume isso explicitamente, sem romantizar a Nebula:
+
+| Nebula (ponte) | Java (destino) |
+|---|---|
+| `falar(x)` | `System.out.println(x);` |
+| `declarar nome: inteiro = 0` | `int nome = 0;` |
+| `se cond entao ... fim` | `if (cond) { ... }` |
+| `enquanto cond faca` | `while (cond) { ... }` |
+| `para cada x em lista faca` | `for (Tipo x : lista)` / laço clássico |
+| `funcao dobro usando (x: inteiro) -> inteiro` | `static int dobro(int x) { ... }` |
+| `classe Robo` + `construtor(esse, ...)` | `class Robo { Robo(...) { ... } }` |
+| `esse` | `this` |
+
+Ambiente real da FTC é o **Android Studio** (OpMode Java); o VS Code cobre os
+exercícios de Java puro do curso, e o módulo ponte prepara a travessia.
+Validação de projetos Java no servidor entra como variante do pipeline de zip
+(`javac`/`java` em sandbox) quando a trilha avançada migrar de vez.
+
 ## 11. Fases de execução
 
 0. Referências + este design (em andamento)
@@ -166,7 +202,7 @@ meu-projeto/
 4. Lesson player: MDX, editor, checker, dicas, sync de progresso
 5. Painel do professor (MVP): turmas, fases, caixa de projetos
 6. Conteúdo: Módulos 1–3 + Big Projects (piloto com turma)
-7. Módulos 4–8 (OOP) → transição VS Code → trilha avançada
+7. Módulos 4–8 (OOP) → transição VS Code → **ponte para o Java** → trilha avançada (em Java, no VS Code)
 8. Polimento: PWA/offline, acessibilidade, reset de senha, validação server-side
 
 ## 12. Decisões travadas
@@ -178,3 +214,4 @@ meu-projeto/
 - ✅ Entrada de projeto VS Code = **`app.neb`** (fallback silencioso `main.neb`).
 - ✅ Paleta oficial `#662d91` / `#ffffff` / `#000000` / `#e1d0f3`, light+dark.
 - ✅ freeCodeCamp v9 como referência de formato (lecture→workshop→lab→review→quiz), conteúdo reescrito em Nebula/PT-BR com temas FTC — nada copiado.
+- ✅ **Nebula é ponte, Java é o destino** (pilha real da FTC): honestidade de escopo no material — conceitos transferem, sintaxe/hábitos não; módulo 12 faz a travessia explícita.
