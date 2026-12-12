@@ -66,6 +66,22 @@ function useTema() {
   return { tema, alternar: () => setTema((t) => (t === 'dark' ? 'light' : 'dark')) };
 }
 
+function RoboMarca() {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+      <line x1="24" y1="6" x2="24" y2="13" />
+      <circle cx="24" cy="5" r="2.4" fill="currentColor" stroke="none" />
+      <rect x="7" y="13" width="34" height="26" rx="8" />
+      <rect x="3.5" y="22" width="4" height="9" rx="2" />
+      <rect x="40.5" y="22" width="4" height="9" rx="2" />
+      <circle cx="18" cy="24" r="2.4" fill="currentColor" stroke="none" />
+      <circle cx="30" cy="24" r="2.4" fill="currentColor" stroke="none" />
+      <path d="M19 32h10" />
+      <path d="M17 44h14" />
+    </svg>
+  );
+}
+
 function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -414,7 +430,9 @@ export default function App() {
     <>
       <header className="topo">
         <div className="logo">
-          <span className="logo-marca" aria-hidden>A</span>
+          <span className="logo-marca" aria-hidden>
+            <RoboMarca />
+          </span>
           Asimov Coding School
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
@@ -444,17 +462,23 @@ export default function App() {
             className="cartao-login"
             onSubmit={(e) => void (ehProfessor ? entrarProfessorForm(e) : entrarAlunoForm(e))}
           >
-            <h1 style={{ marginTop: 0 }}>{ehProfessor ? 'Área do professor' : 'Entrar'}</h1>
-            <p className="muted">
-              {ehProfessor
-                ? 'Professor: entre com seu e-mail para gerenciar turmas e projetos.'
-                : 'Use o código da sua turma e o seu apelido. Sem e-mail, sem dados pessoais.'}
-            </p>
+            <div className="login-cabeca">
+              <div className="login-robo" aria-hidden>
+                <RoboMarca />
+              </div>
+              <span className="login-selo">ASIMOV FTC #21081</span>
+              <h1 style={{ marginTop: '0.8rem' }}>{ehProfessor ? 'Área do professor' : 'Entrar'}</h1>
+              <p className="muted">
+                {ehProfessor
+                  ? 'Professor: entre com seu e-mail para gerenciar turmas e projetos.'
+                  : 'Use o código da sua turma e o seu apelido. Sem e-mail, sem dados pessoais.'}
+              </p>
+            </div>
             <div className="linha-acoes" role="tablist" aria-label="Tipo de conta">
-              <button type="button" className="btn" onClick={() => setEhProfessor(false)} aria-pressed={!ehProfessor}>
+              <button type="button" className={`btn btn-toggle${!ehProfessor ? ' ativo' : ''}`} onClick={() => setEhProfessor(false)} aria-pressed={!ehProfessor}>
                 Sou aluno
               </button>
-              <button type="button" className="btn" onClick={() => setEhProfessor(true)} aria-pressed={ehProfessor}>
+              <button type="button" className={`btn btn-toggle${ehProfessor ? ' ativo' : ''}`} onClick={() => setEhProfessor(true)} aria-pressed={ehProfessor}>
                 Sou professor
               </button>
             </div>
@@ -610,25 +634,9 @@ export default function App() {
           <p className="muted">{moduloAtual.descricao}</p>
           <p>{moduloAtual.resumo}</p>
 
-          <h2>Nesta aula</h2>
-          <ol>
-            {moduloAtual.aulas.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ol>
-
-          {moduloAtual.desafio && (
-            <section className="cartao-desafio">
-              <h2>🎯 Desafio do módulo</h2>
-              <p>{moduloAtual.desafio.enunciado}</p>
-              {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir o módulo.</p>}
-              {desafioStatus === 'falhou' && (
-                <p className="erro-form">Ainda não — compare a saída abaixo com o enunciado e tente de novo.</p>
-              )}
-            </section>
-          )}
-
-          <h2>Editor</h2>
+          <div className="licao-grade">
+            <div className="licao-principal">
+              <h2 style={{ marginTop: '0.4rem' }}>Editor</h2>
           <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
 
           {ehJava ? (
@@ -668,6 +676,12 @@ export default function App() {
 
           {!ehJava && (
             <div className="saida" aria-live="polite">
+              <div className="terminal-topo" aria-hidden>
+                <span className="ponto p1" />
+                <span className="ponto p2" />
+                <span className="ponto p3" />
+                <span className="terminal-rotulo">terminal · saída do programa</span>
+              </div>
               {resultado ? (
                 <>
                   {resultado.stdout && <pre>{resultado.stdout}</pre>}
@@ -677,7 +691,7 @@ export default function App() {
                   {resultado.exit !== null && !resultado.erro && <span className="muted"> (exit {resultado.exit})</span>}
                 </>
               ) : (
-                'A saída do seu programa aparece aqui.'
+                <p className="terminal-vazio">A saída do seu programa aparece aqui.</p>
               )}
             </div>
           )}
@@ -699,20 +713,73 @@ export default function App() {
             </button>
           </div>
           {msgProjeto && <p aria-live="polite">{msgProjeto}</p>}
+            </div>
+
+            <aside className="licao-lateral">
+              <section className="painel">
+                <h2>Nesta aula</h2>
+                <ol>
+                  {moduloAtual.aulas.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ol>
+              </section>
+
+              {moduloAtual.desafio && (
+                <section className="cartao-desafio">
+                  <h2>🎯 Desafio do módulo</h2>
+                  <p>{moduloAtual.desafio.enunciado}</p>
+                  {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir o módulo.</p>}
+                  {desafioStatus === 'falhou' && (
+                    <p className="erro-form">Ainda não — compare a saída abaixo com o enunciado e tente de novo.</p>
+                  )}
+                </section>
+              )}
+            </aside>
+          </div>
         </main>
       ) : (
         <main className="pagina">
-          <h1>Olá, {nomeExibido}! 👋</h1>
-          <p className="muted">
-            {ehProf && !ehAlunoLocal
-              ? 'Você entrou como professor. Use o Painel do professor para criar turmas e acompanhar o progresso.'
-              : `${concluidos}/${MODULOS.length} módulos concluídos. No seu ritmo — sem datas, sem pressa: build, test, fail, learn, rebuild.`}
-          </p>
-          {conquistas.length > 0 && (
-            <p>
-              Conquistas: {conquistas.map((c) => ROTULO_BADGE[c] ?? c).join(' · ')}
-            </p>
-          )}
+          <section className="hero">
+            <div className="hero-texto">
+              <span className="hero-selo">SUA TRILHA · NO SEU RITMO</span>
+              <h1>Olá, {nomeExibido}! 👋</h1>
+              <p>
+                {ehProf && !ehAlunoLocal
+                  ? 'Você entrou como professor. Use o Painel do professor para criar turmas e acompanhar o progresso.'
+                  : 'Sem datas, sem pressa: build, test, fail, learn, rebuild — cada módulo libera o próximo.'}
+              </p>
+              {!(ehProf && !ehAlunoLocal) && (
+                <>
+                  <div
+                    className="barra-trilha"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={MODULOS.length}
+                    aria-valuenow={concluidos}
+                    aria-label={`${concluidos} de ${MODULOS.length} módulos concluídos`}
+                  >
+                    <div style={{ width: `${MODULOS.length ? (concluidos / MODULOS.length) * 100 : 0}%` }} />
+                  </div>
+                  <p style={{ marginTop: '0.5rem', fontSize: '0.88rem' }}>
+                    {concluidos}/{MODULOS.length} módulos concluídos
+                  </p>
+                </>
+              )}
+              {conquistas.length > 0 && (
+                <div className="chips-conquistas">
+                  {conquistas.map((c) => (
+                    <span key={c} className="chip-conquista">
+                      {ROTULO_BADGE[c] ?? c}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="hero-robo" aria-hidden>
+              <RoboMarca />
+            </div>
+          </section>
           <div className="grade-modulos">
             {MODULOS.map((m, idx) => {
               const feito = !!progresso[m.id];
@@ -721,13 +788,14 @@ export default function App() {
                 <button
                   key={m.id}
                   type="button"
-                  className={`cartao-modulo${travado ? ' bloqueado' : ''}`}
+                  className={`cartao-modulo${travado ? ' bloqueado' : ''}${feito ? ' feito' : ''}`}
                   disabled={travado}
                   onClick={() => abrirModulo(m)}
                 >
                   <span className="mod-numero">{m.numero}</span>
                   <h3>{m.titulo}</h3>
                   <p>{m.descricao}</p>
+                  <span className="mod-projeto">🏁 Big Project: {m.projetoFinal}</span>
                   <span className="selo">
                     {feito ? '✅ concluído' : travado ? '🔒 conclua o anterior' : '▶ continuar'}
                   </span>
