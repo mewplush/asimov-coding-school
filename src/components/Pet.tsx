@@ -79,7 +79,7 @@ function corpo(forma: FormaPet, cor: string) {
     case 'pill':
       return <rect x="20" y="64" width="80" height="52" rx="26" fill={cor} />;
     case 'losango':
-      return <path d="M60 16 L100 72 Q104 82 94 84 L60 118 Q52 124 44 118 L26 84 Q16 82 20 72 Z" fill={cor} />;
+      return <path d="M60 14 Q64 14 68 22 L100 66 Q104 74 96 78 L68 112 Q60 120 52 112 L24 78 Q16 74 20 66 L52 22 Q56 14 60 14 Z" fill={cor} />;
     case 'raio':
       return <path d="M68 10 L26 76 Q22 84 30 84 L50 84 L40 118 Q38 126 46 120 L94 54 Q98 46 88 46 L66 46 Z" fill={cor} />;
     case 'coracao':
@@ -114,17 +114,6 @@ function estrela(cx: number, cy: number, r: number, cor: string) {
   );
 }
 
-function asterisco(cx: number, cy: number, cor: string) {
-  return (
-    <g stroke={cor} strokeWidth="3.4" strokeLinecap="round">
-      <line x1={cx - 6} y1={cy} x2={cx + 6} y2={cy} />
-      <line x1={cx} y1={cy - 6} x2={cx} y2={cy + 6} />
-      <line x1={cx - 4.2} y1={cy - 4.2} x2={cx + 4.2} y2={cy + 4.2} />
-      <line x1={cx + 4.2} y1={cy - 4.2} x2={cx - 4.2} y2={cy + 4.2} />
-    </g>
-  );
-}
-
 function olhos(humor: HumorPet, cor: string, piscando = false) {
   if (piscando && (humor === 'normal' || humor === 'feliz' || humor === 'pensando' || humor === 'incomodado')) {
     return (
@@ -145,16 +134,26 @@ function olhos(humor: HumorPet, cor: string, piscando = false) {
     case 'pensando':
       return (
         <>
-          <rect x="46" y="82" width="6" height="12" rx="3" fill={cor} />
-          <rect x="72" y="82" width="6" height="12" rx="3" fill={cor} />
-          <circle cx="75" cy="99" r="2.4" fill={cor} opacity="0.75" />
+          <rect x="41" y="76" width="10" height="15" rx="5" fill={cor} />
+          <rect x="69" y="76" width="10" height="15" rx="5" fill={cor} />
+          <circle cx="90" cy="72" r="3" fill={cor} />
+          <circle cx="98" cy="63" r="2" fill={cor} opacity="0.7" />
         </>
       );
     case 'celebrando':
       return (
         <>
-          {asterisco(47, 90, cor)}
-          {asterisco(73, 90, cor)}
+          {estrela(47, 90, 11, cor)}
+          <path
+            d="M73 99c-9-7-12-10.5-12-15a6.5 6.5 0 0 1 12-4 6.5 6.5 0 0 1 12 4c0 4.5-3 8-12 15z"
+            fill={cor}
+          />
+          {estrela(99, 62, 5, cor)}
+          <path
+            d="M21 70c-5-4-7-6-7-8.5a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 2.5-2 4.5-7 8.5z"
+            fill={cor}
+            opacity="0.85"
+          />
         </>
       );
     case 'sonolento':
@@ -282,6 +281,19 @@ const CENTRO_ESCALA: Record<FormaPet, [number, number]> = {
   coracao: [60, 66],
 };
 
+/** Ajuste fino dos olhos por forma: deslocamento e escala em torno do centro dos olhos (60, 88). */
+const OLHO_FORMA: Record<FormaPet, { dx: number; dy: number; s: number }> = {
+  gota: { dx: 0, dy: 0, s: 1 },
+  triangulo: { dx: 0, dy: 2, s: 1 },
+  nuvem: { dx: -8, dy: -10, s: 0.92 },
+  bolinha: { dx: 0, dy: -4, s: 1 },
+  pill: { dx: 0, dy: -6, s: 0.95 },
+  flor: { dx: -3, dy: -8, s: 0.92 },
+  losango: { dx: 0, dy: -4, s: 0.82 },
+  raio: { dx: -8, dy: -18, s: 0.75 },
+  coracao: { dx: 0, dy: -14, s: 0.85 },
+};
+
 export function PetSvg({
   config,
   humor = 'normal',
@@ -350,8 +362,12 @@ export function PetSvg({
               : undefined
           }
         >
-          {olhos(humor, corOlho, piscando)}
-          {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
+          <g
+            transform={`translate(${60 + OLHO_FORMA[config.forma].dx} ${88 + OLHO_FORMA[config.forma].dy}) scale(${OLHO_FORMA[config.forma].s}) translate(-60 -88)`}
+          >
+            {olhos(humor, corOlho, piscando)}
+            {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
+          </g>
         </g>
       </g>
     </svg>

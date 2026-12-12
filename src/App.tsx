@@ -3016,8 +3016,11 @@ export default function App() {
                       aria-pressed={petConfig.forma === f.id}
                       title={req ?? f.label}
                       onClick={() => {
-                        if (bloqueado) setMsgPet(`Bloqueado: ${req}.`);
-                        else setPetConfig((prev) => ({ ...prev, forma: f.id }));
+                        if (bloqueado) setMsgPet(`Bloqueado: item "${f.label}". ${req}.`);
+                        else {
+                          setPetConfig((prev) => ({ ...prev, forma: f.id }));
+                          setMsgPet('');
+                        }
                       }}
                     >
                       <PetSvg config={{ ...petConfig, forma: f.id }} humor="feliz" className="pet-mini-forma" />
@@ -3046,8 +3049,11 @@ export default function App() {
                       aria-label={`Cor ${c.label}`}
                       aria-pressed={petConfig.cor === c.id}
                       onClick={() => {
-                        if (bloqueado) setMsgPet(`Bloqueado: ${req}.`);
-                        else setPetConfig((prev) => ({ ...prev, cor: c.id }));
+                        if (bloqueado) setMsgPet(`Bloqueado: item "${c.label}". ${req}.`);
+                        else {
+                          setPetConfig((prev) => ({ ...prev, cor: c.id }));
+                          setMsgPet('');
+                        }
                       }}
                     />
                   );
@@ -3066,8 +3072,11 @@ export default function App() {
                       aria-pressed={petConfig.acessorio === a.id}
                       title={req ?? a.label}
                       onClick={() => {
-                        if (bloqueado) setMsgPet(`Bloqueado: ${req}.`);
-                        else setPetConfig((prev) => ({ ...prev, acessorio: a.id }));
+                        if (bloqueado) setMsgPet(`Bloqueado: item "${a.label}". ${req}.`);
+                        else {
+                          setPetConfig((prev) => ({ ...prev, acessorio: a.id }));
+                          setMsgPet('');
+                        }
                       }}
                     >
                       {bloqueado && <Icone nome="lock" />} {a.label}
@@ -3081,7 +3090,7 @@ export default function App() {
                 </button>
               </div>
               {msgPet && (
-                <p className="ok-msg" aria-live="polite">
+                <p className={msgPet.startsWith('Bloqueado') ? 'erro-form' : 'ok-msg'} aria-live="polite">
                   {msgPet}
                 </p>
               )}
