@@ -34,9 +34,9 @@ export const NIVEIS_XP: NivelXP[] = [
   { nome: 'Elite', min: 1800 },
   { nome: 'Gênio', min: 1950 },
   { nome: 'Lenda', min: 2100 },
-  { nome: 'Campeão', min: 2225 },
-  { nome: 'Supremo', min: 2350 },
-  { nome: 'Lendário', min: 2470 },
+  { nome: 'Campeão', min: 2200 },
+  { nome: 'Supremo', min: 2325 },
+  { nome: 'Lendário', min: 2400 },
 ];
 
 export function calcularXP(

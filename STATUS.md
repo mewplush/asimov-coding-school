@@ -168,6 +168,14 @@ apagado em Storage junto.
   **editar o código do aluno** no cartão de envio e salvar a correção (fica
   no banco, entra no histórico como `correcao_professor` e o aluno a vê na
   aba). Verificado ponta a ponta com a conta de teste.
+- **Leaderboard** (migration 0008): Top Global e Top Semanal (7 dias) por RPC
+  agregadora que devolve só apelido, turma, XP e pet; pódio top 3 com
+  medalhas, lista completa, sua posição global/semanal, escopo todas as
+  turmas ou a sua turma e XP local de reserva enquanto a migration não roda.
+  Ranks da trilha em 20 níveis (Iniciante a Lendário, 2400 XP) e os seis
+  finais coloridos nos temas claro e escuro (Elite vermelho, Gênio azul,
+  Lenda verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente
+  amarelo e branco com brilho).
 
 ## Melhorias sugeridas (priorizadas)
 

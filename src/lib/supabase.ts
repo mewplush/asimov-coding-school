@@ -613,3 +613,52 @@ export async function versoesDoProjeto(projetoId: string): Promise<VersaoProjeto
     return [];
   }
 }
+
+// ============================================================
+// Leaderboard (migration 0008): RPCs agregadoras de XP
+// ============================================================
+
+export interface LinhaLeaderboard {
+  posicao: number;
+  apelido: string;
+  turma: string | null;
+  xp: number;
+  avatar: PetConfig | null;
+  voce: boolean;
+}
+
+export async function leaderboardGlobal(turmaId: string | null): Promise<LinhaLeaderboard[]> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.rpc('leaderboard_global', { p_turma: turmaId, p_limite: 100 });
+  if (error) throw error;
+  return (data ?? []) as LinhaLeaderboard[];
+}
+
+export async function leaderboardSemanal(turmaId: string | null): Promise<LinhaLeaderboard[]> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.rpc('leaderboard_semanal', { p_turma: turmaId, p_limite: 100 });
+  if (error) throw error;
+  return (data ?? []) as LinhaLeaderboard[];
+}
+
+export interface MinhaPosicao {
+  pos_global: number;
+  xp_global: number;
+  pos_semanal: number;
+  xp_semanal: number;
+}
+
+export async function minhaPosicaoLeaderboard(): Promise<MinhaPosicao> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.rpc('minha_posicao_leaderboard');
+  if (error) throw error;
+  const linha = (data as MinhaPosicao[] | null)?.[0];
+  if (!linha) throw new Error('minha_posicao_leaderboard sem retorno');
+  return linha;
+}
+
+export async function minhaTurmaId(alunoId: string): Promise<string | null> {
+  const sb = exigirCliente();
+  const { data } = await sb.from('matriculas').select('turma_id').eq('aluno_id', alunoId).maybeSingle();
+  return (data as { turma_id: string } | null)?.turma_id ?? null;
+}

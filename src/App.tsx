@@ -38,6 +38,12 @@ import {
   salvarMetaDiaria,
   registrarVersaoProjeto,
   versoesDoProjeto,
+  leaderboardGlobal,
+  leaderboardSemanal,
+  minhaPosicaoLeaderboard,
+  minhaTurmaId,
+  type LinhaLeaderboard,
+  type MinhaPosicao,
   type EventoRemoto,
   type ProfessorDaTurma,
   type Perfil,
@@ -76,7 +82,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -621,6 +627,13 @@ export default function App() {
   const [destaques, setDestaques] = useState<string[]>(() => lerLS<string[]>('asimov.portfolio-destaques', []));
   const [avaliacoesVistas, setAvaliacoesVistas] = useState<string[]>(() => lerLS<string[]>('asimov.avaliacoes-vistas', []));
   const [filtroAvaliacoes, setFiltroAvaliacoes] = useState<'todas' | 'avaliado' | 'enviado' | 'rascunho'>('todas');
+  const [abaLb, setAbaLb] = useState<'global' | 'semanal'>('global');
+  const [escopoLb, setEscopoLb] = useState<'global' | 'turma'>('global');
+  const [linhasLb, setLinhasLb] = useState<LinhaLeaderboard[]>([]);
+  const [carregandoLb, setCarregandoLb] = useState(false);
+  const [erroLb, setErroLb] = useState('');
+  const [posicaoMinha, setPosicaoMinha] = useState<MinhaPosicao | null>(null);
+  const [turmaPropria, setTurmaPropria] = useState<string | null>(null);
   const [editandoProf, setEditandoProf] = useState<string | null>(null);
   const [edicaoProf, setEdicaoProf] = useState<Record<string, string>>({});
   const [msgEdicaoProf, setMsgEdicaoProf] = useState<Record<string, string>>({});
@@ -751,6 +764,40 @@ export default function App() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relampago]);
+
+  useEffect(() => {
+    if (vista !== 'leaderboard') return;
+    let ativo = true;
+    void (async () => {
+      setCarregandoLb(true);
+      setErroLb('');
+      try {
+        let tid: string | null = null;
+        if (escopoLb === 'turma') {
+          tid = turmaPropria;
+          if (!tid && alunoIdAtual) {
+            tid = await minhaTurmaId(alunoIdAtual).catch(() => null);
+            if (ativo && tid) setTurmaPropria(tid);
+          }
+        }
+        const linhas = abaLb === 'global' ? await leaderboardGlobal(tid) : await leaderboardSemanal(tid);
+        if (ativo) setLinhasLb(linhas);
+      } catch {
+        if (ativo) {
+          setLinhasLb([]);
+          setErroLb('O ranking global ativa depois que o professor rodar a migration 0008 no banco. Por enquanto, o seu XP local aparece abaixo.');
+        }
+      }
+      if (alunoIdAtual) {
+        minhaPosicaoLeaderboard()
+          .then((p) => { if (ativo) setPosicaoMinha(p); })
+          .catch(() => undefined);
+      }
+      if (ativo) setCarregandoLb(false);
+    })();
+    return () => { ativo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vista, abaLb, escopoLb, turmaPropria]);
 
   // Autosave do rascunho (lição ou capstone) neste aparelho, com debounce.
   useEffect(() => {
@@ -1773,6 +1820,11 @@ export default function App() {
               {avaliacoesNaoVistas > 0 && <span className="selo-contador" aria-label={`${avaliacoesNaoVistas} não lidas`}>{avaliacoesNaoVistas}</span>}
             </button>
           )}
+          {logado && (
+            <button type="button" className="btn" onClick={() => setVista('leaderboard')} title="Ranking de XP">
+              <Icone nome="trophy" /> Leaderboard
+            </button>
+          )}
           <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
             <PetSvg config={petConfig} humor="feliz" className="pet-mini" /> Meu pet
           </button>
@@ -2397,6 +2449,113 @@ export default function App() {
                 </article>
               );
             })
+          )}
+        </main>
+      ) : vista === 'leaderboard' ? (
+        <main id="conteudo" className="pagina">
+          <p className="breadcrumb">Leaderboard</p>
+          <h1>Quem está mandando bem na trilha</h1>
+          <p className="muted">
+            Ranking por XP da trilha (lições, projetos, quizzes e práticas). Só apelido e turma aparecem: sem e-mail, sem dados pessoais.
+          </p>
+
+          <div className="linha-acoes lb-abas" role="tablist" aria-label="Tipo de ranking">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={abaLb === 'global'}
+              className={`btn btn-toggle${abaLb === 'global' ? ' ativo' : ''}`}
+              onClick={() => setAbaLb('global')}
+            >
+              <Icone nome="trophy" /> Top Global
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={abaLb === 'semanal'}
+              className={`btn btn-toggle${abaLb === 'semanal' ? ' ativo' : ''}`}
+              onClick={() => setAbaLb('semanal')}
+            >
+              <Icone nome="flame" /> Top Semanal (7 dias)
+            </button>
+            <span className="lb-separador" aria-hidden="true" />
+            <button
+              type="button"
+              className={`btn btn-toggle${escopoLb === 'global' ? ' ativo' : ''}`}
+              aria-pressed={escopoLb === 'global'}
+              onClick={() => setEscopoLb('global')}
+            >
+              Todas as turmas
+            </button>
+            <button
+              type="button"
+              className={`btn btn-toggle${escopoLb === 'turma' ? ' ativo' : ''}`}
+              aria-pressed={escopoLb === 'turma'}
+              disabled={!alunoIdAtual}
+              title={alunoIdAtual ? 'Só a sua turma' : 'Disponível para contas de aluno'}
+              onClick={() => setEscopoLb('turma')}
+            >
+              Minha turma
+            </button>
+          </div>
+
+          {posicaoMinha && alunoIdAtual && (
+            <div className="lb-voce-card" aria-live="polite">
+              <strong>Sua posição</strong>
+              <span>Global: <strong>#{posicaoMinha.pos_global || '·'}</strong> ({posicaoMinha.xp_global} XP)</span>
+              <span>Semanal: <strong>#{posicaoMinha.pos_semanal || '·'}</strong> ({posicaoMinha.xp_semanal} XP em 7 dias)</span>
+            </div>
+          )}
+          {!posicaoMinha && alunoIdAtual && !erroLb && (
+            <p className="muted">Sua posição aparece aqui assim que o ranking carrega.</p>
+          )}
+
+          {carregandoLb && <p className="muted" aria-live="polite">Carregando o ranking…</p>}
+          {erroLb && (
+            <>
+              <p className="erro-form" role="alert">{erroLb}</p>
+              <div className="lb-voce-card">
+                <strong>Seu XP local</strong>
+                <span>{xp} XP · Nível {nivel.atual.nome}</span>
+              </div>
+            </>
+          )}
+
+          {!carregandoLb && !erroLb && linhasLb.length === 0 && (
+            <p className="muted">Nenhum XP por aqui ainda neste recorte. Conclua uma lição ou envie um projeto para entrar no ranking.</p>
+          )}
+
+          {!erroLb && linhasLb.length >= 1 && (
+            <>
+              <div className="lb-podio" aria-label="Pódio">
+                {[linhasLb[1], linhasLb[0], linhasLb[2]].filter(Boolean).map((l) => (
+                  <div key={l.posicao} className={`lb-podio-item pos${l.posicao}${l.voce ? ' voce' : ''}`}>
+                    <span className={`lb-medalha m${l.posicao}`}>#{l.posicao}</span>
+                    <PetSvg config={l.avatar ? { ...PET_PADRAO, ...l.avatar } : PET_PADRAO} humor={l.posicao === 1 ? 'celebrando' : 'feliz'} className="pet-mini lb-pet" />
+                    <strong>{l.apelido}{l.voce ? ' (você)' : ''}</strong>
+                    <span className="muted lb-turma">{l.turma ?? 'turma'}</span>
+                    <span className="lb-xp">{l.xp} XP</span>
+                  </div>
+                ))}
+              </div>
+
+              {linhasLb.length > 3 && (
+                <ol className="lb-lista" aria-label="Classificação completa">
+                  {linhasLb.slice(3).map((l) => (
+                    <li key={l.posicao} className={`lb-linha${l.voce ? ' voce' : ''}`}>
+                      <span className="lb-pos">{l.posicao}</span>
+                      <PetSvg config={l.avatar ? { ...PET_PADRAO, ...l.avatar } : PET_PADRAO} humor="normal" className="pet-mini lb-pet" />
+                      <span className="lb-apelido">
+                        <strong>{l.apelido}</strong>
+                        {l.voce && <span className="selo-inline">você</span>}
+                        <small>{l.turma ?? ''}</small>
+                      </span>
+                      <span className="lb-xp">{l.xp} XP</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </>
           )}
         </main>
       ) : vista === 'portfolio' ? (
