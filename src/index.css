@@ -469,6 +469,8 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 
 :root[data-tema='dark'] .chip-conquista { color: var(--lavanda); }
 
+:root[data-tema='dark'] .hero .chip-conquista { color: var(--tinta); }
+
 @media (max-width: 640px) {
   .hero { flex-direction: column-reverse; align-items: flex-start; padding: 1.5rem 1.3rem; }
   .anel-caixa, .anel { width: 104px; height: 104px; }
