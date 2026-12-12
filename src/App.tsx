@@ -20,6 +20,7 @@ import {
   meusProjetos,
   projetosDaTurma,
   avaliarProjeto,
+  atualizarCodigoProjeto,
   registrarConquista,
   minhasConquistas,
   salvarPetAvatar,
@@ -75,7 +76,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -608,6 +609,10 @@ export default function App() {
   const [validacoesZipProf, setValidacoesZipProf] = useState<Record<string, string>>({});
   const [versoesMapa, setVersoesMapa] = useState<Record<string, { status: string; criado_em: string }[] | 'carregando'>>({});
   const [destaques, setDestaques] = useState<string[]>(() => lerLS<string[]>('asimov.portfolio-destaques', []));
+  const [avaliacoesVistas, setAvaliacoesVistas] = useState<string[]>(() => lerLS<string[]>('asimov.avaliacoes-vistas', []));
+  const [editandoProf, setEditandoProf] = useState<string | null>(null);
+  const [edicaoProf, setEdicaoProf] = useState<Record<string, string>>({});
+  const [msgEdicaoProf, setMsgEdicaoProf] = useState<Record<string, string>>({});
   const tentativasRef = useRef<Record<string, number>>(lerLS<Record<string, number>>('asimov.tentativas', {}));
 
   function lerRascunho(chave: string): { codigo: string; entrada: string; salvoEm: string } | null {
@@ -873,6 +878,7 @@ export default function App() {
     return null;
   })();
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
+  const avaliacoesNaoVistas = projetos.filter((p) => p.status === 'avaliado' && !avaliacoesVistas.includes(p.id)).length;
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
   const ehProf =
     perfil?.papel === 'professor' || perfil?.papel === 'admin' || sessaoLocal?.papel === 'professor';
@@ -1376,6 +1382,23 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
+  async function salvarCorrecaoProfessor(p: ProjetoEnvio) {
+    const novoCodigo = (edicaoProf[p.id] ?? p.codigo).trim();
+    if (!novoCodigo) return;
+    await atualizarCodigoProjeto(p.id, novoCodigo).catch(() => undefined);
+    await registrarVersaoProjeto({
+      projetoId: p.id,
+      alunoId: p.aluno_id,
+      moduloId: p.modulo_id,
+      codigo: novoCodigo,
+      saida: p.saida,
+      status: 'correcao_professor',
+    }).catch(() => undefined);
+    setEnviosTurma((prev) => prev.map((x) => (x.id === p.id ? { ...x, codigo: novoCodigo } : x)));
+    setMsgEdicaoProf((prev) => ({ ...prev, [p.id]: 'Correção salva. O aluno vê o código novo na aba Avaliações.' }));
+    setEditandoProf(null);
+  }
+
   async function avaliar(id: string) {
     let fb = (feedbacks[id] ?? '').trim();
     if (!fb) return;
@@ -1563,6 +1586,39 @@ export default function App() {
             <pre className="codigo-projeto">{p.saida}</pre>
           </details>
         )}
+        <div className="editar-prof">
+          {editandoProf === p.id ? (
+            <>
+              <label htmlFor={`codigo-prof-${p.id}`}>Editar o código deste aluno (ele verá esta versão na aba Avaliações)</label>
+              <textarea
+                id={`codigo-prof-${p.id}`}
+                className="codigo-editavel-prof"
+                rows={10}
+                value={edicaoProf[p.id] ?? p.codigo}
+                onChange={(e) => setEdicaoProf((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                spellCheck={false}
+              />
+              <div className="linha-acoes">
+                <button type="button" className="btn btn-primario btn-mini" onClick={() => void salvarCorrecaoProfessor(p)}>
+                  <Icone nome="save" /> Salvar correção
+                </button>
+                <button type="button" className="btn btn-mini" onClick={() => setEditandoProf(null)}>Cancelar</button>
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-mini"
+              onClick={() => {
+                setEdicaoProf((prev) => (prev[p.id] !== undefined ? prev : { ...prev, [p.id]: p.codigo }));
+                setEditandoProf(p.id);
+              }}
+            >
+              Editar código do aluno
+            </button>
+          )}
+          {msgEdicaoProf[p.id] && <p className="ok-msg" aria-live="polite">{msgEdicaoProf[p.id]}</p>}
+        </div>
         <div className="rubrica-prof" aria-label="Rubrica do Big Project">
           <strong>Rubrica rápida:</strong>
           {['Código completo e legível', 'Segue o formato do enunciado', 'Usa o conceito central do módulo', 'Saída confere nos testes', ...(p.arquivo_url ? ['Zip com app.neb válido'] : [])].map((item) => {
@@ -1655,6 +1711,22 @@ export default function App() {
           {!ehProf && logado && (
             <button type="button" className="btn" onClick={() => setVista('portfolio')}>
               Portfólio
+            </button>
+          )}
+          {!ehProf && logado && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setVista('avaliacoes');
+                const ids = projetos.filter((p) => p.status === 'avaliado').map((p) => p.id);
+                const mesclado = [...new Set([...avaliacoesVistas, ...ids])];
+                setAvaliacoesVistas(mesclado);
+                salvarLS('asimov.avaliacoes-vistas', mesclado);
+              }}
+            >
+              Avaliações
+              {avaliacoesNaoVistas > 0 && <span className="selo-contador" aria-label={`${avaliacoesNaoVistas} não lidas`}>{avaliacoesNaoVistas}</span>}
             </button>
           )}
           <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
@@ -2133,6 +2205,60 @@ export default function App() {
                   )}
                 </>
               )}
+            </>
+          )}
+        </main>
+      ) : vista === 'avaliacoes' ? (
+        <main id="conteudo" className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('trilha')}>
+            ← Voltar à trilha
+          </button>
+          <p className="breadcrumb">Avaliações do professor</p>
+          <h1>O que o professor achou dos seus projetos</h1>
+          <p className="muted">
+            Os Big Projects avaliados aparecem aqui com o feedback completo. Se o professor corrigiu o seu código,
+            a versão nova é a que aparece: compare com a sua e aprenda com a diferença.
+          </p>
+          {projetos.filter((p) => p.status === 'avaliado').length === 0 ? (
+            <p className="muted">Nenhum projeto avaliado ainda. Envie um Big Project pelo módulo e volte aqui quando o professor responder.</p>
+          ) : (
+            [...projetos]
+              .filter((p) => p.status === 'avaliado')
+              .sort((a, b) => String(b.avaliado_em ?? '').localeCompare(String(a.avaliado_em ?? '')))
+              .map((p) => (
+                <article key={p.id} className="cartao-envio avaliacao-item">
+                  <strong>{tituloModulo(p.modulo_id)}: {p.titulo}</strong>
+                  <span className="selo-inline">✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleDateString('pt-BR')}` : ''}</span>
+                  {p.feedback ? (
+                    <blockquote className="feedback-professor">“{p.feedback}”</blockquote>
+                  ) : (
+                    <p className="muted">Avaliado sem comentário escrito.</p>
+                  )}
+                  <details>
+                    <summary>Ver seu código (versão atual, já com correções do professor, se houver)</summary>
+                    <pre className="codigo-projeto">{p.codigo}</pre>
+                  </details>
+                  {p.saida && (
+                    <details>
+                      <summary>Saída registrada no envio</summary>
+                      <pre className="codigo-projeto">{p.saida}</pre>
+                    </details>
+                  )}
+                </article>
+              ))
+          )}
+          {projetos.some((p) => p.status === 'enviado') && (
+            <>
+              <h2>Aguardando avaliação</h2>
+              <ul>
+                {projetos
+                  .filter((p) => p.status === 'enviado')
+                  .map((p) => (
+                    <li key={p.id}>
+                      <strong>{tituloModulo(p.modulo_id)}</strong>: {p.titulo} · enviado, na fila do professor.
+                    </li>
+                  ))}
+              </ul>
             </>
           )}
         </main>

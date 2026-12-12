@@ -463,6 +463,13 @@ export async function avaliarProjeto(id: string, feedback: string): Promise<void
   if (error) throw error;
 }
 
+/** Professor corrige o código do aluno direto no painel (RLS permite ao professor da turma). */
+export async function atualizarCodigoProjeto(id: string, codigo: string): Promise<void> {
+  const sb = exigirCliente();
+  const { error } = await sb.from('projetos_envios').update({ codigo }).eq('id', id);
+  if (error) throw error;
+}
+
 export async function registrarConquista(alunoId: string, badgeId: string): Promise<void> {
   const sb = exigirCliente();
   await sb.from('conquistas').upsert({ aluno_id: alunoId, badge_id: badgeId }, { onConflict: 'aluno_id,badge_id', ignoreDuplicates: true });
