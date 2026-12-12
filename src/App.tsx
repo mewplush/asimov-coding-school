@@ -1579,7 +1579,7 @@ export default function App() {
           </div>
         </main>
       ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
-        <main className="pagina">
+        <main className="pagina pagina-aula">
           <button type="button" className="btn" onClick={() => setVista('licao')}>
             ← Voltar ao módulo
           </button>
@@ -1588,68 +1588,84 @@ export default function App() {
             {licaoAtual.modulo.titulo}
           </p>
           <h1>{partesRicas(licaoDetalhe.titulo)}</h1>
-          <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
 
-          {licaoDetalhe.desafio && (
-            <section className="cartao-desafio">
-              <div className="desafio-topo"><div><h2><Icone nome="target" /> Mini-desafio desta lição</h2>
-              <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p></div><PetSvg config={petConfig} humor={desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'ops' : 'pensando'} className="pet-desafio" /></div>
-              {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
-              {desafioStatus === 'falhou' && (
-                <p className="erro-form">Ainda não: compare a saída no terminal com o enunciado e tente de novo.</p>
+          <div className="aula-grade">
+            <div className="aula-explica">
+              <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
+
+              {licaoDetalhe.desafio && (
+                <section className="cartao-desafio">
+                  <div className="desafio-topo">
+                    <div>
+                      <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
+                      <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
+                    </div>
+                    <PetSvg config={petConfig} humor={desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'ops' : 'pensando'} className="pet-desafio" />
+                  </div>
+                  {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
+                  {desafioStatus === 'falhou' && (
+                    <p className="erro-form">Ainda não: compare a saída no console com o enunciado e tente de novo.</p>
+                  )}
+                </section>
               )}
-            </section>
-          )}
+            </div>
 
-          {licaoAtual.modulo.id === 'm12' ? (
-            <p className="muted">
-              Esta é uma lição de Java: o editor é só rascunho: compile e rode no VS Code com JDK
-              (ou teste no OnBot Java). Conclua a lição quando tiver traduzido no seu ambiente.
-            </p>
-          ) : (
-            <>
-              <h2>Editor</h2>
-              <EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} />
-              <div className="campo" style={{ marginTop: '1rem' }}>
-                <label htmlFor="entrada-licao">Entrada (uma linha por leitura de <code className="cod">entrada()</code>)</label>
-                <textarea
-                  id="entrada-licao"
-                  value={entradaTexto}
-                  onChange={(e) => setEntradaTexto(e.target.value)}
-                  rows={2}
-                  placeholder={'Ex.:\nKronos'}
-                />
-              </div>
-              <div className="linha-acoes">
-                {licaoDetalhe.desafio && (
-                  <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
-                    <Icone nome="target" /> Verificar mini-desafio
-                  </button>
-                )}
-              </div>
-              <div className="saida" aria-live="polite">
-                <div className="terminal-topo">
-                  <span className="ponto p1" />
-                  <span className="ponto p2" />
-                  <span className="ponto p3" />
-                  <span className="terminal-rotulo">Console</span>{resultado && (<button type="button" className="btn btn-mini" onClick={() => setResultado(null)}>Limpar</button>)}
-                </div>
-                {resultado ? (
-                  <>
-                    {resultado.stdout && <pre>{resultado.stdout}</pre>}
-                    {resultado.stderr && <pre className="erro-form">{resultado.stderr}</pre>}
-                    {resultado.erro && <pre className="erro-form">Erro: {resultado.erro}</pre>}
-                    {!resultado.stdout && !resultado.stderr && !resultado.erro && 'O programa rodou sem saída.'}
-                    {resultado.exit !== null && !resultado.erro && (
-                      <span className="muted"> (exit {resultado.exit})</span>
-                    )}
-                  </>
-                ) : (
-                  <p className="terminal-vazio">A saída do seu programa aparece aqui.</p>
-                )}
-              </div>
-            </>
-          )}
+            <div className="aula-ide">
+              {licaoAtual.modulo.id === 'm12' ? (
+                <>
+                  <p className="muted">
+                    Esta é uma lição de Java: o editor é só rascunho: compile e rode no VS Code com JDK
+                    (ou teste no OnBot Java). Conclua a lição quando tiver traduzido no seu ambiente.
+                  </p>
+                  <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
+                </>
+              ) : (
+                <>
+                  <EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} />
+                  <div className="ide-baixo">
+                    <div className="campo ide-entrada">
+                      <label htmlFor="entrada-licao">Entrada (uma linha por leitura de <code className="cod">entrada()</code>)</label>
+                      <textarea
+                        id="entrada-licao"
+                        value={entradaTexto}
+                        onChange={(e) => setEntradaTexto(e.target.value)}
+                        rows={3}
+                        placeholder={'Ex.:\nKronos'}
+                      />
+                    </div>
+                    <div className="saida ide-console" aria-live="polite">
+                      <div className="terminal-topo">
+                        <span className="ponto p1" />
+                        <span className="ponto p2" />
+                        <span className="ponto p3" />
+                        <span className="terminal-rotulo">Console</span>{resultado && (<button type="button" className="btn btn-mini" onClick={() => setResultado(null)}>Limpar</button>)}
+                      </div>
+                      {resultado ? (
+                        <>
+                          {resultado.stdout && <pre>{resultado.stdout}</pre>}
+                          {resultado.stderr && <pre className="erro-form">{resultado.stderr}</pre>}
+                          {resultado.erro && <pre className="erro-form">Erro: {resultado.erro}</pre>}
+                          {!resultado.stdout && !resultado.stderr && !resultado.erro && 'O programa rodou sem saída.'}
+                          {resultado.exit !== null && !resultado.erro && (
+                            <span className="muted"> (exit {resultado.exit})</span>
+                          )}
+                        </>
+                      ) : (
+                        <p className="terminal-vazio">A saída do seu programa aparece aqui.</p>
+                      )}
+                    </div>
+                  </div>
+                  {licaoDetalhe.desafio && (
+                    <div className="linha-acoes">
+                      <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
+                        <Icone nome="target" /> Verificar mini-desafio
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
 
           <div className="linha-acoes" style={{ justifyContent: 'space-between', marginTop: '1.4rem' }}>
             <button
