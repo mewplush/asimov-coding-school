@@ -484,13 +484,13 @@ function licoesDe(moduloId: string): Licao[] {
 /** Trechos corridos com código inline em destaque (Courier New, estilo W3Schools):
  *  `código`, "texto exato", chamadas nome(...), índices nome[...] e ${interpolação}. */
 function partesRicas(t: string) {
-  const regex = /(\*\*[^*]+\*\*|`[^`]+`|\$\{[^}]+\}|[\wÀ-ÿ]+(?:\.[\wÀ-ÿ]+)*\([^)]*\)|[\wÀ-ÿ]+\[[^\]]+\]|"[^"]*"|\(ex\.:\s*[^)]*\)|\(exemplo[^)]*\))/g;
+  const regex = /(\*\*[^*]+\*\*|`[^`]+`|\$\{[^}]+\}|\{[\wÀ-ÿ]+\}|[\wÀ-ÿ]+(?:\.[\wÀ-ÿ]+)*\([^)]*\)|[\wÀ-ÿ]+\[[^\]]+\]|\[[^\]]+\]|"[^"]*"|\(ex\.:\s*[^)]*\)|\(exemplo[^)]*\))/g;
   return t.split(regex).filter(Boolean).map((parte, j) => {
     if (parte.startsWith('**') && parte.endsWith('**')) return <strong key={j}>{parte.slice(2, -2)}</strong>;
     if (parte.startsWith('`') && parte.endsWith('`')) return <code key={j} className="cod">{parte.slice(1, -1)}</code>;
     if (parte.startsWith('"') && parte.endsWith('"') && parte.length > 1) return <code key={j} className="cod">{parte}</code>;
     if (/^\(ex/i.test(parte)) return <code key={j} className="cod">{parte}</code>;
-    if (/^(?:\$\{[^}]+\}|[\wÀ-ÿ]+(?:\.[\wÀ-ÿ]+)*\([^)]*\)|[\wÀ-ÿ]+\[[^\]]+\])$/.test(parte)) return <code key={j} className="cod">{parte}</code>;
+    if (/^(?:\$\{[^}]+\}|\{[\wÀ-ÿ]+\}|[\wÀ-ÿ]+(?:\.[\wÀ-ÿ]+)*\([^)]*\)|[\wÀ-ÿ]+\[[^\]]+\]|\[[^\]]+\])$/.test(parte)) return <code key={j} className="cod">{parte}</code>;
     return <span key={j}>{parte}</span>;
   });
 }

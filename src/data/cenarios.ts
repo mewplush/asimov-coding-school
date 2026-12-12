@@ -14,7 +14,7 @@ export interface BigEsperado {
 
 export const BIG_ESPERADO: Record<string, BigEsperado> = {
   m01: {
-    spec: 'Leia o nome e a bateria e imprima exatamente: Robo {nome} com {bateria}% de bateria',
+    spec: 'Leia o nome e a bateria e imprima exatamente: `Robo {nome} com {bateria}% de bateria`',
     cenarios: [
       { titulo: 'Kronos com 87%', entrada: 'Kronos\n87\n', esperado: 'Robo Kronos com 87% de bateria' },
       { titulo: 'Mini com 42%', entrada: 'Mini\n42\n', esperado: 'Robo Mini com 42% de bateria' },
@@ -28,7 +28,7 @@ export const BIG_ESPERADO: Record<string, BigEsperado> = {
     ],
   },
   m03: {
-    spec: 'Leia 5 leituras (uma por linha) e imprima Total: {soma} e Maior: {maior}, um por linha',
+    spec: 'Leia 5 leituras (uma por linha) e imprima `Total: {soma}` e `Maior: {maior}`, um por linha',
     cenarios: [
       { titulo: 'Leituras variadas', entrada: '10\n-3\n42\n0\n7\n', esperado: 'Total: 56\nMaior: 42' },
       { titulo: 'Tudo igual', entrada: '5\n5\n5\n5\n5\n', esperado: 'Total: 25\nMaior: 5' },
@@ -56,7 +56,7 @@ export const BIG_ESPERADO: Record<string, BigEsperado> = {
     ],
   },
   m07: {
-    spec: 'Crie um Robo com o nome e a bateria lidos e imprima o status no formato Nome: Bateria%',
+    spec: 'Crie um Robo com o nome e a bateria lidos e imprima o status no formato `Nome: Bateria%`',
     cenarios: [
       { titulo: 'Kronos 100%', entrada: 'Kronos\n100\n', esperado: 'Kronos: 100%' },
       { titulo: 'Mini 55%', entrada: 'Mini\n55\n', esperado: 'Mini: 55%' },
