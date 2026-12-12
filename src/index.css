@@ -1926,6 +1926,8 @@ details summary:hover { color: var(--primary); }
 
 .pet-preview { cursor: pointer; }
 
+.quiz-liberado { margin-top: 1.4rem; }
+
 .pet-req { color: #c81e1e; }
 :root[data-tema='dark'] .pet-req { color: #f87171; }
 

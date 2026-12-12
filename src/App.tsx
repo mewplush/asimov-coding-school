@@ -82,7 +82,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -285,8 +285,9 @@ function QuizDoModulo({
   const [escolhida, setEscolhida] = useState<number | null>(null);
   const [acertos, setAcertos] = useState(0);
   const [terminou, setTerminou] = useState(false);
+  const [refazendo, setRefazendo] = useState(false);
   if (!perguntas.length) return null;
-  if (jaConcluido && !terminou) {
+  if (jaConcluido && !terminou && !refazendo) {
     return (
       <section className="cartao-desafio quiz">
         <div className="quiz-topo">
@@ -294,6 +295,19 @@ function QuizDoModulo({
           <PetSvg config={pet} humor="feliz" className="pet-quiz" />
         </div>
         <p className="ok-msg">✓ Quiz concluído. Bom trabalho!</p>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setRefazendo(true);
+            setIdx(0);
+            setEscolhida(null);
+            setAcertos(0);
+            setTerminou(false);
+          }}
+        >
+          Refazer quiz
+        </button>
       </section>
     );
   }
@@ -3115,6 +3129,27 @@ export default function App() {
             </section>
           </div>
         </main>
+      ) : vista === 'quiz' && moduloAtual ? (
+        <main id="conteudo" className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('licao')}>
+            ← Voltar ao módulo
+          </button>
+          <p className="breadcrumb">
+            {moduloAtual.numero} · Quiz do módulo
+          </p>
+          <h1>Quiz: {moduloAtual.titulo}</h1>
+          <p className="muted">
+            Três perguntas sobre o módulo inteiro. Precisa de pelo menos 2 acertos para concluir (vale 20 XP).
+            Errou? Não tem problema: dá para tentar de novo.
+          </p>
+          <QuizDoModulo
+            key={moduloAtual.id}
+            moduloId={moduloAtual.id}
+            jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
+            aoConcluir={(n) => { if (n >= 2) void salvarQuiz(moduloAtual.id); }}
+            pet={petConfig}
+          />
+        </main>
       ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
         <main id="conteudo" className="pagina pagina-aula">
           <button
@@ -3442,13 +3477,6 @@ export default function App() {
                 }}
                 aoPular={() => void pularModuloPeloDiagnostico(moduloAtual.id)}
               />
-              <QuizDoModulo
-                key={moduloAtual.id}
-                moduloId={moduloAtual.id}
-                jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
-                aoConcluir={(n) => { if (n >= 2) void salvarQuiz(moduloAtual.id); }}
-                pet={petConfig}
-              />
               <PreverDoModulo
                 key={`prever-${moduloAtual.id}`}
                 moduloId={moduloAtual.id}
@@ -3480,6 +3508,30 @@ export default function App() {
             </aside>
           </div>
           <VisualizacaoDoModulo moduloId={moduloAtual.id} />
+          {(() => {
+            const ls = licoesDe(moduloAtual.id);
+            const liberado = (ls.length > 0 && ls.every((l) => progresso[l.id])) || !!progresso[moduloAtual.id];
+            if (!liberado) return null;
+            const feitoQuiz = !!progresso[`${moduloAtual.id}-quiz`];
+            return (
+              <section className="cartao-desafio quiz-liberado">
+                <div className="desafio-topo">
+                  <div>
+                    <h2><Icone nome="target" /> Quiz do módulo liberado</h2>
+                    <p>
+                      {feitoQuiz
+                        ? 'Quiz concluído: parabéns! Refaça quando quiser revisar o módulo.'
+                        : 'Você terminou as lições deste módulo, então o quiz está solto: 3 perguntas, precisa de pelo menos 2 acertos para concluir.'}
+                    </p>
+                  </div>
+                  <PetSvg config={petConfig} humor={feitoQuiz ? 'celebrando' : 'pensando'} className="pet-desafio" />
+                </div>
+                <button type="button" className="btn btn-primario" onClick={() => setVista('quiz')}>
+                  {feitoQuiz ? 'Refazer quiz' : 'Abrir quiz'} →
+                </button>
+              </section>
+            );
+          })()}
         </main>
       ) : (
         <main id="conteudo" className="pagina">
