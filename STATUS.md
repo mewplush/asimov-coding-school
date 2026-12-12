@@ -90,15 +90,17 @@ apagado em Storage junto.
 - Painel do professor: busca de aluno, exportar CSV da turma e convite de
   co-professor por e-mail (requer a migration 0004).
 - Redesign editorial completo (referências Duolingo, Khan Academy,
-  freeCodeCamp e Brilliant): fontes Baloo 2 e Nunito, botões sólidos com
+  freeCodeCamp e Brilliant): fontes Nunito Sans e Nunito, botões sólidos com
   sombra de pressão, ícones SVG próprios no lugar dos emojis da interface,
   login dividido com ilustração do robô e anel de progresso no hero.
 - Quiz com nota mínima (2 de 3 para salvar, com tentar de novo) e botão
   Revisão relâmpago no dashboard sorteando uma lição já concluída.
 - Direção PacificSec (pacificsec.com): hero em bloco roxo cheio sangrando
-  nas bordas, serifada editorial Fraunces nos títulos, kickers mono com
+  nas bordas, títulos extra-bold em Nunito Sans, kickers mono com
   bolinha, réguas finas entre seções, grade blueprint no painel do login e
   splash de abertura com logo e percentual mono uma vez por sessão.
+- Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
+  lavanda no escuro), no lugar dos emojis do botão de tema.
 
 ## Melhorias sugeridas (priorizadas)
 

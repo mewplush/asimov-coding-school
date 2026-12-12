@@ -54,7 +54,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', 'Segoe UI', system-ui, sans-serif;
   font-size: 1.02rem;
   line-height: 1.55;
   transition: background-color 180ms ease, color 180ms ease;
@@ -70,17 +70,17 @@ body {
 button, input, textarea { font: inherit; }
 
 h1 {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-optical-sizing: auto;
   font-size: clamp(2.1rem, 5vw, 3.1rem);
-  font-weight: 560;
+  font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.08;
   margin: 0.6rem 0 0.5rem;
 }
 
 h2 {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-optical-sizing: auto;
   font-size: clamp(1.5rem, 3vw, 1.9rem);
   font-weight: 600;
@@ -109,6 +109,10 @@ h3 { font-size: 1.08rem; font-weight: 800; }
   flex: none;
 }
 
+/* Ícones em botões secundários na cor da marca */
+.btn:not(.btn-primario) .ico { color: var(--roxo); }
+:root[data-tema='dark'] .btn:not(.btn-primario) .ico { color: var(--lavanda); }
+
 /* ---------- Topo ---------- */
 
 .topo {
@@ -128,7 +132,7 @@ h3 { font-size: 1.08rem; font-weight: 800; }
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-weight: 800;
   font-size: 1.12rem;
   letter-spacing: 0.01em;
@@ -246,10 +250,10 @@ h3 { font-size: 1.08rem; font-weight: 800; }
 .robo-ilustra { width: 100%; max-width: 330px; height: auto; }
 
 .login-chamada {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-optical-sizing: auto;
   font-size: clamp(2rem, 4.2vw, 2.7rem);
-  font-weight: 560;
+  font-weight: 800;
   line-height: 1.12;
   margin: 0;
   color: var(--branco);
@@ -382,7 +386,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 
 .hero-streak {
   margin-top: 0.7rem !important;
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-weight: 800;
   font-size: 1.05rem;
   color: var(--lavanda) !important;
@@ -405,7 +409,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-size: 1.45rem;
   font-weight: 800;
   color: var(--branco);
@@ -472,7 +476,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 
 .cartao-modulo .mod-numero {
   display: inline-block;
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -483,7 +487,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
   padding: 0.15rem 0.55rem;
 }
 
-.cartao-modulo h3 { margin: 0.65rem 0 0.4rem; font-size: 1.15rem; font-family: 'Baloo 2', 'Nunito', sans-serif; }
+.cartao-modulo h3 { margin: 0.65rem 0 0.4rem; font-size: 1.15rem; font-family: 'Nunito Sans', 'Nunito', sans-serif; }
 .cartao-modulo p { margin: 0; color: var(--fg-muted); font-size: 0.94rem; line-height: 1.5; font-weight: 600; }
 
 .mod-projeto {
@@ -616,7 +620,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
   border: 2px solid var(--borda-cor);
   display: grid;
   place-items: center;
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-weight: 800;
   font-size: 1.05rem;
   background: var(--roxo);
@@ -793,7 +797,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
   color: var(--primary);
   display: grid;
   place-items: center;
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-weight: 800;
 }
 
@@ -822,7 +826,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 }
 
 .stat-caixa strong {
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-size: 1.7rem;
   font-weight: 800;
   color: var(--primary);
@@ -845,7 +849,7 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 }
 
 .modulo-aluno .mod-numero {
-  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito', sans-serif;
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--branco);
