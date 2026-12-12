@@ -22,7 +22,21 @@ no seu ritmo, com Big Projects enviados ao professor ao fim de cada módulo.
 
 ## Status
 
-🚧 Em planejamento/construção. O app web (Vite + React + rustneb WASM) entra
-neste repo na próxima fase; publicação via GitHub Pages.
+🚧 App em construção — já no ar no repo:
+
+- **App web** (Vite + React + TypeScript): login por código de turma +
+  apelido/senha, trilha M01–M12 com cadeado sequencial, editor CodeMirror,
+  tema claro/escuro, conquistas.
+- **Runner Nebula no browser**: rustneb compilado para WebAssembly num Web
+  Worker (ver [`WASM.md`](WASM.md)), com entrada via campo de texto,
+  verificação do desafio de cada módulo e a stdlib embutida.
+- **Supabase** (ver [`SUPABASE.md`](SUPABASE.md)): schema+RLS, turmas,
+  progresso sincronizado, Big Projects com feedback do professor no painel.
+  Sem configuração, roda em modo local (mock em `localStorage`).
+- **Publicação**: GitHub Pages via Actions (`.github/workflows/deploy.yml`);
+  URL/chave publishable do Supabase entram pelas Variables do repo.
+
+Pendente do lado do mantenedor: rodar o SQL inicial no projeto Supabase,
+desativar "Confirm email", e cadastrar as Variables no GitHub.
 
 Valores: intensidade, disciplina e melhoria contínua — esforço acima de talento.

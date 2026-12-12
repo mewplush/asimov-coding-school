@@ -16,15 +16,31 @@ import {
   criarTurma,
   minhasTurmas,
   alunosDaTurma,
+  salvarProjetoEnvio,
+  meusProjetos,
+  projetosDaTurma,
+  avaliarProjeto,
+  registrarConquista,
+  minhasConquistas,
   apelidoValido,
   type Perfil,
   type Turma,
   type AlunoDaTurma,
+  type ProjetoEnvio,
 } from './lib/supabase';
+import { executarNebula, type ResultadoExecucao } from './lib/runner';
 
-type SessaoLocal = { apelido: string; codigo: string };
+type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
 type Vista = 'trilha' | 'licao' | 'professor';
+type ProjetoLocal = ProjetoEnvio;
+
+const ROTULO_BADGE: Record<string, string> = {
+  'primeiro-modulo': '🚀 Primeiro módulo',
+  'metade-trilha': '🧭 Metade da trilha',
+  'ponte-java': '☕ Ponte para o Java',
+  'trilha-completa': '🏆 Trilha completa',
+};
 
 function lerLS<T>(chave: string, padrao: T): T {
   try {
@@ -80,7 +96,7 @@ function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string
     }
   }, [codigo]);
 
-  return <div ref={ref} className="editor-caixa" aria-label="Editor de código Nebula" />;
+  return <div ref={ref} className="editor-caixa" aria-label="Editor de código" />;
 }
 
 function faseAtual(progresso: Progresso): string {
@@ -88,12 +104,21 @@ function faseAtual(progresso: Progresso): string {
   return 'Trilha concluída 🎉';
 }
 
+function tituloModulo(moduloId: string): string {
+  const m = MODULOS.find((x) => x.id === moduloId);
+  return m ? `${m.numero} — ${m.titulo}` : moduloId;
+}
+
 export default function App() {
   const { tema, alternar } = useTema();
   const [vista, setVista] = useState<Vista>('trilha');
   const [moduloAtual, setModuloAtual] = useState<Modulo | null>(null);
   const [codigo, setCodigo] = useState('');
-  const [saida, setSaida] = useState('');
+  const [entradaTexto, setEntradaTexto] = useState('');
+  const [resultado, setResultado] = useState<ResultadoExecucao | null>(null);
+  const [executando, setExecutando] = useState(false);
+  const [desafioStatus, setDesafioStatus] = useState<'idle' | 'passou' | 'falhou'>('idle');
+  const [msgProjeto, setMsgProjeto] = useState('');
   const [progresso, setProgresso] = useState<Progresso>({});
   const [ocupado, setOcupado] = useState(false);
 
@@ -115,7 +140,14 @@ export default function App() {
   const [turmas, setTurmas] = useState<Turma[]>([]);
   const [nomeTurma, setNomeTurma] = useState('');
   const [alunos, setAlunos] = useState<AlunoDaTurma[]>([]);
+  const [enviosTurma, setEnviosTurma] = useState<ProjetoEnvio[]>([]);
+  const [feedbacks, setFeedbacks] = useState<Record<string, string>>({});
   const [turmaSel, setTurmaSel] = useState<Turma | null>(null);
+
+  const [projetos, setProjetos] = useState<ProjetoLocal[]>([]);
+  const [conquistas, setConquistas] = useState<string[]>([]);
+
+  const ehAlunoLocal = !temSupabase && sessaoLocal?.papel !== 'professor';
 
   const carregarSessaoSupabase = useCallback(async (userId: string) => {
     const p = await carregarPerfil(userId);
@@ -123,6 +155,12 @@ export default function App() {
     if (p?.papel === 'aluno') {
       const prog = await carregarProgresso(userId).catch(() => ({} as Progresso));
       setProgresso(prog);
+      const [proj, conqu] = await Promise.all([
+        meusProjetos(userId).catch(() => [] as ProjetoEnvio[]),
+        minhasConquistas(userId).catch(() => [] as string[]),
+      ]);
+      setProjetos(proj);
+      setConquistas(conqu);
     }
   }, []);
 
@@ -144,13 +182,19 @@ export default function App() {
   }, [carregarSessaoSupabase]);
 
   useEffect(() => {
-    if (!temSupabase) setProgresso(lerLS<Progresso>('asimov.progresso', {}));
+    if (!temSupabase) {
+      setProgresso(lerLS<Progresso>('asimov.progresso', {}));
+      setProjetos(lerLS<ProjetoLocal[]>('asimov.projetos', []));
+      setConquistas(lerLS<string[]>('asimov.conquistas', []));
+    }
   }, []);
 
+  const alunoIdAtual = perfil?.papel === 'aluno' ? perfil.id : null;
   const concluidos = useMemo(() => Object.values(progresso).filter(Boolean).length, [progresso]);
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
-  const ehProf = perfil?.papel === 'professor' || perfil?.papel === 'admin';
+  const ehProf =
+    perfil?.papel === 'professor' || perfil?.papel === 'admin' || sessaoLocal?.papel === 'professor';
 
   async function entrarAlunoForm(e: React.FormEvent) {
     e.preventDefault();
@@ -167,9 +211,12 @@ export default function App() {
           setErroForm('Confira código da turma, apelido (minúsculas, números, _) e senha com 4+ caracteres.');
           return;
         }
-        const s = { apelido: ap, codigo: cod };
+        const s: SessaoLocal = { apelido: ap, codigo: cod, papel: 'aluno' };
         salvarLS('asimov.sessao', s);
         setSessaoLocal(s);
+        setProgresso(lerLS<Progresso>('asimov.progresso', {}));
+        setProjetos(lerLS<ProjetoLocal[]>('asimov.projetos', []));
+        setConquistas(lerLS<string[]>('asimov.conquistas', []));
       }
     } catch (err) {
       setErroForm(err instanceof Error ? err.message : 'Não foi possível entrar.');
@@ -183,8 +230,20 @@ export default function App() {
     setErroForm('');
     setOcupado(true);
     try {
-      if (ehProfessor && modoCadastro) await cadastrarProfessor(email, senha, apelido);
-      else await entrarProfessor(email, senha);
+      if (temSupabase) {
+        if (ehProfessor && modoCadastro) await cadastrarProfessor(email, senha, apelido);
+        else await entrarProfessor(email, senha);
+      } else {
+        // Modo local: painel vazio só pra demo da UI (turmas reais exigem Supabase).
+        const nome = (apelido.trim() || email.split('@')[0] || 'professor').toLowerCase();
+        if (senha.length < 4) {
+          setErroForm('Senha com 4+ caracteres (modo local).');
+          return;
+        }
+        const s: SessaoLocal = { apelido: nome, codigo: 'PROFESSOR', papel: 'professor' };
+        salvarLS('asimov.sessao', s);
+        setSessaoLocal(s);
+      }
     } catch (err) {
       setErroForm(err instanceof Error ? err.message : 'Não foi possível entrar.');
     } finally {
@@ -204,19 +263,104 @@ export default function App() {
   function abrirModulo(m: Modulo) {
     setModuloAtual(m);
     setCodigo(m.codigoInicial);
-    setSaida('');
+    setEntradaTexto('');
+    setResultado(null);
+    setDesafioStatus('idle');
+    setMsgProjeto('');
     setVista('licao');
+  }
+
+  async function rodarComo(entrada: string): Promise<ResultadoExecucao> {
+    setExecutando(true);
+    try {
+      const r = await executarNebula(codigo, entrada);
+      setResultado(r);
+      return r;
+    } catch (err) {
+      const r: ResultadoExecucao = {
+        stdout: '',
+        stderr: '',
+        erro: err instanceof Error ? err.message : String(err),
+        exit: null,
+      };
+      setResultado(r);
+      return r;
+    } finally {
+      setExecutando(false);
+    }
+  }
+
+  async function verificarDesafio() {
+    if (!moduloAtual?.desafio) return;
+    const r = await rodarComo(moduloAtual.desafio.entrada);
+    const ok = !r.erro && r.stdout.trim() === moduloAtual.desafio.saidaEsperada.trim();
+    setDesafioStatus(ok ? 'passou' : 'falhou');
+  }
+
+  async function salvarProjeto(enviar: boolean) {
+    if (!moduloAtual) return;
+    setMsgProjeto('');
+    const titulo = moduloAtual.projetoFinal;
+    const saida = resultado?.stdout ?? '';
+    try {
+      let salvo: ProjetoLocal;
+      if (temSupabase && alunoIdAtual) {
+        salvo = await salvarProjetoEnvio({
+          alunoId: alunoIdAtual,
+          moduloId: moduloAtual.id,
+          titulo,
+          codigo,
+          saida,
+          enviar,
+        });
+        setProjetos((prev) => [salvo, ...prev.filter((p) => p.id !== salvo.id)]);
+      } else {
+        salvo = {
+          id: `local-${moduloAtual.id}`,
+          aluno_id: 'local',
+          modulo_id: moduloAtual.id,
+          titulo,
+          codigo,
+          saida,
+          status: enviar ? 'enviado' : 'rascunho',
+          feedback: null,
+          enviado_em: enviar ? new Date().toISOString() : null,
+          avaliado_em: null,
+        };
+        const nova = [salvo, ...lerLS<ProjetoLocal[]>('asimov.projetos', []).filter((p) => p.modulo_id !== moduloAtual.id)];
+        salvarLS('asimov.projetos', nova);
+        setProjetos(nova);
+      }
+      setMsgProjeto(enviar ? `Big Project "${titulo}" enviado ao professor ✅` : 'Rascunho salvo ✅');
+    } catch (err) {
+      setMsgProjeto(err instanceof Error ? err.message : 'Não foi possível salvar.');
+    }
+  }
+
+  async function darBadge(badge: string) {
+    if (conquistas.includes(badge)) return;
+    setConquistas((prev) => [...prev, badge]);
+    if (temSupabase && alunoIdAtual) {
+      await registrarConquista(alunoIdAtual, badge).catch(() => undefined);
+    } else if (!temSupabase) {
+      salvarLS('asimov.conquistas', [...lerLS<string[]>('asimov.conquistas', []), badge]);
+    }
   }
 
   async function concluirModulo() {
     if (!moduloAtual) return;
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
-    if (temSupabase && perfil?.papel === 'aluno') {
-      await salvarProgresso(perfil.id, moduloAtual.id).catch(() => undefined);
+    if (temSupabase && alunoIdAtual) {
+      await salvarProgresso(alunoIdAtual, moduloAtual.id).catch(() => undefined);
     } else if (!temSupabase) {
       salvarLS('asimov.progresso', novo);
     }
+    const total = Object.values(novo).filter(Boolean).length;
+    if (total === 1) await darBadge('primeiro-modulo');
+    if (moduloAtual.id === 'm12') await darBadge('ponte-java');
+    if (total >= Math.ceil(MODULOS.length / 2)) await darBadge('metade-trilha');
+    if (total === MODULOS.length) await darBadge('trilha-completa');
     setModuloAtual(null);
     setVista('trilha');
   }
@@ -229,6 +373,7 @@ export default function App() {
   async function abrirTurma(t: Turma) {
     setTurmaSel(t);
     setAlunos(await alunosDaTurma(t.id).catch(() => []));
+    setEnviosTurma(await projetosDaTurma(t.id).catch(() => []));
   }
 
   async function novaTurma(e: React.FormEvent) {
@@ -241,6 +386,13 @@ export default function App() {
     }
   }
 
+  async function avaliar(id: string) {
+    const fb = (feedbacks[id] ?? '').trim();
+    if (!fb) return;
+    await avaliarProjeto(id, fb).catch(() => undefined);
+    if (turmaSel) await abrirTurma(turmaSel);
+  }
+
   function bloqueado(idx: number) {
     if (idx === 0) return false;
     return !progresso[MODULOS[idx - 1].id];
@@ -250,6 +402,13 @@ export default function App() {
     if (ehProf && vista === 'professor') void recarregarTurmas();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vista, ehProf]);
+
+  const apelidoDe = useCallback(
+    (alunoId: string) => alunos.find((a) => a.alunoId === alunoId)?.apelido ?? alunoId.slice(0, 8),
+    [alunos],
+  );
+
+  const ehJava = moduloAtual?.id === 'm12';
 
   return (
     <>
@@ -354,6 +513,12 @@ export default function App() {
       ) : vista === 'professor' && ehProf ? (
         <main className="pagina">
           <h1>Painel do professor</h1>
+          {!temSupabase && (
+            <p className="muted">
+              Modo local: as turmas abaixo são só demonstração da tela. Com o Supabase
+              configurado (ver SUPABASE.md), turmas, alunos e projetos são reais.
+            </p>
+          )}
           <form onSubmit={novaTurma} className="linha-acoes">
             <input
               aria-label="Nome da turma"
@@ -390,6 +555,47 @@ export default function App() {
                   ))}
                 </ul>
               )}
+              <h2>Big Projects recebidos</h2>
+              {enviosTurma.length === 0 ? (
+                <p className="muted">Nenhum envio ainda.</p>
+              ) : (
+                enviosTurma.map((p) => (
+                  <article key={p.id} className="cartao-envio">
+                    <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)} — {p.titulo}{' '}
+                    <span className="selo-inline">
+                      {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
+                    </span>
+                    {p.feedback && (
+                      <p className="muted">
+                        Feedback: {p.feedback}
+                      </p>
+                    )}
+                    <details>
+                      <summary>Ver código</summary>
+                      <pre className="codigo-projeto">{p.codigo}</pre>
+                    </details>
+                    {p.saida && (
+                      <details>
+                        <summary>Saída registrada</summary>
+                        <pre className="codigo-projeto">{p.saida}</pre>
+                      </details>
+                    )}
+                    <div className="campo" style={{ marginTop: '0.6rem' }}>
+                      <label htmlFor={`fb-${p.id}`}>Feedback</label>
+                      <textarea
+                        id={`fb-${p.id}`}
+                        value={feedbacks[p.id] ?? ''}
+                        onChange={(e) => setFeedbacks((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                        rows={2}
+                        placeholder="Escreva um feedback e marque como avaliado…"
+                      />
+                    </div>
+                    <button type="button" className="btn" onClick={() => void avaliar(p.id)}>
+                      ✓ Avaliar com feedback
+                    </button>
+                  </article>
+                ))
+              )}
             </>
           )}
         </main>
@@ -402,44 +608,111 @@ export default function App() {
             {moduloAtual.numero} — {moduloAtual.titulo}
           </h1>
           <p className="muted">{moduloAtual.descricao}</p>
+          <p>{moduloAtual.resumo}</p>
+
           <h2>Nesta aula</h2>
           <ol>
             {moduloAtual.aulas.map((a) => (
               <li key={a}>{a}</li>
             ))}
           </ol>
+
+          {moduloAtual.desafio && (
+            <section className="cartao-desafio">
+              <h2>🎯 Desafio do módulo</h2>
+              <p>{moduloAtual.desafio.enunciado}</p>
+              {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir o módulo.</p>}
+              {desafioStatus === 'falhou' && (
+                <p className="erro-form">Ainda não — compare a saída abaixo com o enunciado e tente de novo.</p>
+              )}
+            </section>
+          )}
+
           <h2>Editor</h2>
           <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
+
+          {ehJava ? (
+            <p className="muted">
+              Este módulo é Java de verdade: compile e rode no VS Code com JDK (o runner do
+              browser é Nebula). Salve/envie o código aqui como Big Project da travessia.
+            </p>
+          ) : (
+            <>
+              <div className="campo" style={{ marginTop: '1rem' }}>
+                <label htmlFor="entrada">Entrada (uma linha por leitura de entrada())</label>
+                <textarea
+                  id="entrada"
+                  value={entradaTexto}
+                  onChange={(e) => setEntradaTexto(e.target.value)}
+                  rows={3}
+                  placeholder={'Ex.:\nKronos\n42'}
+                />
+              </div>
+              <div className="linha-acoes">
+                <button
+                  type="button"
+                  className="btn btn-primario"
+                  disabled={executando}
+                  onClick={() => void rodarComo(entradaTexto)}
+                >
+                  {executando ? 'Rodando…' : '▶ Rodar'}
+                </button>
+                {moduloAtual.desafio && (
+                  <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafio()}>
+                    🎯 Verificar desafio
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
+          {!ehJava && (
+            <div className="saida" aria-live="polite">
+              {resultado ? (
+                <>
+                  {resultado.stdout && <pre>{resultado.stdout}</pre>}
+                  {resultado.stderr && <pre className="erro-form">{resultado.stderr}</pre>}
+                  {resultado.erro && <pre className="erro-form">Erro: {resultado.erro}</pre>}
+                  {!resultado.stdout && !resultado.stderr && !resultado.erro && 'O programa rodou sem saída.'}
+                  {resultado.exit !== null && !resultado.erro && <span className="muted"> (exit {resultado.exit})</span>}
+                </>
+              ) : (
+                'A saída do seu programa aparece aqui.'
+              )}
+            </div>
+          )}
+
+          <h2>Big Project — {moduloAtual.projetoFinal}</h2>
+          <p className="muted">
+            Salve o rascunho enquanto trabalha e envie quando terminar: cai direto no painel do
+            professor da sua turma.
+          </p>
           <div className="linha-acoes">
-            <button
-              type="button"
-              className="btn btn-primario"
-              onClick={() =>
-                setSaida('🚧 Runner em breve: o compilador rustneb será embutido via WASM (spike da próxima fase).')
-              }
-            >
-              ▶ Rodar
+            <button type="button" className="btn" onClick={() => void salvarProjeto(false)}>
+              💾 Salvar rascunho
             </button>
-            <button type="button" className="btn" onClick={() => void concluirModulo()}>
+            <button type="button" className="btn" onClick={() => void salvarProjeto(true)}>
+              📥 Enviar Big Project
+            </button>
+            <button type="button" className="btn btn-primario" onClick={() => void concluirModulo()}>
               ✓ Concluir módulo
             </button>
           </div>
-          <div className="saida" aria-live="polite">
-            {saida || 'A saída do seu programa aparece aqui.'}
-          </div>
-          <p className="muted">
-            Big Project do módulo: <strong>{moduloAtual.projetoFinal}</strong> — envio ao professor
-            entra na fase de projetos.
-          </p>
+          {msgProjeto && <p aria-live="polite">{msgProjeto}</p>}
         </main>
       ) : (
         <main className="pagina">
           <h1>Olá, {nomeExibido}! 👋</h1>
           <p className="muted">
-            {perfil?.papel === 'professor'
+            {ehProf && !ehAlunoLocal
               ? 'Você entrou como professor. Use o Painel do professor para criar turmas e acompanhar o progresso.'
               : `${concluidos}/${MODULOS.length} módulos concluídos. No seu ritmo — sem datas, sem pressa: build, test, fail, learn, rebuild.`}
           </p>
+          {conquistas.length > 0 && (
+            <p>
+              Conquistas: {conquistas.map((c) => ROTULO_BADGE[c] ?? c).join(' · ')}
+            </p>
+          )}
           <div className="grade-modulos">
             {MODULOS.map((m, idx) => {
               const feito = !!progresso[m.id];
@@ -462,6 +735,21 @@ export default function App() {
               );
             })}
           </div>
+
+          {projetos.length > 0 && (
+            <>
+              <h2>Meus Big Projects</h2>
+              <ul>
+                {projetos.map((p) => (
+                  <li key={p.id}>
+                    <strong>{tituloModulo(p.modulo_id)}</strong> — {p.titulo}:{' '}
+                    {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
+                    {p.feedback ? ` · Professor: “${p.feedback}”` : ''}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </main>
       )}
     </>

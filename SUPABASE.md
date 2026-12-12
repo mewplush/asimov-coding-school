@@ -20,10 +20,29 @@ Ele cria: `perfis`, `turmas`, `matriculas`, `progresso`,
 `projetos_envios`, `conquistas`, as policies de RLS e a RPC
 `validar_codigo_turma`.
 
-## 3. Variáveis de ambiente
+## 3. Variáveis de ambiente — onde ficam URL e chave
 
-Copie [`.env.example`](.env.example) para `.env.local` e preencha
-`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
+Tudo na mesma tela do projeto, no painel do Supabase:
+
+1. Abra o projeto (ex.: o dashboard em
+   `https://supabase.com/dashboard/project/<ref-do-projeto>`).
+2. **Engrenagem (Project Settings) → API** — ou o botão **Connect** no topo.
+3. **Project URL**: algo como `https://abcdefghijk.supabase.co` →
+   é o `VITE_SUPABASE_URL`. (O `<ref>` também aparece na URL do dashboard.)
+4. **Project API keys**: copie a chave **publishable**
+   (`sb_publishable_…`; nos projetos antigos, a `anon` `eyJ…`) →
+   é o `VITE_SUPABASE_ANON_KEY`.
+
+> ⚠️ **Nunca** use a chave `sb_secret_…` no frontend. Ela ignora a RLS e
+> vazaria embutida no bundle público. O app detecta esse caso e volta ao
+> modo local por segurança. A publishable/anon é segura pra browser
+> justamente porque a RLS protege os dados.
+
+Copie [`.env.example`](.env.example) para `.env.local` e preencha as duas.
+Sem configuração válida, o app roda em **modo local** (mock em
+`localStorage`). Para o GitHub Pages, cadastre as mesmas duas como
+**Variables** do repositório (Settings → Secrets and variables → Actions
+→ Variables) — ver `.github/workflows/deploy.yml`.
 
 ## 4. Como o login do aluno funciona
 

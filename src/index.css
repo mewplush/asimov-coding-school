@@ -175,3 +175,51 @@ button, input, textarea { font: inherit; }
 
 .linha-acoes { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1rem 0; }
 .muted { color: var(--fg-muted); }
+
+textarea {
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  width: 100%;
+  resize: vertical;
+}
+
+.cartao-desafio {
+  border: 1px solid var(--primary);
+  border-radius: 1rem;
+  padding: 0.4rem 1.25rem 1rem;
+  background: var(--surface);
+  margin: 1.25rem 0;
+}
+
+.cartao-desafio h2 { margin-bottom: 0.3rem; }
+
+.ok-msg { color: #1b7a43; font-weight: 700; }
+:root[data-tema='dark'] .ok-msg { color: #7ee2a0; }
+
+.saida pre { margin: 0 0 0.5rem; white-space: pre-wrap; font: inherit; }
+
+.cartao-envio {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  margin-bottom: 1rem;
+}
+
+.selo-inline { font-size: 0.82rem; font-weight: 700; }
+
+.codigo-projeto {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: var(--editor-bg);
+  white-space: pre-wrap;
+  overflow-x: auto;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9rem;
+}
+

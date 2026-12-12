@@ -3,7 +3,24 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-export const temSupabase = Boolean(url && anon);
+function configValida(u?: string, k?: string): boolean {
+  if (!u || !k) return false;
+  if (u.includes('SEU-PROJETO') || k.includes('SUA-CHAVE')) return false;
+  // Chave secreta (sb_secret_) NUNCA vai para o frontend — ela vasaria no
+  // bundle. Use a publishable/anon (sb_publishable_… ou eyJ…) da mesma página.
+  if (k.startsWith('sb_secret_')) {
+    console.warn('[Asimov] VITE_SUPABASE_ANON_KEY parece ser a chave SECRETA (sb_secret_). Troque pela publishable/anon em Project Settings → API. App no modo local por segurança.');
+    return false;
+  }
+  try {
+    return new URL(u).hostname.endsWith('.supabase.co');
+  } catch {
+    return false;
+  }
+}
+
+/** Só ativa o Supabase com URL real (.supabase.co) + chave publishable/anon. */
+export const temSupabase = configValida(url, anon);
 
 export const supabase: SupabaseClient | null = temSupabase
   ? createClient(url!, anon!, { auth: { persistSession: true, autoRefreshToken: true } })
@@ -177,4 +194,110 @@ export async function alunosDaTurma(turmaId: string): Promise<AlunoDaTurma[]> {
     saida.push({ alunoId: m.aluno_id, apelido: m.apelido, progresso: await carregarProgresso(m.aluno_id) });
   }
   return saida;
+}
+
+// ============================================================
+// Projetos (Big Projects por módulo)
+// ============================================================
+
+export interface ProjetoEnvio {
+  id: string;
+  aluno_id: string;
+  modulo_id: string;
+  titulo: string;
+  codigo: string;
+  saida: string;
+  status: 'rascunho' | 'enviado' | 'avaliado';
+  feedback: string | null;
+  enviado_em: string | null;
+  avaliado_em: string | null;
+}
+
+/** Salva (rascunho) ou envia o Big Project do módulo; atualiza o envio existente do par aluno+módulo. */
+export async function salvarProjetoEnvio(p: {
+  alunoId: string;
+  moduloId: string;
+  titulo: string;
+  codigo: string;
+  saida: string;
+  enviar: boolean;
+}): Promise<ProjetoEnvio> {
+  const sb = exigirCliente();
+  const { data: existente } = await sb
+    .from('projetos_envios')
+    .select('id')
+    .eq('aluno_id', p.alunoId)
+    .eq('modulo_id', p.moduloId)
+    .order('criado_em', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const campos = {
+    titulo: p.titulo,
+    codigo: p.codigo,
+    saida: p.saida,
+    status: p.enviar ? 'enviado' : 'rascunho',
+    ...(p.enviar ? { enviado_em: new Date().toISOString() } : {}),
+  };
+  if (existente) {
+    const { data, error } = await sb
+      .from('projetos_envios')
+      .update(campos)
+      .eq('id', (existente as { id: string }).id)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return data as ProjetoEnvio;
+  }
+  const { data, error } = await sb
+    .from('projetos_envios')
+    .insert({ aluno_id: p.alunoId, modulo_id: p.moduloId, ...campos })
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as ProjetoEnvio;
+}
+
+export async function meusProjetos(alunoId: string): Promise<ProjetoEnvio[]> {
+  const sb = exigirCliente();
+  const { data, error } = await sb
+    .from('projetos_envios')
+    .select('*')
+    .eq('aluno_id', alunoId)
+    .order('criado_em', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as ProjetoEnvio[];
+}
+
+/** Envios dos alunos de uma turma (para o painel do professor; RLS autoriza o dono da turma). */
+export async function projetosDaTurma(turmaId: string): Promise<ProjetoEnvio[]> {
+  const sb = exigirCliente();
+  const alunos = await alunosDaTurma(turmaId);
+  if (alunos.length === 0) return [];
+  const { data, error } = await sb
+    .from('projetos_envios')
+    .select('*')
+    .in('aluno_id', alunos.map((a) => a.alunoId))
+    .order('enviado_em', { ascending: false, nullsFirst: false });
+  if (error) throw error;
+  return (data ?? []) as ProjetoEnvio[];
+}
+
+export async function avaliarProjeto(id: string, feedback: string): Promise<void> {
+  const sb = exigirCliente();
+  const { error } = await sb
+    .from('projetos_envios')
+    .update({ feedback, status: 'avaliado', avaliado_em: new Date().toISOString() })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function registrarConquista(alunoId: string, badgeId: string): Promise<void> {
+  const sb = exigirCliente();
+  await sb.from('conquistas').upsert({ aluno_id: alunoId, badge_id: badgeId }, { onConflict: 'aluno_id,badge_id', ignoreDuplicates: true });
+}
+
+export async function minhasConquistas(alunoId: string): Promise<string[]> {
+  const sb = exigirCliente();
+  const { data } = await sb.from('conquistas').select('badge_id').eq('aluno_id', alunoId);
+  return ((data ?? []) as { badge_id: string }[]).map((c) => c.badge_id);
 }
