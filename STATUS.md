@@ -105,6 +105,9 @@ apagado em Storage junto.
 - Editor das lições em estilo IDE escura (referência Replit): barra de abas
   com `app.neb`, sintaxe Nebula colorida em Cascadia Code, gutter com linha
   ativa, botão Rodar no topo do editor e painel Console com Limpar.
+- Layout da lição em duas colunas: explicação e mini-desafio à esquerda
+  (fixos e roláveis), IDE à direita com entrada e console lado a lado sob
+  o editor; empilha em telas estreitas.
 - Splash só com o triângulo da Asimov (recorte transparente, sem o quadrado
   nem o wordmark), branco suavizado no tema claro e robozinho fofinho no
   login (estrela na antena, bochechas e coração na barriga).
