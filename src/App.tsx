@@ -55,7 +55,7 @@ import { executarNebula, type ResultadoExecucao } from './lib/runner';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
 import { BIG_ESPERADO, PREVISOES } from './data/cenarios';
-import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisaoSRS, diasDesde, formatarDuracao, type CartaoSRS } from './lib/xp';
+import { calcularXP, nivelDoXP, NIVEIS_XP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisaoSRS, diasDesde, formatarDuracao, type CartaoSRS } from './lib/xp';
 import {
   registrarEventoLocal,
   gerarDica,
@@ -2535,6 +2535,7 @@ export default function App() {
                     <strong>{l.apelido}{l.voce ? ' (você)' : ''}</strong>
                     <span className="muted lb-turma">{l.turma ?? 'turma'}</span>
                     <span className="lb-xp">{l.xp} XP</span>
+                    <small className={classeRank(nivelDoXP(l.xp).atual.nome)}>{nivelDoXP(l.xp).atual.nome}</small>
                   </div>
                 ))}
               </div>
@@ -2550,6 +2551,7 @@ export default function App() {
                         {l.voce && <span className="selo-inline">você</span>}
                         <small>{l.turma ?? ''}</small>
                       </span>
+                      <span className={classeRank(nivelDoXP(l.xp).atual.nome)}>{nivelDoXP(l.xp).atual.nome}</span>
                       <span className="lb-xp">{l.xp} XP</span>
                     </li>
                   ))}
@@ -2557,6 +2559,28 @@ export default function App() {
               )}
             </>
           )}
+
+          <section className="escada-ranks" aria-label="Ranks da trilha">
+            <h2>Ranks da trilha</h2>
+            <p className="muted" style={{ marginTop: 0 }}>
+              A escada completa, do primeiro passo ao Lendário. Os seis últimos têm cor própria nos temas claro e escuro.
+            </p>
+            <ol className="escada-lista">
+              {NIVEIS_XP.map((n, i) => {
+                const alcancado = xp >= n.min;
+                const atual = nivel.atual.nome === n.nome;
+                return (
+                  <li key={n.nome} className={`escada-item${atual ? ' atual' : ''}${alcancado && !atual ? ' feito' : ''}`}>
+                    <span className="lb-pos">{i + 1}</span>
+                    <span className={classeRank(n.nome)}>{n.nome}</span>
+                    <span className="escada-xp">{n.min} XP</span>
+                    {atual && <span className="selo-inline">você está aqui</span>}
+                    {alcancado && !atual && <span className="escada-check" aria-label="alcançado">✓</span>}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         </main>
       ) : vista === 'portfolio' ? (
         <main id="conteudo" className="pagina">
