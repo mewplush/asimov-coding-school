@@ -1,7 +1,7 @@
 // Pet do aluno: criaturinha de formas simples com olhinhos (estilo "dots").
 // A expressão muda por contexto (humor) e o visual é customizável na aba Meu pet.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 export type HumorPet = 'normal' | 'feliz' | 'pensando' | 'celebrando' | 'sonolento' | 'ops' | 'incomodado';
 export type FormaPet = 'gota' | 'triangulo' | 'nuvem' | 'bolinha' | 'pill' | 'flor' | 'losango' | 'raio' | 'coracao';
@@ -170,16 +170,9 @@ function olhos(humor: HumorPet, cor: string, piscando = false) {
       return (
         <>
           {estrela(47, 90, 11, cor)}
-          <path
-            d="M73 99c-9-7-12-10.5-12-15a6.5 6.5 0 0 1 12-4 6.5 6.5 0 0 1 12 4c0 4.5-3 8-12 15z"
-            fill={cor}
-          />
+          {estrela(73, 90, 11, cor)}
           {estrela(99, 62, 5, cor)}
-          <path
-            d="M21 70c-5-4-7-6-7-8.5a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 2.5-2 4.5-7 8.5z"
-            fill={cor}
-            opacity="0.85"
-          />
+          {estrela(21, 62, 4, cor)}
         </>
       );
     case 'sonolento':
@@ -218,7 +211,7 @@ function olhos(humor: HumorPet, cor: string, piscando = false) {
   }
 }
 
-function acessorio(id: AcessorioPet, corAcess: string) {
+function acessorio(id: AcessorioPet, corAcess: string, gradId = 'grad-cromatico') {
   switch (id) {
     case 'estrela':
       return estrela(90, 34, 12, corAcess);
@@ -254,11 +247,11 @@ function acessorio(id: AcessorioPet, corAcess: string) {
       );
     case 'coroa':
       return (
-        <>
+        <g transform="translate(60 38) scale(0.78) translate(-60 -30)">
           <path d="M36 38 L42 16 L55 30 L60 12 L65 30 L78 16 L84 38 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="2" strokeLinejoin="round" />
           <rect x="36" y="38" width="48" height="8" rx="3" fill="#fbbf24" stroke="#92400e" strokeWidth="2" />
           <circle cx="60" cy="42" r="2.6" fill="#662d91" />
-        </>
+        </g>
       );
     case 'lacinho':
       return (
@@ -302,8 +295,15 @@ function acessorio(id: AcessorioPet, corAcess: string) {
     case 'cromaticos':
       return (
         <>
-          <circle cx="46" cy="88" r="13" fill="#ffffff" fillOpacity="0.16" stroke="#d946ef" strokeOpacity="0.65" strokeWidth="3.5" />
-          <circle cx="74" cy="88" r="13" fill="#ffffff" fillOpacity="0.16" stroke="#38bdf8" strokeOpacity="0.65" strokeWidth="3.5" />
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#f472b6" />
+              <stop offset="0.5" stopColor="#38bdf8" />
+              <stop offset="1" stopColor="#facc15" />
+            </linearGradient>
+          </defs>
+          <circle cx="46" cy="88" r="13" fill={`url(#${gradId})`} fillOpacity="0.45" stroke="#171020" strokeWidth="3.5" />
+          <circle cx="74" cy="88" r="13" fill={`url(#${gradId})`} fillOpacity="0.45" stroke="#171020" strokeWidth="3.5" />
           <path d="M59 86h2" stroke="#171020" strokeWidth="3.5" strokeLinecap="round" />
         </>
       );
@@ -327,12 +327,12 @@ function acessorio(id: AcessorioPet, corAcess: string) {
     }
     case 'trofeu':
       return (
-        <>
+        <g transform="translate(88 44) scale(0.72) translate(-88 -44)">
           <path d="M76 26h24v12a12 12 0 0 1-24 0Z" fill="#f59e0b" stroke="#92400e" strokeWidth="2" />
           <path d="M76 30h-6a6 6 0 0 0 6 10M100 30h6a6 6 0 0 1-6 10" fill="none" stroke="#92400e" strokeWidth="2.5" />
           <rect x="85" y="48" width="6" height="8" fill="#f59e0b" stroke="#92400e" strokeWidth="1.6" />
           <rect x="79" y="56" width="18" height="5" rx="2" fill="#fbbf24" stroke="#92400e" strokeWidth="1.6" />
-        </>
+        </g>
       );
     case 'florzinha':
       return (
@@ -409,6 +409,7 @@ export function PetSvg({
   const clara = ehClara(hex);
   const corOlho = clara ? '#171020' : '#ffffff';
   const corAcess = clara ? '#662d91' : '#e1d0f3';
+  const gradId = `grad-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   // Piscadinhas aleatórias nos humores de olho aberto (dormindo/celebrando ficam de fora).
   const [piscando, setPiscando] = useState(false);
   const piscavel = humor === 'normal' || humor === 'feliz' || humor === 'pensando' || humor === 'incomodado';
@@ -454,7 +455,7 @@ export function PetSvg({
           {corpo(config.forma, '#171020')}
         </g>
         {corpo(config.forma, hex)}
-        {!['oculos', 'cromaticos', 'radical'].includes(config.acessorio) && acessorio(config.acessorio, corAcess)}
+        {!['oculos', 'cromaticos', 'radical'].includes(config.acessorio) && acessorio(config.acessorio, corAcess, gradId)}
         <g
           style={
             olhar && humor !== 'sonolento'
@@ -466,7 +467,7 @@ export function PetSvg({
             transform={`translate(${60 + OLHO_FORMA[config.forma].dx} ${88 + OLHO_FORMA[config.forma].dy}) scale(${OLHO_FORMA[config.forma].s}) translate(-60 -88)`}
           >
             {olhos(humor, corOlho, piscando)}
-            {['oculos', 'cromaticos', 'radical'].includes(config.acessorio) && acessorio(config.acessorio, corAcess)}
+            {['oculos', 'cromaticos', 'radical'].includes(config.acessorio) && acessorio(config.acessorio, corAcess, gradId)}
           </g>
         </g>
       </g>
