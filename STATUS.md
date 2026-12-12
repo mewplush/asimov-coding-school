@@ -177,6 +177,10 @@ apagado em Storage junto.
   Elite vermelho, Gênio azul,
   Super verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente
   amarelo e branco com brilho no escuro e dourado profundo no claro).
+- Landing pública sem a barra do app: página inicial explicando o site
+  (trilha, Big Projects, pet/ranks/Leaderboard e a ponte Nebula para Java)
+  com botões Começar (cadastro) e Já tenho conta (login), e o header some
+  enquanto deslogado.
 - Sprint dos testers (7 itens): nota de 0 a 10 no Big Project com selo na aba
   Avaliações (migration 0009), onboarding de primeira vez em 3 telas, botão
   Reportar problema no rodapé abrindo e-mail com o contexto da sessão,

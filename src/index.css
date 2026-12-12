@@ -1960,6 +1960,69 @@ details summary:hover { color: var(--primary); }
   50% { opacity: 1; }
 }
 
+/* Landing pública (sem barra de app) */
+.pagina-landing { max-width: 1060px; }
+.landing-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 900;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+.landing-triangulo { width: 30px; height: 30px; object-fit: contain; }
+.landing-hero { text-align: center; padding: 1.2rem 0 2rem; display: grid; justify-items: center; gap: 0.7rem; }
+.landing-pet { line-height: 0; }
+.landing-selo {
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: var(--primary);
+  border: 1.5px solid var(--border);
+  border-radius: 99px;
+  padding: 0.3rem 0.8rem;
+  background: var(--surface);
+}
+.landing-hero h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.08; margin: 0.2rem 0; font-weight: 900; }
+.landing-hero h1 em { color: var(--primary); font-style: normal; }
+.landing-sub { max-width: 640px; font-size: 1.08rem; font-weight: 700; color: var(--fg-muted); margin: 0; }
+.landing-acoes { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 0.6rem; }
+.landing-btn { padding: 0.85rem 1.6rem; font-size: 1.05rem; border-radius: 14px; }
+.landing-micro { font-size: 0.88rem; max-width: 520px; }
+.landing-secao { margin-top: 2.6rem; }
+.landing-secao h2 { font-size: 1.6rem; font-weight: 900; margin-bottom: 0.6rem; }
+.landing-secao p { font-weight: 700; color: var(--fg-muted); max-width: 760px; }
+.landing-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+.landing-card {
+  border: 2px solid var(--borda-cor);
+  border-radius: var(--raio);
+  background: var(--card);
+  box-shadow: var(--sombra-dura);
+  padding: 1.2rem;
+}
+.landing-card .ico { width: 30px; height: 30px; color: var(--primary); }
+.landing-card h3 { margin: 0.5rem 0 0.3rem; font-weight: 900; }
+.landing-card p { margin: 0; font-size: 0.95rem; }
+.landing-ponte {
+  border: 2px solid var(--primary);
+  border-radius: var(--raio);
+  background: var(--surface-strong);
+  color: var(--tinta);
+  padding: 1.4rem 1.6rem;
+}
+.landing-ponte p { color: var(--tinta); }
+:root[data-tema='dark'] .landing-ponte { color: var(--lavanda); }
+:root[data-tema='dark'] .landing-ponte p { color: var(--lavanda); }
+.landing-rodape { text-align: center; margin-top: 3rem; color: var(--fg-muted); font-weight: 800; }
+
+@media (max-width: 800px) {
+  .landing-cards { grid-template-columns: 1fr; }
+  .landing-btn { width: 100%; }
+}
+
+.login-voltar { align-self: flex-start; margin-bottom: 0.4rem; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

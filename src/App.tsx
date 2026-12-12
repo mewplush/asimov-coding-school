@@ -82,7 +82,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -591,7 +591,7 @@ function classeRank(nome: string): string {
 
 export default function App() {
   const { tema, alternar } = useTema();
-  const [vista, setVista] = useState<Vista>('trilha');
+  const [vista, setVista] = useState<Vista>('landing');
   const [moduloAtual, setModuloAtual] = useState<Modulo | null>(null);
   const [licaoAtual, setLicaoAtual] = useState<{ modulo: Modulo; indice: number } | null>(null);
   const [arquivoZip, setArquivoZip] = useState<File | null>(null);
@@ -1028,6 +1028,11 @@ export default function App() {
     const t = setTimeout(() => setCelebracaoRank(null), 9000);
     return () => clearTimeout(t);
   }, [celebracaoRank]);
+
+  // Sessão restaurada (ou login feito) sai da landing para a trilha.
+  useEffect(() => {
+    if (logado && vista === 'landing') setVista('trilha');
+  }, [logado, vista]);
 
   async function entrarAlunoForm(e: React.FormEvent) {
     e.preventDefault();
@@ -1928,6 +1933,7 @@ export default function App() {
       {vista === 'aula' && (
         <div className="barra-leitura" style={{ width: `${progressoLeitura}%` }} aria-hidden="true" />
       )}
+      {logado && (
       <header className="topo">
         <button type="button" className="logo logo-btn" onClick={irParaHome} title="Página inicial" aria-label="Ir para a página inicial">
           <span className="logo-marca" aria-hidden>
@@ -2012,6 +2018,7 @@ export default function App() {
           )}
         </div>
       </header>
+      )}
 
       {erroSessao && (
         <div className="banner-erro" role="alert">
@@ -2022,7 +2029,109 @@ export default function App() {
         </div>
       )}
 
-      {!logado ? (
+      {!logado && vista === 'landing' ? (
+        <main id="conteudo" className="pagina pagina-landing">
+          <div className="landing-marca">
+            <img className="landing-triangulo" src={TRIANGULO_ASIMOV} alt="" aria-hidden="true" />
+            <span>Asimov Coding School</span>
+          </div>
+
+          <section className="landing-hero">
+            <div
+              className="landing-pet"
+              ref={loginPetRef}
+              onMouseMove={(e) => setOlharLogin(calcularOlhar(loginPetRef.current, e))}
+              onMouseLeave={() => setOlharLogin({ dx: 0, dy: 0 })}
+            >
+              <PetSvg config={petConfig} humor="feliz" olhar={olharLogin} className="pet-grande anim-bob" />
+            </div>
+            <span className="landing-selo">ASIMOV FTC #21081 · LONDRINA, PR</span>
+            <h1>
+              Aprenda a programar.
+              <br />
+              <em>De verdade.</em>
+            </h1>
+            <p className="landing-sub">
+              Da Nebula rodando no navegador ao Java do robô da FTC: 12 módulos no seu ritmo, projetos de
+              verdade a cada módulo, um professor acompanhando de perto e um pet que torce (e dorme) com você.
+            </p>
+            <div className="landing-acoes">
+              <button
+                type="button"
+                className="btn btn-primario landing-btn"
+                onClick={() => { setEhProfessor(false); setModoCadastro(true); setVista('entrar'); }}
+              >
+                Começar <span aria-hidden="true">→</span>
+              </button>
+              <button
+                type="button"
+                className="btn landing-btn"
+                onClick={() => { setEhProfessor(false); setModoCadastro(false); setVista('entrar'); }}
+              >
+                Já tenho conta <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <p className="muted landing-micro">
+              Sem instalar nada para começar. Aluno entra com código da turma + apelido + senha: sem e-mail, sem dados pessoais.
+            </p>
+          </section>
+
+          <section className="landing-secao" aria-label="Como funciona">
+            <h2>Como funciona</h2>
+            <div className="landing-cards">
+              <article className="landing-card">
+                <Icone nome="play" />
+                <h3>Editor no navegador</h3>
+                <p>
+                  {partesRicas('A primeira linha de código é um `falar("oi")` segundos depois de criar a conta. Autocomplete, hover com explicação, dicas em 3 níveis e correção imediata a cada mini-desafio.')}
+                </p>
+              </article>
+              <article className="landing-card">
+                <Icone nome="target" />
+                <h3>Big Project por módulo</h3>
+                <p>
+                  {partesRicas('Cada módulo termina num projeto avaliado pelo professor, com nota, rubrica e feedback. Do M08 em diante, o projeto vai para o VS Code e volta como zip com o `app.neb`.')}
+                </p>
+              </article>
+              <article className="landing-card">
+                <Icone nome="trophy" />
+                <h3>Pet, ranks e Leaderboard</h3>
+                <p>
+                  XP vira ranks de Iniciante a Lendário, o pet destrava formas e acessórios, e o ranking mostra o
+                  Top Global e o Top Semanal da turma.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section className="landing-secao landing-ponte" aria-label="Da Nebula ao Java">
+            <h2>Nebula é o começo. Java é o destino.</h2>
+            <p>
+              {partesRicas('A Nebula é a linguagem-escola daqui: rápida de aprender e impossível de travar no primeiro clique. Aos poucos o site assume o papel de verdade: workspace no VS Code, projeto por zip e, no último módulo, Java de verdade com `System.out.println`, a mesma sintaxe do robô da FTC no OnBot e no Android Studio. Ponte honesta: você sai daqui pronto para a linguagem que a equipe usa.')}
+            </p>
+          </section>
+
+          <section className="landing-secao" aria-label="Para professores">
+            <h2>Para professores</h2>
+            <p>
+              Crie a turma, compartilhe o código de convite e acompanhe tudo no painel: mapa de progresso aluno
+              por aluno, alertas de quem parou, mapa de conceitos, resumo semanal da turma e correção de projetos
+              com nota, rubrica e templates de feedback.
+            </p>
+            <button
+              type="button"
+              className="btn landing-btn"
+              onClick={() => { setEhProfessor(true); setModoCadastro(true); setVista('entrar'); }}
+            >
+              Sou professor: começar <span aria-hidden="true">→</span>
+            </button>
+          </section>
+
+          <p className="landing-rodape">
+            Asimov FTC #21081 · Londrina, PR · <em>Intensity distorts time.</em>
+          </p>
+        </main>
+      ) : !logado ? (
         <main id="conteudo" className="pagina">
           <form
             className="cartao-login"
@@ -2050,6 +2159,9 @@ export default function App() {
               </div>
             </div>
             <div className="login-form">
+            <button type="button" className="btn btn-mini login-voltar" onClick={() => setVista('landing')}>
+              ← Início
+            </button>
             <div className="login-cabeca">
               <span className="login-selo">ASIMOV FTC #21081</span>
               <h1 style={{ marginTop: '0.8rem' }}>{ehProfessor ? 'Área do professor' : 'Entrar'}</h1>

@@ -18,6 +18,11 @@ try {
   page.setDefaultTimeout(30000);
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
 
+  // Landing pública: sem barra de app; "Começar" leva ao cadastro
+  afirmar((await page.locator('header.topo').count()) === 0, 'landing abre sem a barra do app');
+  await page.getByRole('button', { name: /Começar/ }).click();
+  await page.waitForSelector('#codigo');
+
   // Login de aluno em modo local
   await page.fill('#codigo', 'TURMA-SMOKE');
   await page.fill('#apelido', 'smoke_tester');
