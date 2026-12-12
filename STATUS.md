@@ -99,6 +99,11 @@ apagado em Storage junto.
   nas bordas, títulos extra-bold em Nunito, kickers mono com
   bolinha, réguas finas entre seções, grade blueprint no painel do login e
   splash de abertura com logo e percentual mono uma vez por sessão.
+- Splash só com o triângulo da Asimov (recorte transparente, sem o quadrado
+  nem o wordmark), branco suavizado no tema claro e robozinho fofinho no
+  login (estrela na antena, bochechas e coração na barriga).
+- Mascote adaptativo: 10 conceitos apresentados ao mantenedor (5 robôs e
+  5 blobs estilo dots) aguardando escolha para virar emoticon reativo.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
 

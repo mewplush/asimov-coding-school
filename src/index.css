@@ -14,7 +14,7 @@
 }
 
 :root[data-tema='light'] {
-  --bg: var(--branco);
+  --bg: #faf7fc; /* branco suavizado: mesmo branco, menos brilho */
   --fg: var(--tinta);
   --fg-muted: rgb(23 16 32 / 0.64);
   --primary: var(--roxo);
@@ -201,6 +201,42 @@ h3 { font-size: 1.08rem; font-weight: 800; }
 .btn-primario:active:not(:disabled) { box-shadow: 0 1px 0 var(--sombra-botao); }
 
 .btn-toggle.ativo { background: var(--roxo); color: var(--on-primary); }
+
+/* Botão circular de tema (referência PacificSec/Programatório) */
+.btn-tema {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+}
+
+.btn-tema .ico { width: 20px; height: 20px; }
+
+/* Faixa letreiro infinita (marquee, referência Programatório) */
+.faixa-marquee {
+  margin: 0 calc(50% - 50vw);
+  padding: 0.72rem 0;
+  background: var(--tinta);
+  color: var(--lavanda);
+  border-bottom: 2px solid var(--borda-cor);
+  overflow: hidden;
+}
+
+.marquee-faixa {
+  display: inline-flex;
+  white-space: nowrap;
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: marquee 26s linear infinite;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
 
 .btn-revisao { margin-top: 0.9rem; background: var(--card); }
 
@@ -1019,13 +1055,9 @@ details summary:hover { color: var(--primary); }
   transition: opacity 350ms ease;
 }
 
-.splash img {
-  height: 88px;
+.splash-triangulo {
+  height: 92px;
   width: auto;
-  background: #fff;
-  border: 2px solid var(--borda-cor);
-  border-radius: 18px;
-  padding: 10px 14px;
 }
 
 .splash-pct {

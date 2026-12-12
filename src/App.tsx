@@ -80,19 +80,16 @@ function useTema() {
 function RoboMarca() {
   return (
     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-      <line x1="24" y1="6" x2="24" y2="13" />
-      <circle cx="24" cy="5" r="2.4" fill="currentColor" stroke="none" />
-      <rect x="7" y="13" width="34" height="26" rx="8" />
-      <rect x="3.5" y="22" width="4" height="9" rx="2" />
-      <rect x="40.5" y="22" width="4" height="9" rx="2" />
-      <circle cx="18" cy="24" r="2.4" fill="currentColor" stroke="none" />
-      <circle cx="30" cy="24" r="2.4" fill="currentColor" stroke="none" />
-      <path d="M19 32h10" />
-      <path d="M17 44h14" />
+      <line x1="24" y1="9" x2="24" y2="14" />
+      <circle cx="24" cy="7" r="2.2" fill="currentColor" stroke="none" />
+      <rect x="8" y="14" width="32" height="27" rx="11" />
+      <circle cx="18" cy="26" r="2.1" fill="currentColor" stroke="none" />
+      <circle cx="30" cy="26" r="2.1" fill="currentColor" stroke="none" />
+      <path d="M20.5 32.5q3.5 2.8 7 0" />
+      <path d="M18 44c1.5-2 4-3 6-3s4.5 1 6 3" />
     </svg>
   );
 }
-
 
 function Icone({ nome }: { nome: string }) {
   const p = {
@@ -185,7 +182,7 @@ function Icone({ nome }: { nome: string }) {
 function RoboIlustracao() {
   return (
     <svg className="robo-ilustra" viewBox="0 0 340 250" aria-hidden="true">
-      <ellipse cx="170" cy="224" rx="142" ry="13" fill="#ffffff" opacity="0.16" />
+      <ellipse cx="170" cy="226" rx="142" ry="12" fill="#ffffff" opacity="0.16" />
       <g transform="rotate(-4 240 90)">
         <rect x="150" y="36" width="172" height="112" rx="14" fill="#ffffff" stroke="#171020" strokeWidth="3" />
         <circle cx="168" cy="54" r="4.5" fill="#662d91" />
@@ -198,33 +195,37 @@ function RoboIlustracao() {
         <rect x="166" y="114" width="140" height="7" rx="3.5" fill="#e1d0f3" opacity="0.75" />
         <rect x="166" y="128" width="92" height="7" rx="3.5" fill="#e1d0f3" opacity="0.75" />
       </g>
-      <line x1="95" y1="50" x2="95" y2="30" stroke="#171020" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="95" cy="24" r="8" fill="#e1d0f3" stroke="#171020" strokeWidth="4" />
-      <path d="M58 140 C38 134 29 114 34 96" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
-      <circle cx="34" cy="90" r="9" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
-      <rect x="52" y="48" width="86" height="68" rx="18" fill="#e1d0f3" stroke="#171020" strokeWidth="4" />
-      <rect x="42" y="76" width="10" height="22" rx="5" fill="#662d91" stroke="#171020" strokeWidth="3" />
-      <rect x="138" y="76" width="10" height="22" rx="5" fill="#662d91" stroke="#171020" strokeWidth="3" />
-      <rect x="66" y="64" width="58" height="36" rx="12" fill="#171020" />
-      <circle cx="82" cy="80" r="5" fill="#e1d0f3" />
-      <circle cx="108" cy="80" r="5" fill="#e1d0f3" />
-      <path d="M86 92q9 7 18 0" fill="none" stroke="#e1d0f3" strokeWidth="3" strokeLinecap="round" />
-      <rect x="88" y="116" width="14" height="8" fill="#171020" />
-      <rect x="58" y="124" width="74" height="62" rx="16" fill="#662d91" stroke="#171020" strokeWidth="4" />
-      <rect x="74" y="140" width="42" height="26" rx="8" fill="#ffffff" opacity="0.95" />
-      <rect x="81" y="148" width="28" height="4.5" rx="2.25" fill="#662d91" />
-      <rect x="81" y="156" width="19" height="4.5" rx="2.25" fill="#e1d0f3" />
-      <path d="M132 140 C152 148 158 162 156 176" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
-      <circle cx="156" cy="180" r="9" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
-      <rect x="76" y="186" width="12" height="24" rx="5" fill="#171020" />
-      <rect x="102" y="186" width="12" height="24" rx="5" fill="#171020" />
-      <ellipse cx="82" cy="214" rx="13" ry="5" fill="#171020" />
-      <ellipse cx="108" cy="214" rx="13" ry="5" fill="#171020" />
+      <line x1="92" y1="44" x2="92" y2="28" stroke="#171020" strokeWidth="5" strokeLinecap="round" />
+      <path d="M92 6 L96.5 15.5 L106 20 L96.5 24.5 L92 34 L87.5 24.5 L78 20 L87.5 15.5 Z" fill="#662d91" stroke="#171020" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M52 162 C30 156 20 138 24 120" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
+      <circle cx="24" cy="114" r="10" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
+      <path d="M136 164 C156 172 162 186 158 200" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
+      <circle cx="158" cy="205" r="10" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
+      <rect x="66" y="196" width="13" height="18" rx="6" fill="#171020" />
+      <rect x="105" y="196" width="13" height="18" rx="6" fill="#171020" />
+      <ellipse cx="72" cy="218" rx="14" ry="6" fill="#171020" />
+      <ellipse cx="112" cy="218" rx="14" ry="6" fill="#171020" />
+      <rect x="48" y="148" width="88" height="52" rx="22" fill="#662d91" stroke="#171020" strokeWidth="4" />
+      <ellipse cx="92" cy="174" rx="24" ry="15" fill="#ffffff" opacity="0.95" />
+      <path d="M92 182c-7-5.5-11-9.5-11-14a6 6 0 0 1 11-3.6A6 6 0 0 1 103 168c0 4.5-4 8.5-11 14z" fill="#662d91" />
+      <rect x="84" y="138" width="16" height="10" fill="#171020" />
+      <rect x="36" y="44" width="112" height="96" rx="34" fill="#e1d0f3" stroke="#171020" strokeWidth="4" />
+      <rect x="26" y="84" width="12" height="24" rx="6" fill="#662d91" stroke="#171020" strokeWidth="3" />
+      <rect x="146" y="84" width="12" height="24" rx="6" fill="#662d91" stroke="#171020" strokeWidth="3" />
+      <rect x="54" y="62" width="76" height="58" rx="24" fill="#171020" />
+      <ellipse cx="76" cy="88" rx="6" ry="8" fill="#e1d0f3" />
+      <ellipse cx="108" cy="88" rx="6" ry="8" fill="#e1d0f3" />
+      <circle cx="78" cy="85" r="2" fill="#ffffff" />
+      <circle cx="110" cy="85" r="2" fill="#ffffff" />
+      <path d="M84 104q8 7 16 0" fill="none" stroke="#e1d0f3" strokeWidth="3.5" strokeLinecap="round" />
+      <ellipse cx="52" cy="112" rx="7" ry="4.5" fill="#c9a3e8" />
+      <ellipse cx="132" cy="112" rx="7" ry="4.5" fill="#c9a3e8" />
     </svg>
   );
 }
 
 const LOGO_ASIMOV = `${import.meta.env.BASE_URL}marca/asimov-logo.png`;
+const TRIANGULO_ASIMOV = `${import.meta.env.BASE_URL}marca/asimov-triangulo.png`;
 
 function LogoAsimov({ className }: { className?: string }) {
   return <img className={className} src={LOGO_ASIMOV} alt="Logo oficial da Asimov FTC #21081" />;
@@ -253,7 +254,7 @@ function Splash() {
   if (sumiu) return null;
   return (
     <div className={`splash${pct >= 100 ? ' splash-fora' : ''}`} aria-hidden="true">
-      <LogoAsimov />
+      <img className="splash-triangulo" src={TRIANGULO_ASIMOV} alt="" />
       <span className="splash-pct">{pct}%</span>
     </div>
   );
@@ -1017,16 +1018,14 @@ export default function App() {
           </span>
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-          <button type="button" className="btn" onClick={alternar} aria-label="Alternar tema claro/escuro">
-            {tema === 'dark' ? (
-              <>
-                <Icone nome="sun" /> Claro
-              </>
-            ) : (
-              <>
-                <Icone nome="moon" /> Escuro
-              </>
-            )}
+          <button
+            type="button"
+            className="btn btn-tema"
+            onClick={alternar}
+            aria-label="Alternar tema claro/escuro"
+            title="Alternar tema claro/escuro"
+          >
+            {tema === 'dark' ? <Icone nome="sun" /> : <Icone nome="moon" />}
           </button>
           {ehProf && (
             <button
@@ -1680,6 +1679,16 @@ export default function App() {
             </svg>
             <span className="anel-texto">{MODULOS.length ? Math.round((concluidos / MODULOS.length) * 100) : 0}%</span>
           </div></section>
+          <div className="faixa-marquee" aria-hidden="true">
+            <div className="marquee-faixa">
+              <span>
+                {'BUILD · TEST · FAIL · LEARN · REBUILD · INTENSITY DISTORTS TIME · ASIMOV FTC #21081 · '.repeat(3)}
+              </span>
+              <span>
+                {'BUILD · TEST · FAIL · LEARN · REBUILD · INTENSITY DISTORTS TIME · ASIMOV FTC #21081 · '.repeat(3)}
+              </span>
+            </div>
+          </div>
           {concluidos === MODULOS.length && MODULOS.length > 0 && (
             <section className="cartao-certificado">
               <div className="cert-robo" aria-hidden>
