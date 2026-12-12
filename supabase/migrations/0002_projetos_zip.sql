@@ -4,7 +4,7 @@
 alter table public.projetos_envios
   add column if not exists arquivo_url text;
 
-insert into storage.buckets (id, nome, public)
+insert into storage.buckets (id, name, public)
 values ('projetos', 'projetos', false)
 on conflict (id) do nothing;
 
