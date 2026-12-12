@@ -148,6 +148,41 @@ export async function carregarProgresso(alunoId: string): Promise<Record<string,
   return out;
 }
 
+/** Datas de conclusão por item de progresso (para XP/SRS e insights). */
+export async function datasProgressoCompleto(alunoId: string): Promise<Record<string, string>> {
+  const sb = exigirCliente();
+  const { data, error } = await sb
+    .from('progresso')
+    .select('modulo_id,atualizado_em')
+    .eq('aluno_id', alunoId)
+    .eq('status', 'concluido');
+  if (error) throw error;
+  const out: Record<string, string> = {};
+  for (const linha of (data ?? []) as { modulo_id: string; atualizado_em: string }[]) {
+    if (linha.atualizado_em) out[linha.modulo_id] = linha.atualizado_em.slice(0, 10);
+  }
+  return out;
+}
+
+/** Progresso completo com última atividade (para o painel do professor). */
+export async function progressoCompleto(
+  alunoId: string,
+): Promise<{ mapa: Record<string, boolean>; ultimaAtividade: string | null }> {
+  const sb = exigirCliente();
+  const { data, error } = await sb
+    .from('progresso')
+    .select('modulo_id,status,atualizado_em')
+    .eq('aluno_id', alunoId);
+  if (error) throw error;
+  const mapa: Record<string, boolean> = {};
+  let ultima: string | null = null;
+  for (const linha of (data ?? []) as { modulo_id: string; status: string; atualizado_em: string }[]) {
+    mapa[linha.modulo_id] = linha.status === 'concluido';
+    if (linha.atualizado_em && (!ultima || linha.atualizado_em > ultima)) ultima = linha.atualizado_em;
+  }
+  return { mapa, ultimaAtividade: ultima };
+}
+
 export async function salvarProgresso(alunoId: string, moduloId: string) {
   const sb = exigirCliente();
   const { error } = await sb.from('progresso').upsert(

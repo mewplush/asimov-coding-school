@@ -47,6 +47,7 @@ import {
   urlZipProjeto,
   listarProfessoresTurma,
   convidarProfessor,
+  datasProgressoCompleto,
   datasProgresso,
   apelidoValido,
   type ProfessorDaTurma,
@@ -60,6 +61,7 @@ import { DOCS_NEBULA } from './data/docsNebula';
 import { FUNCOES_EMBUTIDAS } from './data/funcoesNebula';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
+import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisao } from './lib/xp';
 import {
   PetSvg,
   PET_PADRAO,
@@ -844,6 +846,7 @@ export default function App() {
   });
   const [humorPreview, setHumorPreview] = useState<HumorPet>('normal');
   const [msgPet, setMsgPet] = useState('');
+  const [datasRec, setDatasRec] = useState<Record<string, string>>({});
   const [olharHero, setOlharHero] = useState({ dx: 0, dy: 0 });
   const [olharPet, setOlharPet] = useState({ dx: 0, dy: 0 });
   const [olharLogin, setOlharLogin] = useState({ dx: 0, dy: 0 });
@@ -869,6 +872,7 @@ export default function App() {
         setProjetos(proj);
         setConquistas(conqu);
         datasProgresso(userId).then(setDiasAtividade).catch(() => undefined);
+        datasProgressoCompleto(userId).then(setDatasRec).catch(() => undefined);
       }
     } catch (err) {
       console.error('[Asimov] falha ao carregar sessão:', err);
@@ -901,12 +905,15 @@ export default function App() {
       setProjetos(lerLS<ProjetoLocal[]>('asimov.projetos', []));
       setConquistas(lerLS<string[]>('asimov.conquistas', []));
       setDiasAtividade(lerLS<string[]>('asimov.dias', []));
+      setDatasRec(lerLS<Record<string, string>>('asimov.progresso-datas', {}));
     }
   }, []);
 
   const alunoIdAtual = perfil?.papel === 'aluno' ? perfil.id : null;
   const concluidos = useMemo(() => MODULOS.filter((m) => progresso[m.id]).length, [progresso]);
   const streakDias = diasSeguidos(diasAtividade);
+  const xp = calcularXP(progresso, projetos.filter((p) => p.status !== 'rascunho').length);
+  const nivel = nivelDoXP(xp);
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
   const ehProf =
@@ -1110,6 +1117,16 @@ export default function App() {
     };
   }
 
+  function registrarDataProgresso(chave: string) {
+    const agora = new Date();
+    const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+    setDatasRec((prev) => ({ ...prev, [chave]: hoje }));
+    if (!temSupabase) {
+      const mapa = lerLS<Record<string, string>>('asimov.progresso-datas', {});
+      salvarLS('asimov.progresso-datas', { ...mapa, [chave]: hoje });
+    }
+  }
+
   function registrarDiaHoje() {
     const agora = new Date();
     const chave = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
@@ -1133,6 +1150,7 @@ export default function App() {
     const novo = { ...progresso, [chave]: true };
     setProgresso(novo);
     registrarDiaHoje();
+    registrarDataProgresso(chave);
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, chave).catch(() => undefined);
     } else if (!temSupabase) {
@@ -1147,6 +1165,7 @@ export default function App() {
     const novo = { ...progresso, [licao.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
+    registrarDataProgresso(licao.id);
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, licao.id).catch(() => undefined);
     } else if (!temSupabase) {
@@ -1190,6 +1209,7 @@ export default function App() {
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
+    registrarDataProgresso(moduloAtual.id);
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, moduloAtual.id).catch(() => undefined);
     } else if (!temSupabase) {
@@ -1750,47 +1770,75 @@ export default function App() {
               </div>
               <h3>Forma</h3>
               <div className="pet-formas">
-                {FORMAS_PET.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={`pet-forma-btn${petConfig.forma === f.id ? ' sel' : ''}`}
-                    aria-pressed={petConfig.forma === f.id}
-                    onClick={() => setPetConfig((prev) => ({ ...prev, forma: f.id }))}
-                  >
-                    <PetSvg config={{ ...petConfig, forma: f.id }} humor="feliz" className="pet-mini-forma" />
-                    <span>{f.label}</span>
-                  </button>
-                ))}
+                {FORMAS_PET.map((f) => {
+                  const req = requisitoForma(f.id, { xp, progresso, equipado: petConfig });
+                  const bloqueado = !!req;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`pet-forma-btn${petConfig.forma === f.id ? ' sel' : ''}${bloqueado ? ' bloqueado' : ''}`}
+                      aria-pressed={petConfig.forma === f.id}
+                      title={req ?? f.label}
+                      onClick={() => {
+                        if (bloqueado) setMsgPet(`Bloqueado: ${req}.`);
+                        else setPetConfig((prev) => ({ ...prev, forma: f.id }));
+                      }}
+                    >
+                      <PetSvg config={{ ...petConfig, forma: f.id }} humor="feliz" className="pet-mini-forma" />
+                      <span>{f.label}</span>
+                      {bloqueado && (
+                        <small className="pet-req">
+                          <Icone nome="lock" /> {req}
+                        </small>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
               <h3>Cor</h3>
               <div className="pet-cores">
-                {CORES_PET.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={`pet-cor${petConfig.cor === c.id ? ' sel' : ''}`}
-                    style={{ background: c.hex }}
-                    title={c.label}
-                    aria-label={`Cor ${c.label}`}
-                    aria-pressed={petConfig.cor === c.id}
-                    onClick={() => setPetConfig((prev) => ({ ...prev, cor: c.id }))}
-                  />
-                ))}
+                {CORES_PET.map((c) => {
+                  const req = requisitoCor(c.id, { xp, progresso, equipado: petConfig });
+                  const bloqueado = !!req;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`pet-cor${petConfig.cor === c.id ? ' sel' : ''}${bloqueado ? ' bloqueado' : ''}`}
+                      style={{ background: c.hex }}
+                      title={req ?? c.label}
+                      aria-label={`Cor ${c.label}`}
+                      aria-pressed={petConfig.cor === c.id}
+                      onClick={() => {
+                        if (bloqueado) setMsgPet(`Bloqueado: ${req}.`);
+                        else setPetConfig((prev) => ({ ...prev, cor: c.id }));
+                      }}
+                    />
+                  );
+                })}
               </div>
               <h3>Acessório</h3>
               <div className="pet-acessorios">
-                {ACESSORIOS_PET.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className={`btn btn-toggle${petConfig.acessorio === a.id ? ' ativo' : ''}`}
-                    aria-pressed={petConfig.acessorio === a.id}
-                    onClick={() => setPetConfig((prev) => ({ ...prev, acessorio: a.id }))}
-                  >
-                    {a.label}
-                  </button>
-                ))}
+                {ACESSORIOS_PET.map((a) => {
+                  const req = requisitoAcessorio(a.id, { xp, progresso, equipado: petConfig });
+                  const bloqueado = !!req;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      className={`btn btn-toggle${petConfig.acessorio === a.id ? ' ativo' : ''}`}
+                      aria-pressed={petConfig.acessorio === a.id}
+                      title={req ?? a.label}
+                      onClick={() => {
+                        if (bloqueado) setMsgPet(`Bloqueado: ${req}.`);
+                        else setPetConfig((prev) => ({ ...prev, acessorio: a.id }));
+                      }}
+                    >
+                      {bloqueado && <Icone nome="lock" />} {a.label}
+                    </button>
+                  );
+                })}
               </div>
               <div className="linha-acoes">
                 <button type="button" className="btn btn-primario" onClick={() => void salvarPet()}>
@@ -2087,10 +2135,37 @@ export default function App() {
                     {concluidos}/{MODULOS.length} módulos concluídos
                   </p>
                   {streakDias >= 2 && <p className="hero-streak"><Icone nome="flame" /> {streakDias} dias seguidos de atividade</p>}
+                  <p className="hero-xp">XP {xp} · Nível {nivel.atual.nome}</p>
+                  {nivel.proximo && (
+                    <div className="barra-trilha pequena" aria-hidden="true">
+                      <div
+                        style={{
+                          width: `${Math.min(100, ((xp - nivel.atual.min) / (nivel.proximo.min - nivel.atual.min)) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  )}
+                  {nivel.proximo && <p className="hero-xp-sub">Faltam {nivel.restante} XP para {nivel.proximo.nome}</p>}
                   {(() => {
-                    const feitas = MODULOS.flatMap((m) =>
-                      licoesDe(m.id).map((l, i) => ({ m, l, i })).filter((x) => progresso[x.l.id]),
+                    const todas = MODULOS.flatMap((m) =>
+                      licoesDe(m.id).map((l, i) => ({ m, l, i })),
                     );
+                    const vencidas = filaRevisao(progresso, datasRec, todas.map((x) => x.l.id));
+                    if (vencidas.length) {
+                      const alvo = todas.find((x) => x.l.id === vencidas[0].id);
+                      if (alvo) {
+                        return (
+                          <button
+                            type="button"
+                            className="btn btn-revisao"
+                            onClick={() => abrirLicao(alvo.m, alvo.i)}
+                          >
+                            ↻ Revisar pendentes ({vencidas.length})
+                          </button>
+                        );
+                      }
+                    }
+                    const feitas = todas.filter((x) => progresso[x.l.id]);
                     if (!feitas.length) return null;
                     return (
                       <button

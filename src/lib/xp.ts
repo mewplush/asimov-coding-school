@@ -1,0 +1,116 @@
+// XP, níveis, desbloqueios do pet e fila de revisão espaçada (SRS).
+// Tudo derivado do progresso que já existe (sem migration): lição=10, quiz=20,
+// módulo=50, Big Project enviado/avaliado=50.
+
+export interface NivelXP {
+  nome: string;
+  min: number;
+}
+
+export const NIVEIS_XP: NivelXP[] = [
+  { nome: 'Aprendiz', min: 0 },
+  { nome: 'Explorador', min: 100 },
+  { nome: 'Piloto', min: 250 },
+  { nome: 'Programador', min: 450 },
+  { nome: 'Engenheiro', min: 700 },
+  { nome: 'Arquiteto', min: 1000 },
+  { nome: 'Mestre Nebula', min: 1400 },
+];
+
+export function calcularXP(
+  progresso: Record<string, boolean>,
+  projetosEnviados: number,
+): number {
+  let xp = projetosEnviados * 50;
+  for (const id of Object.keys(progresso)) {
+    if (!progresso[id]) continue;
+    if (/-a\d+$/.test(id)) xp += 10;
+    else if (id.endsWith('-quiz')) xp += 20;
+    else xp += 50;
+  }
+  return xp;
+}
+
+export function nivelDoXP(xp: number): { atual: NivelXP; proximo: NivelXP | null; restante: number } {
+  let atual = NIVEIS_XP[0];
+  for (const n of NIVEIS_XP) if (xp >= n.min) atual = n;
+  const idx = NIVEIS_XP.indexOf(atual);
+  const proximo = idx + 1 < NIVEIS_XP.length ? NIVEIS_XP[idx + 1] : null;
+  return { atual, proximo, restante: proximo ? proximo.min - xp : 0 };
+}
+
+export interface ContextoDesbloqueio {
+  xp: number;
+  progresso: Record<string, boolean>;
+  equipado: { forma: string; cor: string; acessorio: string };
+}
+
+function quizzesFeitos(progresso: Record<string, boolean>): number {
+  return Object.keys(progresso).filter((id) => id.endsWith('-quiz') && progresso[id]).length;
+}
+
+/** Retorna o texto do requisito quando bloqueado, ou null quando liberado. */
+export function requisitoForma(forma: string, ctx: ContextoDesbloqueio): string | null {
+  if (ctx.equipado.forma === forma) return null;
+  if (forma === 'pill') return ctx.xp >= 120 ? null : `Desbloqueie com 120 XP (você tem ${ctx.xp})`;
+  if (forma === 'nuvem') return ctx.xp >= 300 ? null : `Desbloqueie com 300 XP (você tem ${ctx.xp})`;
+  if (forma === 'flor') return ctx.progresso['m07'] ? null : 'Conclua o módulo 07 (Classes e objetos)';
+  return null;
+}
+
+export function requisitoCor(cor: string, ctx: ContextoDesbloqueio): string | null {
+  if (ctx.equipado.cor === cor) return null;
+  if (cor === 'lilas') return ctx.xp >= 80 ? null : `Desbloqueie com 80 XP (você tem ${ctx.xp})`;
+  if (cor === 'cinza') return ctx.progresso['m03'] ? null : 'Conclua o módulo 03 (Loops e listas)';
+  if (cor === 'preto') return ctx.xp >= 200 ? null : `Desbloqueie com 200 XP (você tem ${ctx.xp})`;
+  if (cor === 'branco') return ctx.xp >= 600 ? null : `Desbloqueie com 600 XP (você tem ${ctx.xp})`;
+  return null;
+}
+
+export function requisitoAcessorio(acessorio: string, ctx: ContextoDesbloqueio): string | null {
+  if (ctx.equipado.acessorio === acessorio) return null;
+  if (acessorio === 'oculos') return ctx.progresso['m06'] ? null : 'Conclua o módulo 06 (Erros e depuração)';
+  if (acessorio === 'coracao') return ctx.xp >= 150 ? null : `Desbloqueie com 150 XP (você tem ${ctx.xp})`;
+  if (acessorio === 'chapeu') return ctx.progresso['m08'] ? null : 'Conclua o módulo 08 (OOP)';
+  if (acessorio === 'florzinha') {
+    const q = quizzesFeitos(ctx.progresso);
+    return q >= 3 ? null : `Faça 3 quizzes (você fez ${q})`;
+  }
+  return null;
+}
+
+// ---------- Revisão espaçada (SRS simples) ----------
+
+export const INTERVALO_REVISAO_DIAS = 2;
+
+export function diasDesde(dataISO: string | null | undefined, hoje = new Date()): number | null {
+  if (!dataISO) return null;
+  const partes = dataISO.slice(0, 10).split('-').map(Number);
+  if (partes.length !== 3 || partes.some(Number.isNaN)) return null;
+  const data = new Date(partes[0], partes[1] - 1, partes[2]);
+  const diaHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  return Math.floor((diaHoje.getTime() - data.getTime()) / 86400000);
+}
+
+/**
+ * Fila de revisão: lições concluídas cuja última conclusão foi há pelo menos
+ * INTERVALO_REVISAO_DIAS dias (sem data registrada conta como vencida).
+ * Retorna os ids da mais antiga para a mais recente.
+ */
+export function filaRevisao(
+  progresso: Record<string, boolean>,
+  datas: Record<string, string>,
+  idsLicoes: string[],
+  hoje = new Date(),
+): { id: string; dias: number }[] {
+  const itens: { id: string; dias: number }[] = [];
+  for (const id of idsLicoes) {
+    if (!progresso[id]) continue;
+    const dias = diasDesde(datas[id], hoje);
+    if (dias === null || dias >= INTERVALO_REVISAO_DIAS) {
+      itens.push({ id, dias: dias ?? 999 });
+    }
+  }
+  itens.sort((a, b) => b.dias - a.dias);
+  return itens;
+}

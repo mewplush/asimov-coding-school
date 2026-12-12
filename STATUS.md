@@ -121,6 +121,10 @@ apagado em Storage junto.
   ao errar, celebrando ao passar) e no quiz; olhos acompanham o cursor no
   login, no dashboard e na customização. Expressões só nos olhos, sem
   boca, no vocabulário de emoticons de traço (arcos, asteriscos, TT).
+- XP e níveis derivados do progresso (lição 10, quiz 20, módulo 50, projeto
+  enviado 50), formas/cores/acessórios do pet desbloqueáveis por XP ou por
+  módulo concluído, e revisão espaçada de verdade: fila de lições vencidas
+  (2+ dias desde a conclusão) no lugar do sorteio aleatório quando há pendentes.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
 
