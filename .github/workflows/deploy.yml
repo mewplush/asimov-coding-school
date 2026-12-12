@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Testar currículo (módulos e lições no WASM)
+        run: node scripts/teste-curriculo.mjs
       # URL + chave publishable ficam em Settings → Secrets and variables →
       # Actions → Variables (a publishable é pública por design; a RLS protege).
       # Sem elas, o site publicado roda em modo local.

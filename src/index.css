@@ -726,6 +726,17 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
   box-shadow: var(--sombra-dura);
 }
 
+.editor-carregando {
+  padding: 2rem;
+  text-align: center;
+  color: var(--lavanda);
+  background: #120a1f;
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
 .editor-abas {
   display: flex;
   justify-content: space-between;

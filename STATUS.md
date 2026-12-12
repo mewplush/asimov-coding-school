@@ -131,6 +131,8 @@ apagado em Storage junto.
 - Insights do professor: mapa da turma (aluno x módulo por status), alerta de
   aluno parado há 5+ dias e tempo por lição registrado no progresso
   (migration 0005), visível no detalhe de cada aluno.
+- Fundação: CI roda a suíte do currículo a cada push e a IDE do editor é
+  carregada sob demanda (code-split), deixando o boot inicial leve.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
 
