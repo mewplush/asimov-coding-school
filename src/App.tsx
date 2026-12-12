@@ -610,6 +610,7 @@ export default function App() {
   const [versoesMapa, setVersoesMapa] = useState<Record<string, { status: string; criado_em: string }[] | 'carregando'>>({});
   const [destaques, setDestaques] = useState<string[]>(() => lerLS<string[]>('asimov.portfolio-destaques', []));
   const [avaliacoesVistas, setAvaliacoesVistas] = useState<string[]>(() => lerLS<string[]>('asimov.avaliacoes-vistas', []));
+  const [filtroAvaliacoes, setFiltroAvaliacoes] = useState<'todas' | 'avaliado' | 'enviado' | 'rascunho'>('todas');
   const [editandoProf, setEditandoProf] = useState<string | null>(null);
   const [edicaoProf, setEdicaoProf] = useState<Record<string, string>>({});
   const [msgEdicaoProf, setMsgEdicaoProf] = useState<Record<string, string>>({});
@@ -879,6 +880,20 @@ export default function App() {
   })();
   const logado = temSupabase ? perfil !== null : sessaoLocal !== null;
   const avaliacoesNaoVistas = projetos.filter((p) => p.status === 'avaliado' && !avaliacoesVistas.includes(p.id)).length;
+  const projetosAba = [...projetos].sort((a, b) => {
+    const rank = (s: ProjetoLocal['status']) => (s === 'avaliado' ? 0 : s === 'enviado' ? 1 : 2);
+    const diff = rank(a.status) - rank(b.status);
+    if (diff) return diff;
+    return String(b.avaliado_em ?? b.enviado_em ?? '').localeCompare(String(a.avaliado_em ?? a.enviado_em ?? ''));
+  });
+  const projetosFiltradosAba =
+    filtroAvaliacoes === 'todas' ? projetosAba : projetosAba.filter((p) => p.status === filtroAvaliacoes);
+  const contagensAba = {
+    todas: projetos.length,
+    avaliado: projetos.filter((p) => p.status === 'avaliado').length,
+    enviado: projetos.filter((p) => p.status === 'enviado').length,
+    rascunho: projetos.filter((p) => p.status === 'rascunho').length,
+  };
   const nomeExibido = perfil?.apelido ?? sessaoLocal?.apelido ?? '';
   const ehProf =
     perfil?.papel === 'professor' || perfil?.papel === 'admin' || sessaoLocal?.papel === 'professor';
@@ -2216,50 +2231,146 @@ export default function App() {
           <p className="breadcrumb">Avaliações do professor</p>
           <h1>O que o professor achou dos seus projetos</h1>
           <p className="muted">
-            Os Big Projects avaliados aparecem aqui com o feedback completo. Se o professor corrigiu o seu código,
-            a versão nova é a que aparece: compare com a sua e aprenda com a diferença.
+            Todos os seus Big Projects num lugar só, cada um com o próprio status: rascunho, aguardando avaliação
+            ou avaliado com o feedback do professor. Se ele corrigiu o seu código, a versão nova é a que aparece.
           </p>
-          {projetos.filter((p) => p.status === 'avaliado').length === 0 ? (
-            <p className="muted">Nenhum projeto avaliado ainda. Envie um Big Project pelo módulo e volte aqui quando o professor responder.</p>
+          <div className="linha-acoes filtros-avaliacoes" role="group" aria-label="Filtrar projetos por status">
+            {([
+              ['todas', 'Todas'],
+              ['avaliado', 'Avaliadas'],
+              ['enviado', 'Aguardando'],
+              ['rascunho', 'Rascunhos'],
+            ] as const).map(([valor, rotulo]) => (
+              <button
+                key={valor}
+                type="button"
+                className={`btn btn-toggle${filtroAvaliacoes === valor ? ' ativo' : ''}`}
+                aria-pressed={filtroAvaliacoes === valor}
+                onClick={() => setFiltroAvaliacoes(valor)}
+              >
+                {rotulo} <span className="selo-contador">{contagensAba[valor]}</span>
+              </button>
+            ))}
+          </div>
+
+          {projetos.length === 0 ? (
+            <p className="muted">
+              Nenhum Big Project por aqui ainda. Abra um módulo, trabalhe no projeto e envie (ou salve o rascunho):
+              ele aparece nesta aba com o próprio andamento.
+            </p>
+          ) : projetosFiltradosAba.length === 0 ? (
+            <p className="muted">Nenhum projeto com este status agora. Toque em Todas para ver a lista completa.</p>
           ) : (
-            [...projetos]
-              .filter((p) => p.status === 'avaliado')
-              .sort((a, b) => String(b.avaliado_em ?? '').localeCompare(String(a.avaliado_em ?? '')))
-              .map((p) => (
-                <article key={p.id} className="cartao-envio avaliacao-item">
-                  <strong>{tituloModulo(p.modulo_id)}: {p.titulo}</strong>
-                  <span className="selo-inline">✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleDateString('pt-BR')}` : ''}</span>
-                  {p.feedback ? (
-                    <blockquote className="feedback-professor">“{p.feedback}”</blockquote>
-                  ) : (
-                    <p className="muted">Avaliado sem comentário escrito.</p>
-                  )}
+            projetosFiltradosAba.map((p) => {
+              const modulo = MODULOS.find((m) => m.id === p.modulo_id);
+              const diasNaFila = p.status === 'enviado' && p.enviado_em ? diasDesde(p.enviado_em) : null;
+              const quandoEnviado =
+                diasNaFila === null
+                  ? 'enviado'
+                  : diasNaFila === 0
+                    ? 'enviado hoje'
+                    : diasNaFila === 1
+                      ? 'enviado ontem'
+                      : `enviado há ${diasNaFila} dias`;
+              const passos: { classe: string; icone: string; texto: string; atual?: boolean }[] =
+                p.status === 'avaliado'
+                  ? [
+                      { classe: 'feito', icone: '✓', texto: 'Rascunho salvo' },
+                      { classe: 'feito', icone: '✓', texto: 'Enviado ao professor' },
+                      { classe: 'feito', icone: '✓', texto: 'Avaliação com feedback' },
+                    ]
+                  : p.status === 'enviado'
+                    ? [
+                        { classe: 'feito', icone: '✓', texto: 'Rascunho salvo' },
+                        { classe: 'atual', icone: '●', texto: 'Enviado ao professor', atual: true },
+                        { classe: 'pendente', icone: '○', texto: 'Avaliação com feedback' },
+                      ]
+                    : [
+                        { classe: 'atual', icone: '●', texto: 'Rascunho salvo', atual: true },
+                        { classe: 'pendente', icone: '○', texto: 'Enviar ao professor' },
+                        { classe: 'pendente', icone: '○', texto: 'Avaliação com feedback' },
+                      ];
+              const resumoCodigo =
+                p.status === 'avaliado'
+                  ? 'Ver seu código (versão atual, já com correções do professor, se houver)'
+                  : p.status === 'enviado'
+                    ? 'Código que você enviou'
+                    : 'Ver o rascunho atual';
+              const rotuloModulo =
+                p.status === 'rascunho'
+                  ? 'Continuar no módulo'
+                  : p.status === 'enviado'
+                    ? 'Reabrir módulo para revisar'
+                    : 'Abrir módulo';
+              return (
+                <article key={p.id} className={`cartao-envio avaliacao-card ${p.status}`}>
+                  <div className="desafio-topo">
+                    <div>
+                      <strong>{tituloModulo(p.modulo_id)}: {p.titulo}</strong>{' '}
+                      {p.status === 'avaliado' ? (
+                        <span className="selo-inline">
+                          ✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleDateString('pt-BR')}` : ''}
+                        </span>
+                      ) : p.status === 'enviado' ? (
+                        <>
+                          <span className="selo-inline">
+                            {quandoEnviado}
+                            {p.enviado_em ? ` (${new Date(p.enviado_em).toLocaleDateString('pt-BR')})` : ''}
+                          </span>
+                          {diasNaFila !== null && diasNaFila >= 3 && (
+                            <span className="selo-inline alerta">na fila há {diasNaFila} dias</span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="selo-inline">rascunho ainda não enviado</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <ol className="passos-envio" aria-label={`Andamento: ${p.status}`}>
+                    {passos.map((passo, i) => (
+                      <li key={i} className={passo.classe} aria-current={passo.atual ? 'step' : undefined}>
+                        <span className="passo-bolinha" aria-hidden="true">{passo.icone}</span> {passo.texto}
+                      </li>
+                    ))}
+                  </ol>
+
+                  {p.status === 'avaliado' &&
+                    (p.feedback ? (
+                      <blockquote className="feedback-professor">“{p.feedback}”</blockquote>
+                    ) : (
+                      <p className="muted">Avaliado sem comentário escrito.</p>
+                    ))}
+
                   <details>
-                    <summary>Ver seu código (versão atual, já com correções do professor, se houver)</summary>
+                    <summary>{resumoCodigo}</summary>
                     <pre className="codigo-projeto">{p.codigo}</pre>
                   </details>
                   {p.saida && (
                     <details>
-                      <summary>Saída registrada no envio</summary>
+                      <summary>{p.status === 'rascunho' ? 'Saída da última execução salva' : 'Saída registrada no envio'}</summary>
                       <pre className="codigo-projeto">{p.saida}</pre>
                     </details>
                   )}
+
+                  <div className="linha-acoes" style={{ marginTop: '0.6rem' }}>
+                    {modulo && (
+                      <button type="button" className="btn btn-mini" onClick={() => abrirModulo(modulo)}>
+                        {rotuloModulo}
+                      </button>
+                    )}
+                    {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
+                      <button type="button" className="btn btn-mini" onClick={() => void abrirZip(p.arquivo_url as string)}>
+                        <Icone nome="box" /> Baixar zip
+                      </button>
+                    )}
+                    {p.arquivo_url?.startsWith('local:') && (
+                      <span className="muted">Zip: {p.arquivo_url.slice(6)}</span>
+                    )}
+                  </div>
                 </article>
-              ))
-          )}
-          {projetos.some((p) => p.status === 'enviado') && (
-            <>
-              <h2>Aguardando avaliação</h2>
-              <ul>
-                {projetos
-                  .filter((p) => p.status === 'enviado')
-                  .map((p) => (
-                    <li key={p.id}>
-                      <strong>{tituloModulo(p.modulo_id)}</strong>: {p.titulo} · enviado, na fila do professor.
-                    </li>
-                  ))}
-              </ul>
-            </>
+              );
+            })
           )}
         </main>
       ) : vista === 'portfolio' ? (

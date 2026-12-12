@@ -164,9 +164,11 @@ apagado em Storage junto.
   cenários do autograder) e histórico de versões; portfólio do aluno com
   destaques e impressão; service worker PWA com cache do shell e do WASM,
   foco visível reforçado, alvos de toque de 44px e smoke de build no CI.
-- Aba **Avaliações** do aluno: feedback do professor em destaque por projeto
-  avaliado, código na versão atual (já com correções), seção de projetos
-  aguardando avaliação e bolinha de não lidas no header. O professor pode
+- Aba **Avaliações** do aluno: lista única de cartões, um por Big Project, cada
+  um com o próprio status (rascunho, aguardando avaliação ou avaliado), linha
+  do tempo do envio, feedback em destaque quando avaliado, código na versão
+  atual (já com correções do professor), filtros por status com contadores e
+  bolinha de não lidas no header. O professor pode
   **editar o código do aluno** no cartão de envio e salvar a correção (fica
   no banco, entra no histórico como `correcao_professor` e o aluno a vê na
   aba). Verificado ponta a ponta com a conta de teste.
