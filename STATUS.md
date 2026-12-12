@@ -175,7 +175,7 @@ apagado em Storage junto.
   Ranks da trilha em 20 níveis (Iniciante a Lendário, 2400 XP) e os oito
   finais coloridos nos temas claro e escuro (Mestre violeta, Expert teal,
   Elite vermelho, Gênio azul,
-  Lenda verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente
+  Super verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente
   amarelo e branco com brilho no escuro e dourado profundo no claro).
 - Sprint dos testers (7 itens): nota de 0 a 10 no Big Project com selo na aba
   Avaliações (migration 0009), onboarding de primeira vez em 3 telas, botão

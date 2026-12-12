@@ -1808,9 +1808,9 @@ details summary:hover { color: var(--primary); }
 :root[data-tema='dark'] .rank-genio { color: #8ec9ff; }
 .hero .rank-genio { color: #5eb2ff; }
 
-.rank-lenda { color: #128a3e; }
-:root[data-tema='dark'] .rank-lenda { color: #86efac; }
-.hero .rank-lenda { color: #3ecf6e; }
+.rank-super { color: #128a3e; }
+:root[data-tema='dark'] .rank-super { color: #86efac; }
+.hero .rank-super { color: #3ecf6e; }
 
 .rank-campeao { color: #b45309; }
 :root[data-tema='dark'] .rank-campeao { color: #ffc078; }
@@ -1838,26 +1838,26 @@ details summary:hover { color: var(--primary); }
   background-clip: text;
 }
 
-.rank-lendario {
+.rank-superrio {
   background: linear-gradient(180deg, #b45309, #92400e 60%, #78350f);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 1px 2px rgb(146 64 14 / 0.35));
 }
-:root[data-tema='dark'] .rank-lendario {
+:root[data-tema='dark'] .rank-superrio {
   background: linear-gradient(180deg, #ffffff, #fef3c7 50%, #fbbf24);
   -webkit-background-clip: text;
   background-clip: text;
   filter: drop-shadow(0 0 7px rgb(253 224 171 / 0.85));
 }
-.hero .rank-lendario {
+.hero .rank-superrio {
   background: linear-gradient(180deg, #fffbe6, #fde68a 55%, #f59e0b);
   -webkit-background-clip: text;
   background-clip: text;
   filter: drop-shadow(0 0 5px rgb(253 224 171 / 0.65));
 }
-:root[data-tema='dark'] .hero .rank-lendario {
+:root[data-tema='dark'] .hero .rank-superrio {
   background: linear-gradient(180deg, #ffffff, #fef3c7 50%, #fbbf24);
   -webkit-background-clip: text;
   background-clip: text;
