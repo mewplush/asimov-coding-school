@@ -155,7 +155,154 @@ const OPCOES_COMPLETION: Completion[] = [
 function fonteCompletar(context: CompletionContext) {
   const palavra = context.matchBefore(/[\wÀ-ÿ]+/);
   if (!palavra && !context.explicit) return null;
-  return { from: palavra ? palavra.from : context.pos, options: OPCOES_COMPLETION, validFor: /^[\wÀ-ÿ]*$/ };
+  const analise = analisarComCache(context.state.doc.toString());
+  const locais: Completion[] = [
+    ...analise.classes.map((c) => ({
+      label: c.nome,
+      type: 'class',
+      detail: c.pai ? `classe que estende ${c.pai}` : 'classe',
+    })),
+    ...analise.funcoes.map((f) => ({ label: f.nome, type: 'function', detail: f.assinatura })),
+    ...analise.variaveis.map((v) => ({ label: v.nome, type: 'variable', detail: `= ${v.init}` })),
+  ];
+  const vistos = new Set<string>();
+  const opcoes = [...locais, ...OPCOES_COMPLETION].filter((o) => {
+    if (vistos.has(o.label)) return false;
+    vistos.add(o.label);
+    return true;
+  });
+  return { from: palavra ? palavra.from : context.pos, options: opcoes, validFor: /^[\wÀ-ÿ]*$/ };
+}
+
+interface MetodoDoc {
+  nome: string;
+  assinatura: string;
+  linha: number;
+}
+
+interface ClasseDoc {
+  nome: string;
+  pai: string | null;
+  linha: number;
+  inicio: number;
+  fim: number;
+  metodos: MetodoDoc[];
+  campos: string[];
+  construtor: string | null;
+}
+
+interface FuncaoDoc {
+  nome: string;
+  assinatura: string;
+  linha: number;
+}
+
+interface VariavelDoc {
+  nome: string;
+  init: string;
+  linha: number;
+}
+
+function analisarDocumento(texto: string) {
+  const classes: ClasseDoc[] = [];
+  const funcoes: FuncaoDoc[] = [];
+  const variaveis: VariavelDoc[] = [];
+  const linhas = texto.split('\n');
+  let profundidade = 0;
+  let classeAtual: ClasseDoc | null = null;
+  let profundidadeClasse = 0;
+  let offset = 0;
+  const ABRE = /^\s*(se|enquanto|para cada|funcao|função|classe|construtor|tentar)\b/;
+  for (let i = 0; i < linhas.length; i++) {
+    const linhaTxt = linhas[i];
+    const numeroLinha = i + 1;
+    const mClasse = linhaTxt.match(/^\s*classe\s+([\wÀ-ÿ]+)(?:\s+extende\s+([\wÀ-ÿ]+))?/);
+    const mFuncao = linhaTxt.match(
+      /^\s*(?:est[aá]tico\s+)?fun[cç][aã]o\s+([\wÀ-ÿ]+)\s+usando\s*\(([^)]*)\)(?:\s*->\s*([\wÀ-ÿ]+))?/,
+    );
+    const mConstrutor = linhaTxt.match(/^\s*construtor\s*\(([^)]*)\)/);
+    const mDeclarar = linhaTxt.match(/^\s*declarar\s+([\wÀ-ÿ]+)\s*=\s*(.+)$/);
+    if (mClasse) {
+      classeAtual = {
+        nome: mClasse[1],
+        pai: mClasse[2] ?? null,
+        linha: numeroLinha,
+        inicio: offset,
+        fim: offset + linhaTxt.length,
+        metodos: [],
+        campos: [],
+        construtor: null,
+      };
+      classes.push(classeAtual);
+      profundidadeClasse = profundidade;
+    }
+    if (mConstrutor && classeAtual) {
+      classeAtual.construtor = `construtor(${mConstrutor[1]})`;
+    } else if (mFuncao) {
+      const item = {
+        nome: mFuncao[1],
+        assinatura: `${mFuncao[1]}(${mFuncao[2]})${mFuncao[3] ? ' -> ' + mFuncao[3] : ''}`,
+        linha: numeroLinha,
+      };
+      if (classeAtual && profundidade === profundidadeClasse + 1) classeAtual.metodos.push(item);
+      else funcoes.push(item);
+    }
+    if (mDeclarar) {
+      variaveis.push({ nome: mDeclarar[1], init: mDeclarar[2].trim().slice(0, 60), linha: numeroLinha });
+    }
+    if (classeAtual) {
+      for (const mCampo of linhaTxt.matchAll(/esse\.([\wÀ-ÿ]+)\s*=/g)) {
+        if (!classeAtual.campos.includes(mCampo[1])) classeAtual.campos.push(mCampo[1]);
+      }
+    }
+    if (ABRE.test(linhaTxt)) profundidade++;
+    if (/^\s*fim\b/.test(linhaTxt)) {
+      profundidade = Math.max(0, profundidade - 1);
+      if (classeAtual && profundidade === profundidadeClasse) {
+        classeAtual.fim = offset + linhaTxt.length;
+        classeAtual = null;
+      }
+    }
+    offset += linhaTxt.length + 1;
+  }
+  if (classeAtual) classeAtual.fim = texto.length;
+  return { classes, funcoes, variaveis };
+}
+
+let cacheAnalise: { texto: string; resultado: ReturnType<typeof analisarDocumento> } | null = null;
+
+function analisarComCache(texto: string) {
+  if (cacheAnalise && cacheAnalise.texto === texto) return cacheAnalise.resultado;
+  const resultado = analisarDocumento(texto);
+  cacheAnalise = { texto, resultado };
+  return resultado;
+}
+
+function cadeiaConstrutor(classe: ClasseDoc, classes: ClasseDoc[]): string | null {
+  let atual: ClasseDoc | undefined = classe;
+  const vistos = new Set<string>();
+  while (atual && !vistos.has(atual.nome)) {
+    vistos.add(atual.nome);
+    if (atual.construtor) {
+      return atual.nome === classe.nome ? atual.construtor : `${atual.construtor} (herdado de ${atual.nome})`;
+    }
+    atual = atual.pai ? classes.find((c) => c.nome === atual!.pai) : undefined;
+  }
+  return null;
+}
+
+function cartaoHover(titulo: string, linhas: string[]) {
+  const dom = document.createElement('div');
+  dom.className = 'hover-doc';
+  const tEl = document.createElement('strong');
+  tEl.textContent = titulo;
+  dom.append(tEl);
+  for (const linha of linhas) {
+    const pEl = document.createElement('p');
+    pEl.textContent = linha;
+    dom.append(pEl);
+  }
+  return dom;
 }
 
 const hoverNebula = hoverTooltip((view, pos) => {
@@ -166,28 +313,108 @@ const hoverNebula = hoverTooltip((view, pos) => {
   while (a > 0 && /[\wÀ-ÿ]/.test(textoLinha[a - 1])) a--;
   while (b < textoLinha.length && /[\wÀ-ÿ]/.test(textoLinha[b])) b++;
   const nome = textoLinha.slice(a, b);
-  const doc =
-    DOCS_NEBULA[nome] ??
-    DOCS_NEBULA[nome.toLowerCase()] ??
-    (FUNCOES_EMBUTIDAS.includes(nome)
-      ? { assinatura: `${nome}(...)`, texto: 'Função embutida da linguagem Nebula, disponível em todo programa.' }
-      : null);
-  if (!doc) return null;
-  return {
-    pos: linha.from + a,
-    end: linha.from + b,
-    above: true,
-    create() {
-      const dom = document.createElement('div');
-      dom.className = 'hover-doc';
-      const titulo = document.createElement('strong');
-      titulo.textContent = doc.assinatura;
-      const corpo = document.createElement('p');
-      corpo.textContent = doc.texto;
-      dom.append(titulo, corpo);
-      return { dom };
-    },
-  };
+  if (!nome) return null;
+  const ini = linha.from + a;
+  const fimPos = linha.from + b;
+  const analise = analisarComCache(view.state.doc.toString());
+
+  // esse.campo dentro de uma classe
+  if (/esse\.$/.test(textoLinha.slice(0, a))) {
+    const classe = [...analise.classes].reverse().find((c) => pos >= c.inicio && pos <= c.fim);
+    if (classe && classe.campos.includes(nome)) {
+      return {
+        pos: ini,
+        end: fimPos,
+        above: true,
+        create: () => ({
+          dom: cartaoHover(`esse.${nome}`, [
+            `Campo da classe ${classe.nome}, declarado na linha ${classe.linha}.`,
+            'O valor é definido no construtor e atualizado pelos métodos.',
+          ]),
+        }),
+      };
+    }
+  }
+
+  const classe = analise.classes.find((c) => c.nome === nome);
+  if (classe) {
+    const linhasCard = [
+      `Declarada na linha ${classe.linha}${classe.pai ? `, herda de ${classe.pai}` : ''}.`,
+    ];
+    const constr = cadeiaConstrutor(classe, analise.classes);
+    linhasCard.push(constr ? `Construtor: ${constr}` : 'Construtor padrão, sem parâmetros explícitos.');
+    if (classe.metodos.length) linhasCard.push(`Métodos: ${classe.metodos.map((m) => m.nome).join(', ')}`);
+    if (classe.campos.length) linhasCard.push(`Campos: ${classe.campos.join(', ')}`);
+    const titulo = `classe ${classe.nome}${classe.pai ? ` extende ${classe.pai}` : ''}`;
+    return { pos: ini, end: fimPos, above: true, create: () => ({ dom: cartaoHover(titulo, linhasCard) }) };
+  }
+
+  const metodos = analise.classes.flatMap((c) =>
+    c.metodos.filter((m) => m.nome === nome).map((m) => ({ ...m, classe: c.nome })),
+  );
+  if (metodos.length) {
+    return {
+      pos: ini,
+      end: fimPos,
+      above: true,
+      create: () => ({
+        dom: cartaoHover(
+          `${nome}()`,
+          metodos.slice(0, 3).map((m) => `${m.classe}.${m.assinatura} (linha ${m.linha})`),
+        ),
+      }),
+    };
+  }
+
+  const funcao = analise.funcoes.find((f) => f.nome === nome);
+  if (funcao) {
+    return {
+      pos: ini,
+      end: fimPos,
+      above: true,
+      create: () => ({
+        dom: cartaoHover(funcao.assinatura, [`Função declarada neste arquivo, linha ${funcao.linha}.`]),
+      }),
+    };
+  }
+
+  const doc = DOCS_NEBULA[nome] ?? DOCS_NEBULA[nome.toLowerCase()];
+  if (doc) {
+    return {
+      pos: ini,
+      end: fimPos,
+      above: true,
+      create: () => ({ dom: cartaoHover(doc.assinatura, [doc.texto]) }),
+    };
+  }
+
+  const variavel = [...analise.variaveis].reverse().find((v) => v.nome === nome);
+  if (variavel) {
+    return {
+      pos: ini,
+      end: fimPos,
+      above: true,
+      create: () => ({
+        dom: cartaoHover(`variável ${nome}`, [`= ${variavel.init} (declarada na linha ${variavel.linha})`]),
+      }),
+    };
+  }
+
+  if (FUNCOES_EMBUTIDAS.includes(nome)) {
+    return {
+      pos: ini,
+      end: fimPos,
+      above: true,
+      create: () => ({
+        dom: cartaoHover(
+          `${nome}(...)`,
+          ['Função embutida da linguagem Nebula, disponível em todo programa.'],
+        ),
+      }),
+    };
+  }
+
+  return null;
 });
 
 export default function EditorCodigo({
