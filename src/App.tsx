@@ -61,6 +61,7 @@ import { DOCS_NEBULA } from './data/docsNebula';
 import { FUNCOES_EMBUTIDAS } from './data/funcoesNebula';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
+import { BIG_ESPERADO, PREVISOES } from './data/cenarios';
 import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisao } from './lib/xp';
 import {
   PetSvg,
@@ -245,6 +246,62 @@ function Splash() {
       <img className="splash-triangulo" src={TRIANGULO_ASIMOV} alt="" />
       <span className="splash-pct">{pct}%</span>
     </div>
+  );
+}
+
+function PreverDoModulo({
+  moduloId,
+  jaFeito,
+  aoConcluir,
+}: {
+  moduloId: string;
+  jaFeito: boolean;
+  aoConcluir: () => void;
+}) {
+  const prev = PREVISOES[moduloId];
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  if (!prev) return null;
+  if (jaFeito && escolhida === null) {
+    return (
+      <section className="cartao-desafio prever">
+        <h2>Prever a saída</h2>
+        <p className="ok-msg">✓ Previsão já acertada neste módulo.</p>
+      </section>
+    );
+  }
+  return (
+    <section className="cartao-desafio prever">
+      <h2>Prever a saída</h2>
+      <pre className="codigo-projeto prever-codigo">{prev.codigo}</pre>
+      <p>
+        <strong>{partesRicas(prev.pergunta)}</strong>
+      </p>
+      <div className="quiz-opcoes">
+        {prev.opcoes.map((op, i) => {
+          const certa = escolhida !== null && i === prev.correta;
+          const errada = escolhida === i && i !== prev.correta;
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`quiz-opcao${certa ? ' certa' : ''}${errada ? ' errada' : ''}`}
+              disabled={escolhida !== null}
+              onClick={() => {
+                setEscolhida(i);
+                if (i === prev.correta) aoConcluir();
+              }}
+            >
+              {partesRicas(op)}
+            </button>
+          );
+        })}
+      </div>
+      {escolhida !== null && (
+        <p className={escolhida === prev.correta ? 'ok-msg' : 'erro-form'}>
+          {escolhida === prev.correta ? '✓ Isso aí!' : 'Não foi dessa vez.'} {partesRicas(prev.explicacao)}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -846,6 +903,43 @@ export default function App() {
   });
   const [humorPreview, setHumorPreview] = useState<HumorPet>('normal');
   const [msgPet, setMsgPet] = useState('');
+  const [msgRascunho, setMsgRascunho] = useState('');
+  const [resultadosBig, setResultadosBig] = useState<{ ok: boolean; obtido: string }[] | null>(null);
+  const [executandoBig, setExecutandoBig] = useState(false);
+
+  function lerRascunho(chave: string): { codigo: string; entrada: string; salvoEm: string } | null {
+    try {
+      const v = localStorage.getItem(`asimov.rascunho:${chave}`);
+      return v ? (JSON.parse(v) as { codigo: string; entrada: string; salvoEm: string }) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function limparRascunho(chave: string) {
+    localStorage.removeItem(`asimov.rascunho:${chave}`);
+  }
+
+  // Autosave do rascunho (lição ou capstone) neste aparelho, com debounce.
+  useEffect(() => {
+    if (!moduloAtual) return;
+    if (!licaoAtual && vista !== 'licao') return;
+    const chave = licaoAtual ? licaoAtual.modulo.id + '/' + licaoAtual.modulo.id + '-' + (licaoAtual.indice + 1) : moduloAtual.id;
+    const idLicao = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice]?.id : undefined;
+    const chaveFinal = idLicao ?? chave;
+    const inicial = licaoAtual
+      ? (licoesDe(licaoAtual.modulo.id)[licaoAtual.indice]?.codigoInicial ?? '')
+      : moduloAtual.codigoInicial;
+    if (codigo === inicial && entradaTexto === '') return;
+    const timer = setTimeout(() => {
+      const salvoEm = new Date().toISOString();
+      salvarLS(`asimov.rascunho:${chaveFinal}`, { codigo, entrada: entradaTexto, salvoEm });
+      setMsgRascunho(
+        `Rascunho salvo neste aparelho às ${new Date(salvoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`,
+      );
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [codigo, entradaTexto, vista, moduloAtual, licaoAtual]);
   const [datasRec, setDatasRec] = useState<Record<string, string>>({});
   const [olharHero, setOlharHero] = useState({ dx: 0, dy: 0 });
   const [olharPet, setOlharPet] = useState({ dx: 0, dy: 0 });
@@ -998,8 +1092,11 @@ export default function App() {
     setModuloAtual(m);
     setLicaoAtual(null);
     setArquivoZip(null);
-    setCodigo(m.codigoInicial);
-    setEntradaTexto('');
+    setResultadosBig(null);
+    const rasc = lerRascunho(m.id);
+    const temRasc = !!rasc && rasc.codigo !== m.codigoInicial;
+    setCodigo(temRasc ? (rasc as { codigo: string }).codigo : m.codigoInicial);
+    setEntradaTexto(temRasc ? (rasc as { entrada: string }).entrada : '');
     setResultado(null);
     setDesafioStatus('idle');
     setMsgProjeto('');
@@ -1081,6 +1178,10 @@ export default function App() {
         setProjetos(nova);
       }
       setMsgProjeto((enviar ? `Big Project "${titulo}" enviado ao professor ✓` : 'Rascunho salvo ✓') + zipMsg);
+      if (enviar) {
+        limparRascunho(moduloAtual.id);
+        setMsgRascunho('');
+      }
     } catch (err) {
       setMsgProjeto(err instanceof Error ? err.message : 'Não foi possível salvar.');
     }
@@ -1091,8 +1192,10 @@ export default function App() {
     if (!licao) return;
     setModuloAtual(modulo);
     setLicaoAtual({ modulo, indice });
-    setCodigo(licao.codigoInicial);
-    setEntradaTexto('');
+    const rasc = lerRascunho(licao.id);
+    const temRasc = !!rasc && rasc.codigo !== licao.codigoInicial;
+    setCodigo(temRasc ? (rasc as { codigo: string }).codigo : licao.codigoInicial);
+    setEntradaTexto(temRasc ? (rasc as { entrada: string }).entrada : '');
     setResultado(null);
     setDesafioStatus('idle');
     setMsgProjeto('');
@@ -1145,6 +1248,39 @@ export default function App() {
     setMsgPet(`Pet "${petConfig.nome || 'Pixel'}" salvo! Ele já está reagindo nas lições.`);
   }
 
+  async function verificarBig() {
+    if (!moduloAtual) return;
+    const big = BIG_ESPERADO[moduloAtual.id];
+    if (!big) return;
+    setExecutandoBig(true);
+    const resultados: { ok: boolean; obtido: string }[] = [];
+    for (const c of big.cenarios) {
+      try {
+        const r = await executarNebula(codigo, c.entrada);
+        resultados.push({
+          ok: !r.erro && r.stdout.trim() === c.esperado.trim(),
+          obtido: r.erro ? `Erro: ${r.erro.split('\n')[0]}` : r.stdout.trim(),
+        });
+      } catch (err) {
+        resultados.push({ ok: false, obtido: err instanceof Error ? err.message : 'erro ao executar' });
+      }
+    }
+    setResultadosBig(resultados);
+    setExecutandoBig(false);
+  }
+
+  async function salvarPrever(moduloId: string) {
+    const chave = `${moduloId}-prever`;
+    const novo = { ...progresso, [chave]: true };
+    setProgresso(novo);
+    registrarDataProgresso(chave);
+    if (temSupabase && alunoIdAtual) {
+      await salvarProgresso(alunoIdAtual, chave).catch(() => undefined);
+    } else if (!temSupabase) {
+      salvarLS('asimov.progresso', novo);
+    }
+  }
+
   async function salvarQuiz(moduloId: string) {
     const chave = `${moduloId}-quiz`;
     const novo = { ...progresso, [chave]: true };
@@ -1166,6 +1302,8 @@ export default function App() {
     setProgresso(novo);
     registrarDiaHoje();
     registrarDataProgresso(licao.id);
+    limparRascunho(licao.id);
+    setMsgRascunho('');
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, licao.id).catch(() => undefined);
     } else if (!temSupabase) {
@@ -1210,6 +1348,8 @@ export default function App() {
     setProgresso(novo);
     registrarDiaHoje();
     registrarDataProgresso(moduloAtual.id);
+    limparRascunho(moduloAtual.id);
+    setMsgRascunho('');
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, moduloAtual.id).catch(() => undefined);
     } else if (!temSupabase) {
@@ -1897,6 +2037,7 @@ export default function App() {
               ) : (
                 <>
                   <EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} />
+                  {msgRascunho && <p className="rascunho-aviso">{msgRascunho}</p>}
                   <div className="ide-baixo">
                     <div className="campo ide-entrada">
                       <label htmlFor="entrada-licao">Entrada (uma linha por leitura de <code className="cod">entrada()</code>)</label>
@@ -2005,6 +2146,7 @@ export default function App() {
             <div className="licao-principal">
               <h2 style={{ marginTop: '0.4rem' }}>Editor</h2>
           <EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} />
+                  {msgRascunho && <p className="rascunho-aviso">{msgRascunho}</p>}
 
           {ehJava ? (
             <p className="muted">
@@ -2060,6 +2202,31 @@ export default function App() {
             Salve o rascunho enquanto trabalha e envie quando terminar: cai direto no painel do
             professor da sua turma.
           </p>
+          {BIG_ESPERADO[moduloAtual.id] && (
+            <div className="auto-caixa">
+              <h3>Verificação automática</h3>
+              <p className="muted">Formato esperado: {partesRicas(BIG_ESPERADO[moduloAtual.id].spec)}</p>
+              <div className="linha-acoes">
+                <button type="button" className="btn" disabled={executandoBig} onClick={() => void verificarBig()}>
+                  {executandoBig ? 'Verificando…' : 'Verificar meu código'}
+                </button>
+              </div>
+              {resultadosBig && (
+                <ul className="auto-lista">
+                  {BIG_ESPERADO[moduloAtual.id].cenarios.map((c, i) => (
+                    <li key={i} className={resultadosBig[i]?.ok ? 'ok' : 'erro'}>
+                      {resultadosBig[i]?.ok ? <Icone nome="check" /> : '✗'} {c.titulo}: esperado <code className="cod">{c.esperado}</code>
+                      {!resultadosBig[i]?.ok && (
+                        <>
+                          {' '}· você imprimiu <code className="cod">{resultadosBig[i]?.obtido || '(nada)'}</code>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           {['m08', 'm09', 'm10', 'm11', 'm12'].includes(moduloAtual.id) && (
             <div className="campo">
               <label htmlFor="zip-projeto"> Zip do projeto (VS Code): anexa ao salvar/enviar</label>
@@ -2108,6 +2275,12 @@ export default function App() {
                 jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
                 aoConcluir={(n) => { if (n >= 2) void salvarQuiz(moduloAtual.id); }}
                 pet={petConfig}
+              />
+              <PreverDoModulo
+                key={`prever-${moduloAtual.id}`}
+                moduloId={moduloAtual.id}
+                jaFeito={!!progresso[`${moduloAtual.id}-prever`]}
+                aoConcluir={() => void salvarPrever(moduloAtual.id)}
               />
             </aside>
           </div>

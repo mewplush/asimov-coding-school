@@ -1225,6 +1225,40 @@ details summary:hover { color: var(--primary); }
 
 .pet-acessorios { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
+.auto-caixa {
+  border: 2px solid var(--borda-cor);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 1rem 1.2rem;
+  margin: 1rem 0;
+}
+
+.auto-caixa h3 { margin-top: 0; }
+
+.auto-lista {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+
+.auto-lista li { display: flex; gap: 0.5rem; align-items: flex-start; line-height: 1.5; flex-wrap: wrap; }
+.auto-lista li.ok { color: #1b7a43; }
+:root[data-tema='dark'] .auto-lista li.ok { color: #7ee2a0; }
+.auto-lista li.erro { color: #b3261e; }
+:root[data-tema='dark'] .auto-lista li.erro { color: #ff9d94; }
+
+.rascunho-aviso {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  font-weight: 700;
+  margin: 0.5rem 0 0;
+}
+
+.prever-codigo { white-space: pre-wrap; }
+
 .hero-xp {
   margin-top: 0.85rem !important;
   font-family: 'Nunito', sans-serif;

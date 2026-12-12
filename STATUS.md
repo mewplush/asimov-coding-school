@@ -125,6 +125,9 @@ apagado em Storage junto.
   enviado 50), formas/cores/acessórios do pet desbloqueáveis por XP ou por
   módulo concluído, e revisão espaçada de verdade: fila de lições vencidas
   (2+ dias desde a conclusão) no lugar do sorteio aleatório quando há pendentes.
+- Prática com correção imediata: autosave de rascunho neste aparelho,
+  autograder de Big Project com cenários de entrada/saída no WASM e
+  exercício de prever a saída por módulo (15 XP, correto na primeira salva).
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
 

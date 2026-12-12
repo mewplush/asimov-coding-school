@@ -26,6 +26,7 @@ export function calcularXP(
     if (!progresso[id]) continue;
     if (/-a\d+$/.test(id)) xp += 10;
     else if (id.endsWith('-quiz')) xp += 20;
+    else if (id.endsWith('-prever')) xp += 15;
     else xp += 50;
   }
   return xp;
