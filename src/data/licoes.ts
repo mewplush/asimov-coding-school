@@ -37,7 +37,7 @@ export const LICOES: Record<string, Licao[]> = {
         '`falar("...")` imprime um texto na tela. Tudo entre aspas é texto: números sem aspas são números de verdade.\n\nLinhas começando com `#` são **comentários**: o computador ignora, mas quem lê o código entende a intenção. Escreva o que o código faz, não só repita o código.\n\n• `falar("oi")` imprime oi\n• `falar(42)` imprime 42\n• `# isto é um comentário` é ignorado',
       codigoInicial: '# meu primeiro programa\nfalar("Oi, eu sou o Kronos")\n',
       desafio: {
-        enunciado: 'Use falar() para imprimir exatamente: Oi, eu sou o Kronos',
+        enunciado: 'Use falar() para imprimir exatamente: "Oi, eu sou o Kronos"',
         entrada: '',
         saidaEsperada: 'Oi, eu sou o Kronos',
       },
@@ -581,7 +581,7 @@ export const LICOES: Record<string, Licao[]> = {
         'Projeto Nebula no VS Code tem **um** ponto de entrada: `app.neb` na raiz. É o arquivo que o validador (e o `neb run`) executa; os outros arquivos são módulos importados por ele.\n\n• `app.neb` na raiz, sempre com esse nome\n• Módulos irmãos são importados com `de nome importar ...`\n• Fallback silencioso aceito: `main.neb`',
       codigoInicial: '# app.neb: ponto de entrada do projeto\nfalar("app.neb rodando")\n',
       desafio: {
-        enunciado: 'Seu app.neb deve imprimir exatamente: app.neb rodando',
+        enunciado: 'Seu app.neb deve imprimir exatamente: "app.neb rodando"',
         entrada: '',
         saidaEsperada: 'app.neb rodando',
       },
@@ -617,7 +617,7 @@ export const LICOES: Record<string, Licao[]> = {
         'No VS Code, a stdlib lê e escreve arquivos de verdade: `ler_arquivo("dados.txt")`, `escrever_arquivo("saida.txt", x)`, `listar_diretorio(".")`.\n\nNo **browser**, por segurança, essas chamadas devolvem um erro limpo ("arquivo indisponível no browser"): por isso o exemplo abaixo captura o erro. O comportamento real você testa no projeto local.\n\n• Browser: erro tratado, programa vivo\n• VS Code: arquivo real no disco\n• Sempre trate arquivo que pode não existir',
       codigoInicial: 'tentar\n  falar(ler_arquivo("dados.txt"))\ncapturar erro\n  falar("sem arquivo no browser")\nfim\n',
       desafio: {
-        enunciado: 'Capture o erro de ler_arquivo no browser e imprima exatamente: sem arquivo no browser',
+        enunciado: 'Capture o erro de ler_arquivo no browser e imprima exatamente: "sem arquivo no browser"',
         entrada: '',
         saidaEsperada: 'sem arquivo no browser',
       },
