@@ -95,5 +95,66 @@ for (const [id, ref] of Object.entries(REFERENCIAS)) {
 const sintaxe = rodar('falar(');
 verificar('erro de sintaxe é limpo e nomeado', !!sintaxe.erro && sintaxe.erro.includes('Erro de Sintaxe'), (sintaxe.erro ?? '').split('\n')[0]);
 
-console.log(falhas === 0 ? '\nCURRÍCULO INTEIRO PASSOU (M01–M11; M12 é Java no VS Code)' : `\n${falhas} FALHA(S)`);
+// ---- Lições individuais (src/data/licoes.ts): starters rodam + desafios têm solução ----
+const REFS_LICOES = {
+  // 'STARTER' = o código inicial da lição já cumpre o desafio (lição de confirmação).
+  'm01-a1': 'STARTER', 'm01-a2': 'STARTER',
+  'm01-a3': 'declarar pontos = 42\nfalar(pontos)\n',
+  'm01-a4': 'falar(tipo(3.5))\nfalar(tipo("Kronos"))\n',
+  'm01-a5': 'falar("Pontos: ${40 + 2}")\n',
+  'm01-a6': 'STARTER',
+  'm02-a1': 'STARTER',
+  'm02-a2': 'falar(7 == 7)\n',
+  'm02-a3': 'STARTER', 'm02-a4': 'STARTER', 'm02-a5': 'STARTER', 'm02-a6': 'STARTER',
+  'm03-a1': 'declarar l = [10, 20, 30]\nfalar(l[1])\n',
+  'm03-a2': 'declarar l = [10, 20, 30]\nl.colocar(40)\nfalar(tamanho(l))\n',
+  'm03-a3': 'STARTER', 'm03-a4': 'STARTER', 'm03-a5': 'STARTER',
+  'm03-a6': 'falar(tamanho(faixa(5)))\n',
+  'm04-a1': 'STARTER', 'm04-a2': 'STARTER', 'm04-a3': 'STARTER', 'm04-a4': 'STARTER', 'm04-a5': 'STARTER', 'm04-a6': 'STARTER',
+  'm05-a1': 'STARTER', 'm05-a2': 'STARTER', 'm05-a3': 'STARTER', 'm05-a4': 'STARTER', 'm05-a5': 'STARTER', 'm05-a6': 'STARTER',
+  'm06-a1': 'STARTER', 'm06-a2': 'STARTER', 'm06-a3': 'STARTER', 'm06-a4': 'STARTER', 'm06-a5': 'STARTER',
+  'm07-a1': 'classe Robo\n  construtor(esse, nome)\n    esse.nome = nome\n  fim\nfim\ndeclarar r1 = Robo("Kronos")\ndeclarar r2 = Robo("Mini")\nfalar(r2.nome)\n',
+  'm07-a2': 'STARTER', 'm07-a3': 'STARTER', 'm07-a4': 'STARTER', 'm07-a5': 'STARTER',
+  'm08-a1': 'STARTER', 'm08-a2': 'STARTER', 'm08-a3': 'STARTER', 'm08-a4': 'STARTER',
+  'm09-a1': 'STARTER', 'm09-a2': 'STARTER', 'm09-a3': 'STARTER', 'm09-a4': 'STARTER', 'm09-a5': 'STARTER', 'm09-a6': 'STARTER',
+  'm10-a1': 'STARTER', 'm10-a2': 'STARTER', 'm10-a3': 'STARTER', 'm10-a4': 'STARTER', 'm10-a5': 'STARTER',
+  'm11-a1': 'STARTER', 'm11-a2': 'STARTER', 'm11-a3': 'STARTER', 'm11-a4': 'STARTER', 'm11-a5': 'STARTER',
+};
+
+const fonteLicoes = readFileSync(new URL('../src/data/licoes.ts', import.meta.url), 'utf8');
+const desescapar = (raw) => Function(`return ('${raw}');`)();
+function extrairLit(corpo, campo) {
+  const m = corpo.match(new RegExp(`${campo}:\\s*'((?:\\\\.|[^'\\\\])*)'`, 's'));
+  return m ? desescapar(m[1]) : null;
+}
+
+const partes = fonteLicoes.split(/id: '((?:m\d+-a\d+))'/);
+let totalLicoes = 0;
+for (let i = 1; i < partes.length; i += 2) {
+  const id = partes[i];
+  const corpo = partes[i + 1] ?? '';
+  totalLicoes++;
+  if (id.startsWith('m12')) continue; // Java: acontece no VS Code/JDK, fora do runner.
+  const codigoInicial = extrairLit(corpo, 'codigoInicial');
+  if (!codigoInicial) {
+    verificar(`${id} tem código inicial extraível`, false);
+    continue;
+  }
+  const r0 = rodar(codigoInicial);
+  verificar(`${id} código inicial roda`, !r0.erro, r0.erro ?? '');
+  if (corpo.includes('desafio: null')) continue;
+  const entrada = extrairLit(corpo, 'entrada') ?? '';
+  const esperado = extrairLit(corpo, 'saidaEsperada');
+  const ref = REFS_LICOES[id];
+  if (!ref || !esperado) {
+    verificar(`${id} tem referência de desafio no teste`, false, `ref=${typeof ref} esperado=${JSON.stringify(esperado)}`);
+    continue;
+  }
+  const r = rodar(ref === 'STARTER' ? codigoInicial : ref, entrada);
+  verificar(`${id} desafio: referência atinge ${JSON.stringify(esperado)}`, !r.erro && r.stdout.trim() === esperado.trim(), `stdout=${JSON.stringify(r.stdout.trim())} erro=${JSON.stringify(r.erro)}`);
+}
+
+console.log(falhas === 0
+  ? `\nCURRÍCULO INTEIRO PASSOU (módulos M01–M11 + ${totalLicoes} lições; M12 é Java no VS Code)`
+  : `\n${falhas} FALHA(S)`);
 process.exit(falhas === 0 ? 0 : 1);

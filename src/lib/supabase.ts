@@ -209,6 +209,7 @@ export interface ProjetoEnvio {
   saida: string;
   status: 'rascunho' | 'enviado' | 'avaliado';
   feedback: string | null;
+  arquivo_url: string | null;
   enviado_em: string | null;
   avaliado_em: string | null;
 }
@@ -221,6 +222,7 @@ export async function salvarProjetoEnvio(p: {
   codigo: string;
   saida: string;
   enviar: boolean;
+  arquivoUrl?: string | null;
 }): Promise<ProjetoEnvio> {
   const sb = exigirCliente();
   const { data: existente } = await sb
@@ -231,30 +233,42 @@ export async function salvarProjetoEnvio(p: {
     .order('criado_em', { ascending: false })
     .limit(1)
     .maybeSingle();
-  const campos = {
+  const base = {
     titulo: p.titulo,
     codigo: p.codigo,
     saida: p.saida,
     status: p.enviar ? 'enviado' : 'rascunho',
     ...(p.enviar ? { enviado_em: new Date().toISOString() } : {}),
   };
-  if (existente) {
+  // arquivo_url só existe depois da migration 0002; sem ela, salva sem o zip.
+  async function gravar(comArquivo: boolean): Promise<ProjetoEnvio> {
+    const campos = comArquivo && p.arquivoUrl ? { ...base, arquivo_url: p.arquivoUrl } : base;
+    if (existente) {
+      const { data, error } = await sb
+        .from('projetos_envios')
+        .update(campos)
+        .eq('id', (existente as { id: string }).id)
+        .select('*')
+        .single();
+      if (error) throw error;
+      return data as ProjetoEnvio;
+    }
     const { data, error } = await sb
       .from('projetos_envios')
-      .update(campos)
-      .eq('id', (existente as { id: string }).id)
+      .insert({ aluno_id: p.alunoId, modulo_id: p.moduloId, ...campos })
       .select('*')
       .single();
     if (error) throw error;
     return data as ProjetoEnvio;
   }
-  const { data, error } = await sb
-    .from('projetos_envios')
-    .insert({ aluno_id: p.alunoId, modulo_id: p.moduloId, ...campos })
-    .select('*')
-    .single();
-  if (error) throw error;
-  return data as ProjetoEnvio;
+  try {
+    return await gravar(true);
+  } catch (err) {
+    if (p.arquivoUrl && /arquivo_url/.test(err instanceof Error ? err.message : String(err))) {
+      return gravar(false);
+    }
+    throw err;
+  }
 }
 
 export async function meusProjetos(alunoId: string): Promise<ProjetoEnvio[]> {
@@ -280,6 +294,22 @@ export async function projetosDaTurma(turmaId: string): Promise<ProjetoEnvio[]> 
     .order('enviado_em', { ascending: false, nullsFirst: false });
   if (error) throw error;
   return (data ?? []) as ProjetoEnvio[];
+}
+
+/** Sobe o zip do projeto (VS Code) para o bucket `projetos` e devolve a URL pública-assinada via path. */
+export async function enviarZipProjeto(alunoId: string, moduloId: string, arquivo: File): Promise<string> {
+  const sb = exigirCliente();
+  const caminho = `${alunoId}/${moduloId}-${Date.now()}.zip`;
+  const { error } = await sb.storage.from('projetos').upload(caminho, arquivo, { upsert: true });
+  if (error) throw error;
+  return caminho;
+}
+
+export async function urlZipProjeto(caminho: string): Promise<string | null> {
+  const sb = exigirCliente();
+  const { data, error } = await sb.storage.from('projetos').createSignedUrl(caminho, 60 * 60);
+  if (error) return null;
+  return data.signedUrl;
 }
 
 export async function avaliarProjeto(id: string, feedback: string): Promise<void> {

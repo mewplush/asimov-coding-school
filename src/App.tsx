@@ -22,6 +22,8 @@ import {
   avaliarProjeto,
   registrarConquista,
   minhasConquistas,
+  enviarZipProjeto,
+  urlZipProjeto,
   apelidoValido,
   type Perfil,
   type Turma,
@@ -29,13 +31,15 @@ import {
   type ProjetoEnvio,
 } from './lib/supabase';
 import { executarNebula, type ResultadoExecucao } from './lib/runner';
+import { LICOES, type Licao } from './data/licoes';
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'professor';
+type Vista = 'trilha' | 'licao' | 'aula' | 'professor';
 type ProjetoLocal = ProjetoEnvio;
 
 const ROTULO_BADGE: Record<string, string> = {
+  'primeira-licao': '🌱 Primeira lição',
   'primeiro-modulo': '🚀 Primeiro módulo',
   'metade-trilha': '🧭 Metade da trilha',
   'ponte-java': '☕ Ponte para o Java',
@@ -122,8 +126,51 @@ function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string
 }
 
 function faseAtual(progresso: Progresso): string {
-  for (const m of MODULOS) if (!progresso[m.id]) return `${m.numero} — ${m.titulo}`;
+  for (const m of MODULOS) {
+    if (!progresso[m.id]) {
+      const ls = LICOES[m.id] ?? [];
+      const feitas = ls.filter((l) => progresso[l.id]).length;
+      const sufixo = feitas > 0 ? ` (${feitas}/${ls.length} lições)` : '';
+      return `${m.numero} — ${m.titulo}${sufixo}`;
+    }
+  }
   return 'Trilha concluída 🎉';
+}
+
+function licoesDe(moduloId: string): Licao[] {
+  return LICOES[moduloId] ?? [];
+}
+
+/** Texto da lição: parágrafos, bullets "•" e trechos `código`/**negrito**. */
+function renderTextoLicao(texto: string) {
+  const rico = (t: string) =>
+    t.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((parte, j) => {
+      if (parte.startsWith('**') && parte.endsWith('**')) return <strong key={j}>{parte.slice(2, -2)}</strong>;
+      if (parte.startsWith('`') && parte.endsWith('`')) return <code key={j}>{parte.slice(1, -1)}</code>;
+      return <span key={j}>{parte}</span>;
+    });
+  return texto.split('\n\n').map((p, i) => {
+    const linhas = p.split('\n');
+    if (linhas.every((l) => l.trim().startsWith('•'))) {
+      return (
+        <ul key={i}>
+          {linhas.map((l, j) => (
+            <li key={j}>{rico(l.trim().slice(1).trim())}</li>
+          ))}
+        </ul>
+      );
+    }
+    return (
+      <p key={i}>
+        {linhas.map((l, j) => (
+          <span key={j}>
+            {j > 0 && <br />}
+            {rico(l)}
+          </span>
+        ))}
+      </p>
+    );
+  });
 }
 
 function tituloModulo(moduloId: string): string {
@@ -135,6 +182,9 @@ export default function App() {
   const { tema, alternar } = useTema();
   const [vista, setVista] = useState<Vista>('trilha');
   const [moduloAtual, setModuloAtual] = useState<Modulo | null>(null);
+  const [licaoAtual, setLicaoAtual] = useState<{ modulo: Modulo; indice: number } | null>(null);
+  const [arquivoZip, setArquivoZip] = useState<File | null>(null);
+  const [urlsZip, setUrlsZip] = useState<Record<string, string>>({});
   const [codigo, setCodigo] = useState('');
   const [entradaTexto, setEntradaTexto] = useState('');
   const [resultado, setResultado] = useState<ResultadoExecucao | null>(null);
@@ -284,6 +334,8 @@ export default function App() {
 
   function abrirModulo(m: Modulo) {
     setModuloAtual(m);
+    setLicaoAtual(null);
+    setArquivoZip(null);
     setCodigo(m.codigoInicial);
     setEntradaTexto('');
     setResultado(null);
@@ -324,9 +376,19 @@ export default function App() {
     setMsgProjeto('');
     const titulo = moduloAtual.projetoFinal;
     const saida = resultado?.stdout ?? '';
+    let zipMsg = '';
     try {
       let salvo: ProjetoLocal;
       if (temSupabase && alunoIdAtual) {
+        let caminhoZip: string | null = null;
+        if (arquivoZip) {
+          try {
+            caminhoZip = await enviarZipProjeto(alunoIdAtual, moduloAtual.id, arquivoZip);
+            zipMsg = ` 📦 ${arquivoZip.name} anexado.`;
+          } catch {
+            zipMsg = ' ⚠️ Não consegui anexar o zip (bucket/migration 0002 pendente) — salvei só o código.';
+          }
+        }
         salvo = await salvarProjetoEnvio({
           alunoId: alunoIdAtual,
           moduloId: moduloAtual.id,
@@ -334,6 +396,7 @@ export default function App() {
           codigo,
           saida,
           enviar,
+          arquivoUrl: caminhoZip,
         });
         setProjetos((prev) => [salvo, ...prev.filter((p) => p.id !== salvo.id)]);
       } else {
@@ -346,16 +409,74 @@ export default function App() {
           saida,
           status: enviar ? 'enviado' : 'rascunho',
           feedback: null,
+          arquivo_url: arquivoZip ? `local:${arquivoZip.name}` : null,
           enviado_em: enviar ? new Date().toISOString() : null,
           avaliado_em: null,
         };
+        if (arquivoZip) zipMsg = ` 📦 ${arquivoZip.name} anexado (modo local: só o nome fica guardado).`;
         const nova = [salvo, ...lerLS<ProjetoLocal[]>('asimov.projetos', []).filter((p) => p.modulo_id !== moduloAtual.id)];
         salvarLS('asimov.projetos', nova);
         setProjetos(nova);
       }
-      setMsgProjeto(enviar ? `Big Project "${titulo}" enviado ao professor ✅` : 'Rascunho salvo ✅');
+      setMsgProjeto((enviar ? `Big Project "${titulo}" enviado ao professor ✅` : 'Rascunho salvo ✅') + zipMsg);
     } catch (err) {
       setMsgProjeto(err instanceof Error ? err.message : 'Não foi possível salvar.');
+    }
+  }
+
+  function abrirLicao(modulo: Modulo, indice: number) {
+    const licao = licoesDe(modulo.id)[indice];
+    if (!licao) return;
+    setModuloAtual(modulo);
+    setLicaoAtual({ modulo, indice });
+    setCodigo(licao.codigoInicial);
+    setEntradaTexto('');
+    setResultado(null);
+    setDesafioStatus('idle');
+    setMsgProjeto('');
+    setVista('aula');
+  }
+
+  async function verificarDesafioLicao() {
+    if (!licaoAtual) return;
+    const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
+    if (!licao?.desafio) return;
+    const r = await rodarComo(licao.desafio.entrada);
+    const ok = !r.erro && r.stdout.trim() === licao.desafio.saidaEsperada.trim();
+    setDesafioStatus(ok ? 'passou' : 'falhou');
+  }
+
+  async function concluirLicao() {
+    if (!licaoAtual) return;
+    const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
+    if (!licao) return;
+    const novo = { ...progresso, [licao.id]: true };
+    setProgresso(novo);
+    if (temSupabase && alunoIdAtual) {
+      await salvarProgresso(alunoIdAtual, licao.id).catch(() => undefined);
+    } else if (!temSupabase) {
+      salvarLS('asimov.progresso', novo);
+    }
+    const totalLicoes = Object.keys(novo).filter((id) =>/-a\d+$/.test(id) && novo[id]).length;
+    if (totalLicoes === 1) await darBadge('primeira-licao');
+    const total = licoesDe(licaoAtual.modulo.id).length;
+    if (licaoAtual.indice + 1 < total) {
+      abrirLicao(licaoAtual.modulo, licaoAtual.indice + 1);
+    } else {
+      setLicaoAtual(null);
+      setVista('licao');
+    }
+  }
+
+  async function abrirZip(caminho: string) {
+    if (urlsZip[caminho]) {
+      window.open(urlsZip[caminho], '_blank');
+      return;
+    }
+    const url = await urlZipProjeto(caminho).catch(() => null);
+    if (url) {
+      setUrlsZip((prev) => ({ ...prev, [caminho]: url }));
+      window.open(url, '_blank');
     }
   }
 
@@ -431,6 +552,7 @@ export default function App() {
   );
 
   const ehJava = moduloAtual?.id === 'm12';
+  const licaoDetalhe = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice] : undefined;
 
   return (
     <>
@@ -613,6 +735,16 @@ export default function App() {
                       <summary>Ver código</summary>
                       <pre className="codigo-projeto">{p.codigo}</pre>
                     </details>
+                    {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
+                      <p>
+                        <button type="button" className="btn" onClick={() => void abrirZip(p.arquivo_url as string)}>
+                          📦 Baixar zip do projeto
+                        </button>
+                      </p>
+                    )}
+                    {p.arquivo_url?.startsWith('local:') && (
+                      <p className="muted">📦 Zip: {p.arquivo_url.slice(6)} (enviado em modo local)</p>
+                    )}
                     {p.saida && (
                       <details>
                         <summary>Saída registrada</summary>
@@ -638,6 +770,111 @@ export default function App() {
             </>
           )}
         </main>
+      ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
+        <main className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('licao')}>
+            ← Voltar ao módulo
+          </button>
+          <p className="breadcrumb">
+            {licaoAtual.modulo.numero} · Lição {licaoAtual.indice + 1} de {licoesDe(licaoAtual.modulo.id).length} —{' '}
+            {licaoAtual.modulo.titulo}
+          </p>
+          <h1>{licaoDetalhe.titulo}</h1>
+          <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
+
+          {licaoDetalhe.desafio && (
+            <section className="cartao-desafio">
+              <h2>🎯 Mini-desafio desta lição</h2>
+              <p>{licaoDetalhe.desafio.enunciado}</p>
+              {desafioStatus === 'passou' && <p className="ok-msg">✅ Desafio cumprido! Pode concluir a lição.</p>}
+              {desafioStatus === 'falhou' && (
+                <p className="erro-form">Ainda não — compare a saída no terminal com o enunciado e tente de novo.</p>
+              )}
+            </section>
+          )}
+
+          {licaoAtual.modulo.id === 'm12' ? (
+            <p className="muted">
+              Esta é uma lição de Java: o editor é só rascunho — compile e rode no VS Code com JDK
+              (ou teste no OnBot Java). Conclua a lição quando tiver traduzido no seu ambiente.
+            </p>
+          ) : (
+            <>
+              <h2>Editor</h2>
+              <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
+              <div className="campo" style={{ marginTop: '1rem' }}>
+                <label htmlFor="entrada-licao">Entrada (uma linha por leitura de entrada())</label>
+                <textarea
+                  id="entrada-licao"
+                  value={entradaTexto}
+                  onChange={(e) => setEntradaTexto(e.target.value)}
+                  rows={2}
+                  placeholder={'Ex.:\nKronos'}
+                />
+              </div>
+              <div className="linha-acoes">
+                <button
+                  type="button"
+                  className="btn btn-primario"
+                  disabled={executando}
+                  onClick={() => void rodarComo(entradaTexto)}
+                >
+                  {executando ? 'Rodando…' : '▶ Rodar'}
+                </button>
+                {licaoDetalhe.desafio && (
+                  <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
+                    🎯 Verificar mini-desafio
+                  </button>
+                )}
+              </div>
+              <div className="saida" aria-live="polite">
+                <div className="terminal-topo" aria-hidden>
+                  <span className="ponto p1" />
+                  <span className="ponto p2" />
+                  <span className="ponto p3" />
+                  <span className="terminal-rotulo">terminal · saída do programa</span>
+                </div>
+                {resultado ? (
+                  <>
+                    {resultado.stdout && <pre>{resultado.stdout}</pre>}
+                    {resultado.stderr && <pre className="erro-form">{resultado.stderr}</pre>}
+                    {resultado.erro && <pre className="erro-form">Erro: {resultado.erro}</pre>}
+                    {!resultado.stdout && !resultado.stderr && !resultado.erro && 'O programa rodou sem saída.'}
+                    {resultado.exit !== null && !resultado.erro && (
+                      <span className="muted"> (exit {resultado.exit})</span>
+                    )}
+                  </>
+                ) : (
+                  <p className="terminal-vazio">A saída do seu programa aparece aqui.</p>
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="linha-acoes" style={{ justifyContent: 'space-between', marginTop: '1.4rem' }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={licaoAtual.indice === 0}
+              onClick={() => abrirLicao(licaoAtual.modulo, licaoAtual.indice - 1)}
+            >
+              ← Lição anterior
+            </button>
+            <button
+              type="button"
+              className="btn btn-primario"
+              disabled={executando || (!!licaoDetalhe.desafio && desafioStatus !== 'passou')}
+              onClick={() => void concluirLicao()}
+            >
+              {licaoAtual.indice + 1 < licoesDe(licaoAtual.modulo.id).length
+                ? 'Concluir e ir para a próxima →'
+                : 'Concluir lição ✓'}
+            </button>
+          </div>
+          {!!licaoDetalhe.desafio && desafioStatus !== 'passou' && (
+            <p className="muted">Concluir libera depois que o mini-desafio passar.</p>
+          )}
+        </main>
       ) : moduloAtual ? (
         <main className="pagina">
           <button type="button" className="btn" onClick={() => { setModuloAtual(null); setVista('trilha'); }}>
@@ -648,6 +885,30 @@ export default function App() {
           </h1>
           <p className="muted">{moduloAtual.descricao}</p>
           <p>{moduloAtual.resumo}</p>
+
+          <h2>Lições do módulo</h2>
+          <div className="trilha-licoes">
+            {licoesDe(moduloAtual.id).map((l, idx, arr) => {
+              const feita = !!progresso[l.id];
+              const travada = idx > 0 && !progresso[arr[idx - 1].id];
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  className={`licao-item${feita ? ' feita' : ''}`}
+                  disabled={travada}
+                  onClick={() => abrirLicao(moduloAtual, idx)}
+                >
+                  <span className="licao-numero">{feita ? '✓' : idx + 1}</span>
+                  <span className="licao-texto">
+                    <strong>{l.titulo}</strong>
+                    <small>{l.desafio ? '🎯 com mini-desafio verificável' : 'leitura + prática no editor'}</small>
+                  </span>
+                  <span className="licao-seta">{travada ? '🔒' : '→'}</span>
+                </button>
+              );
+            })}
+          </div>
 
           <div className="licao-grade">
             <div className="licao-principal">
@@ -716,6 +977,22 @@ export default function App() {
             Salve o rascunho enquanto trabalha e envie quando terminar: cai direto no painel do
             professor da sua turma.
           </p>
+          {['m08', 'm09', 'm10', 'm11', 'm12'].includes(moduloAtual.id) && (
+            <div className="campo">
+              <label htmlFor="zip-projeto">📦 Zip do projeto (VS Code) — anexa ao salvar/enviar</label>
+              <input
+                id="zip-projeto"
+                type="file"
+                accept=".zip"
+                onChange={(e) => setArquivoZip(e.target.files?.[0] ?? null)}
+              />
+              {arquivoZip && (
+                <small className="muted">
+                  {arquivoZip.name} ({Math.max(1, Math.round(arquivoZip.size / 1024))} KB)
+                </small>
+              )}
+            </div>
+          )}
           <div className="linha-acoes">
             <button type="button" className="btn" onClick={() => void salvarProjeto(false)}>
               💾 Salvar rascunho
@@ -731,14 +1008,6 @@ export default function App() {
             </div>
 
             <aside className="licao-lateral">
-              <section className="painel">
-                <h2>Nesta aula</h2>
-                <ol>
-                  {moduloAtual.aulas.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ol>
-              </section>
 
               {moduloAtual.desafio && (
                 <section className="cartao-desafio">
@@ -799,6 +1068,8 @@ export default function App() {
             {MODULOS.map((m, idx) => {
               const feito = !!progresso[m.id];
               const travado = bloqueado(idx);
+              const licoesTotal = licoesDe(m.id).length;
+              const licoesFeitas = licoesDe(m.id).filter((l) => progresso[l.id]).length;
               return (
                 <button
                   key={m.id}
@@ -811,6 +1082,11 @@ export default function App() {
                   <h3>{m.titulo}</h3>
                   <p>{m.descricao}</p>
                   <span className="mod-projeto">🏁 Big Project: {m.projetoFinal}</span>
+                  {licoesFeitas > 0 && (
+                    <span className="mod-licoes">
+                      {licoesFeitas}/{licoesTotal} lições concluídas
+                    </span>
+                  )}
                   <span className="selo">
                     {feito ? '✅ concluído' : travado ? '🔒 conclua o anterior' : '▶ continuar'}
                   </span>
@@ -828,6 +1104,9 @@ export default function App() {
                     <strong>{tituloModulo(p.modulo_id)}</strong> — {p.titulo}:{' '}
                     {p.status === 'avaliado' ? '✅ avaliado' : p.status === 'enviado' ? '📥 enviado' : '📝 rascunho'}
                     {p.feedback ? ` · Professor: “${p.feedback}”` : ''}
+                    {p.arquivo_url
+                      ? ` · 📦 ${p.arquivo_url.startsWith('local:') ? p.arquivo_url.slice(6) : 'zip anexado'}`
+                      : ''}
                   </li>
                 ))}
               </ul>

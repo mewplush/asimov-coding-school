@@ -25,7 +25,8 @@ no seu ritmo, com Big Projects enviados ao professor ao fim de cada módulo.
 🚧 App em construção — já no ar no repo:
 
 - **App web** (Vite + React + TypeScript): login por código de turma +
-  apelido/senha, trilha M01–M12 com cadeado sequencial, editor CodeMirror,
+  apelido/senha, trilha M01–M12 em **67 lições** com mini-desafios verificáveis
+  e cadeado sequencial, editor CodeMirror,
   tema claro/escuro, conquistas.
 - **Runner Nebula no browser**: rustneb compilado para WebAssembly num Web
   Worker (ver [`WASM.md`](WASM.md)), com entrada via campo de texto,
