@@ -32,6 +32,7 @@ export interface Perfil {
   apelido: string;
   papel: 'aluno' | 'professor' | 'admin';
   avatar?: PetConfig | null;
+  meta_diaria_xp?: number | null;
 }
 
 /** Apelido válido: 3–20 caracteres [a-z0-9_], já normalizado. */
@@ -125,6 +126,13 @@ export async function sair() {
 
 export async function carregarPerfil(userId: string): Promise<Perfil | null> {
   const sb = exigirCliente();
+  const comMeta = await sb
+    .from('perfis')
+    .select('id,apelido,papel,avatar,meta_diaria_xp')
+    .eq('id', userId)
+    .maybeSingle();
+  if (!comMeta.error) return (comMeta.data as Perfil | null) ?? null;
+  // Coluna meta_diaria_xp pode não existir ainda (migration 0007 pendente).
   const { data, error } = await sb.from('perfis').select('id,apelido,papel,avatar').eq('id', userId).maybeSingle();
   if (error) throw error;
   return (data as Perfil | null) ?? null;
@@ -464,4 +472,137 @@ export async function minhasConquistas(alunoId: string): Promise<string[]> {
   const sb = exigirCliente();
   const { data } = await sb.from('conquistas').select('badge_id').eq('aluno_id', alunoId);
   return ((data ?? []) as { badge_id: string }[]).map((c) => c.badge_id);
+}
+
+// ============================================================
+// Aprendizado adaptativo (migration 0007): eventos, SRS, versões, meta
+// Tudo aqui é best-effort: sem a migration, falha em silêncio e o app
+// continua com o estado local.
+// ============================================================
+
+export interface EventoRemoto {
+  aluno_id: string;
+  tipo: string;
+  detalhe: Record<string, unknown>;
+  criado_em: string;
+}
+
+/** Registra um evento de aprendizagem. Nunca lança. */
+export async function registrarEvento(alunoId: string, tipo: string, detalhe: Record<string, unknown>): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('eventos_aprendizagem').insert({ aluno_id: alunoId, tipo, detalhe });
+  } catch {
+    // tabela pode não existir ainda (0007 pendente): o local já guardou
+  }
+}
+
+/** Eventos recentes dos alunos de uma turma (para o painel do professor). */
+export async function eventosDaTurma(alunoIds: string[]): Promise<EventoRemoto[]> {
+  if (!supabase || alunoIds.length === 0) return [];
+  try {
+    const corte = new Date(Date.now() - 21 * 86400000).toISOString();
+    const { data, error } = await supabase
+      .from('eventos_aprendizagem')
+      .select('aluno_id,tipo,detalhe,criado_em')
+      .in('aluno_id', alunoIds)
+      .gte('criado_em', corte)
+      .order('criado_em', { ascending: false })
+      .limit(2000);
+    if (error) return [];
+    return (data ?? []) as EventoRemoto[];
+  } catch {
+    return [];
+  }
+}
+
+export interface CartaoSRSRemoto {
+  licao_id: string;
+  nivel: number;
+  proxima: string;
+  ultimo: string;
+}
+
+export async function carregarSRS(alunoId: string): Promise<Record<string, CartaoSRSRemoto>> {
+  if (!supabase) return {};
+  try {
+    const { data, error } = await supabase
+      .from('srs_estado')
+      .select('licao_id,nivel,proxima,ultimo')
+      .eq('aluno_id', alunoId);
+    if (error) return {};
+    const out: Record<string, CartaoSRSRemoto> = {};
+    for (const c of (data ?? []) as CartaoSRSRemoto[]) out[c.licao_id] = c;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export async function salvarSRS(alunoId: string, licaoId: string, cartao: { nivel: number; proxima: string; ultimo: string }): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('srs_estado').upsert(
+      { aluno_id: alunoId, licao_id: licaoId, ...cartao, atualizado_em: new Date().toISOString() },
+      { onConflict: 'aluno_id,licao_id' },
+    );
+  } catch {
+    // sem a 0007 fica só no aparelho
+  }
+}
+
+export async function salvarMetaDiaria(alunoId: string, metaXP: number): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('perfis').update({ meta_diaria_xp: metaXP }).eq('id', alunoId);
+  } catch {
+    // coluna pode não existir ainda
+  }
+}
+
+export interface VersaoProjeto {
+  id: string;
+  projeto_id: string;
+  status: string;
+  criado_em: string;
+}
+
+/** Guarda uma versão do Big Project a cada salvar/enviar. Nunca lança. */
+export async function registrarVersaoProjeto(p: {
+  projetoId: string;
+  alunoId: string;
+  moduloId: string;
+  codigo: string;
+  saida: string;
+  status: string;
+}): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('projetos_historico').insert({
+      projeto_id: p.projetoId,
+      aluno_id: p.alunoId,
+      modulo_id: p.moduloId,
+      codigo: p.codigo,
+      saida: p.saida,
+      status: p.status,
+    });
+  } catch {
+    // sem a 0007 o histórico fica só no rascunho local
+  }
+}
+
+export async function versoesDoProjeto(projetoId: string): Promise<VersaoProjeto[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('projetos_historico')
+      .select('id,projeto_id,status,criado_em')
+      .eq('projeto_id', projetoId)
+      .order('criado_em', { ascending: false })
+      .limit(20);
+    if (error) return [];
+    return (data ?? []) as VersaoProjeto[];
+  } catch {
+    return [];
+  }
 }

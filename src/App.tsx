@@ -30,6 +30,14 @@ import {
   datasProgressoCompleto,
   datasProgresso,
   apelidoValido,
+  registrarEvento,
+  eventosDaTurma,
+  carregarSRS,
+  salvarSRS,
+  salvarMetaDiaria,
+  registrarVersaoProjeto,
+  versoesDoProjeto,
+  type EventoRemoto,
   type ProfessorDaTurma,
   type Perfil,
   type Turma,
@@ -40,7 +48,21 @@ import { executarNebula, type ResultadoExecucao } from './lib/runner';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
 import { BIG_ESPERADO, PREVISOES } from './data/cenarios';
-import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisao, diasDesde, formatarDuracao } from './lib/xp';
+import { calcularXP, nivelDoXP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisaoSRS, diasDesde, formatarDuracao, type CartaoSRS } from './lib/xp';
+import {
+  registrarEventoLocal,
+  gerarDica,
+  classificarErro,
+  avancarSRS,
+  xpDoDia,
+  hojeISO,
+  chaveSemana,
+  contarFalhasRecentes,
+  type EventoAprendizagem,
+} from './lib/aprendizado';
+import { masteryDoAluno, conceitosFracos } from './data/conceitos';
+import PraticaDoModulo from './components/PraticaDoModulo';
+import VisualizacaoDoModulo, { SimuladorVariaveis } from './components/Visualizacoes';
 import {
   PetSvg,
   PET_PADRAO,
@@ -53,7 +75,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -316,6 +338,115 @@ function QuizDoModulo({
   );
 }
 
+function DiagnosticoDoModulo({
+  moduloId,
+  jaFeito,
+  aoPular,
+  aoResponder,
+}: {
+  moduloId: string;
+  jaFeito: boolean;
+  aoPular: () => void;
+  aoResponder: (acertos: number, total: number) => void;
+}) {
+  const perguntas = useMemo(() => {
+    const qs = (QUIZ[moduloId] ?? []).map((q) => ({ pergunta: q.pergunta, opcoes: q.opcoes, correta: q.correta }));
+    const prev = PREVISOES[moduloId];
+    if (prev) {
+      qs.push({
+        pergunta: `Preveja a saída:\n${prev.codigo}`,
+        opcoes: prev.opcoes,
+        correta: prev.correta,
+      });
+    }
+    return qs;
+  }, [moduloId]);
+  const [idx, setIdx] = useState(0);
+  const [acertos, setAcertos] = useState(0);
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  const [terminou, setTerminou] = useState(false);
+  const [aberto, setAberto] = useState(false);
+  if (!perguntas.length) return null;
+  if (jaFeito && !terminou) {
+    return (
+      <section className="cartao-desafio diagnostico">
+        <h2>Diagnóstico rápido</h2>
+        <p className="ok-msg">✓ Diagnóstico já feito neste módulo.</p>
+      </section>
+    );
+  }
+  if (!aberto) {
+    return (
+      <section className="cartao-desafio diagnostico">
+        <h2>Diagnóstico rápido</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          {perguntas.length} perguntas curtas. Acertando todas, você marca as lições como concluídas e vai direto ao Big Project.
+        </p>
+        <button type="button" className="btn" onClick={() => setAberto(true)}>Começar diagnóstico</button>
+      </section>
+    );
+  }
+  const p = perguntas[idx];
+  const ultima = idx + 1 === perguntas.length;
+  const perfeito = terminou && acertos === perguntas.length;
+  return (
+    <section className="cartao-desafio diagnostico">
+      <h2>Diagnóstico rápido</h2>
+      {!terminou ? (
+        <>
+          <p className="muted" style={{ marginTop: 0 }}>Pergunta {idx + 1} de {perguntas.length}</p>
+          <p><strong>{partesRicas(p.pergunta)}</strong></p>
+          <div className="quiz-opcoes">
+            {p.opcoes.map((op, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`quiz-opcao${escolhida !== null && i === p.correta ? ' certa' : ''}${escolhida === i && i !== p.correta ? ' errada' : ''}`}
+                disabled={escolhida !== null}
+                onClick={() => {
+                  setEscolhida(i);
+                  const total = acertos + (i === p.correta ? 1 : 0);
+                  setAcertos(total);
+                  if (ultima) {
+                    setTerminou(true);
+                    aoResponder(total, perguntas.length);
+                  }
+                }}
+              >
+                {partesRicas(op)}
+              </button>
+            ))}
+          </div>
+          {escolhida !== null && !ultima && (
+            <button type="button" className="btn" onClick={() => { setIdx(idx + 1); setEscolhida(null); }}>
+              Próxima pergunta →
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <p className={perfeito ? 'ok-msg' : 'erro-form'}>
+            {acertos}/{perguntas.length} acertos. {perfeito ? 'Você já domina este módulo!' : 'Melhor seguir a trilha na ordem: o diagnóstico apontou o que revisar.'}
+          </p>
+          {perfeito ? (
+            <button type="button" className="btn btn-primario" onClick={aoPular}>
+              Marcar lições como concluídas e ir ao Big Project
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => { setIdx(0); setAcertos(0); setEscolhida(null); setTerminou(false); }}
+            >
+              Refazer diagnóstico
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 const EditorCodigo = lazy(() => import('./components/EditorNebula'));
 
 /** Dias seguidos de atividade (estilo Duolingo): conta para trás de hoje (ou ontem). */
@@ -462,6 +593,22 @@ export default function App() {
   const tempoSessaoRef = useRef<Record<string, number>>({});
   const [resultadosBig, setResultadosBig] = useState<{ ok: boolean; obtido: string }[] | null>(null);
   const [executandoBig, setExecutandoBig] = useState(false);
+  // Aprendizado adaptativo
+  const [dicasMostradas, setDicasMostradas] = useState<string[]>([]);
+  const [custoDicas, setCustoDicas] = useState<number>(() => lerLS<number>('asimov.custo-dicas', 0));
+  const [bonusRelampago, setBonusRelampago] = useState<Record<string, number>>(() => lerLS<Record<string, number>>('asimov.bonus-relampago', {}));
+  const [srsMap, setSrsMap] = useState<Record<string, CartaoSRS>>(() => lerLS<Record<string, CartaoSRS>>('asimov.srs', {}));
+  const [metaDiaria, setMetaDiaria] = useState<number>(() => lerLS<number>('asimov.meta-diaria', 20));
+  const [reparos, setReparos] = useState<string[]>(() => lerLS<string[]>('asimov.reparos', []));
+  const [relampago, setRelampago] = useState<null | { perguntaIdx: number; acertos: number; tempoRestante: number; ordem: string[] }>(null);
+  const [relampagoFim, setRelampagoFim] = useState<string | null>(null);
+  const [eventosTurma, setEventosTurma] = useState<EventoRemoto[]>([]);
+  const [resumoSemanal, setResumoSemanal] = useState<string | null>(null);
+  const [rubricas, setRubricas] = useState<Record<string, string[]>>({});
+  const [validacoesZipProf, setValidacoesZipProf] = useState<Record<string, string>>({});
+  const [versoesMapa, setVersoesMapa] = useState<Record<string, { status: string; criado_em: string }[] | 'carregando'>>({});
+  const [destaques, setDestaques] = useState<string[]>(() => lerLS<string[]>('asimov.portfolio-destaques', []));
+  const tentativasRef = useRef<Record<string, number>>(lerLS<Record<string, number>>('asimov.tentativas', {}));
 
   function lerRascunho(chave: string): { codigo: string; entrada: string; salvoEm: string } | null {
     try {
@@ -475,6 +622,119 @@ export default function App() {
   function limparRascunho(chave: string) {
     localStorage.removeItem(`asimov.rascunho:${chave}`);
   }
+
+  /** Telemetria de aprendizagem: local sempre, Supabase quando configurado. Nunca quebra a aula. */
+  function registrarEventoAluno(tipo: import('./lib/aprendizado').TipoEvento, detalhe: Record<string, unknown>) {
+    const id = alunoIdAtual ?? nomeExibidoLocal() ?? 'local';
+    registrarEventoLocal({ alunoId: id, tipo, detalhe });
+    if (temSupabase && alunoIdAtual) void registrarEvento(alunoIdAtual, tipo, detalhe);
+  }
+
+  function nomeExibidoLocal(): string {
+    return perfil?.apelido ?? sessaoLocal?.apelido ?? '';
+  }
+
+  function persistirSRS(cartao: CartaoSRS, licaoId: string) {
+    setSrsMap((prev) => {
+      const novo = { ...prev, [licaoId]: cartao };
+      salvarLS('asimov.srs', novo);
+      return novo;
+    });
+    if (temSupabase && alunoIdAtual) void salvarSRS(alunoIdAtual, licaoId, cartao);
+  }
+
+  function aoConcluirPratica(moduloId: string, indice: number) {
+    const chave = `${moduloId}-pr-${indice}`;
+    if (progresso[chave]) return;
+    const novo = { ...progresso, [chave]: true };
+    setProgresso(novo);
+    registrarDiaHoje();
+    registrarDataProgresso(chave);
+    registrarEventoAluno('pratica', { modulo: moduloId, indice });
+    if (temSupabase && alunoIdAtual) {
+      void salvarProgresso(alunoIdAtual, chave).catch(() => undefined);
+    } else if (!temSupabase) {
+      salvarLS('asimov.progresso', novo);
+    }
+  }
+
+  async function pularModuloPeloDiagnostico(moduloId: string) {
+    const novo = { ...progresso };
+    for (const l of licoesDe(moduloId)) {
+      if (!novo[l.id]) {
+        novo[l.id] = true;
+        registrarDataProgresso(l.id);
+        persistirSRS(avancarSRS(undefined), l.id);
+        if (temSupabase && alunoIdAtual) await salvarProgresso(alunoIdAtual, l.id).catch(() => undefined);
+      }
+    }
+    setProgresso(novo);
+    if (!temSupabase) salvarLS('asimov.progresso', novo);
+    registrarDiaHoje();
+  }
+
+  function pedirDica() {
+    const desafio = licaoDetalhe?.desafio ?? moduloAtual?.desafio ?? null;
+    if (!desafio) return;
+    const nivel = Math.min(3, dicasMostradas.length + 1);
+    const texto = gerarDica(nivel, {
+      enunciado: desafio.enunciado,
+      esperado: desafio.saidaEsperada,
+      obtido: resultado?.stdout ?? '',
+      erro: resultado?.erro ?? resultado?.stderr ?? '',
+      codigoInicial: codigo,
+    });
+    setDicasMostradas((prev) => [...prev, texto]);
+    const custo = nivel === 3 ? 2 : 1;
+    setCustoDicas((prev) => {
+      const novo = prev + custo;
+      salvarLS('asimov.custo-dicas', novo);
+      return novo;
+    });
+    registrarEventoAluno('dica', { nivel, licao: licaoDetalhe?.id ?? moduloAtual?.id, custo });
+  }
+
+  function iniciarRelampago() {
+    const ids = Object.keys(PREVISOES).filter((id) => id !== 'm12');
+    const ordem = [...ids].sort(() => Math.random() - 0.5);
+    setRelampago({ perguntaIdx: 0, acertos: 0, tempoRestante: 60, ordem });
+    setRelampagoFim(null);
+  }
+
+  function terminarRelampago(acertos: number) {
+    const dia = hojeISO();
+    const ganho = Math.min(20, acertos * 2);
+    setBonusRelampago((prev) => {
+      const novo = { ...prev, [dia]: Math.min(20, (prev[dia] ?? 0) + ganho) };
+      salvarLS('asimov.bonus-relampago', novo);
+      return novo;
+    });
+    registrarEventoAluno('relampago', { acertos, ganho });
+    setRelampagoFim(`Fim do relâmpago: ${acertos} acertos, +${ganho} XP de bônus (teto de 20 XP por dia).`);
+    setRelampago(null);
+  }
+
+  function responderRelampago(correta: boolean) {
+    if (!relampago) return;
+    const acertos = relampago.acertos + (correta ? 1 : 0);
+    const proximo = relampago.perguntaIdx + 1;
+    if (proximo >= relampago.ordem.length) terminarRelampago(acertos);
+    else setRelampago({ ...relampago, perguntaIdx: proximo, acertos });
+  }
+
+  useEffect(() => {
+    if (!relampago) return;
+    if (relampago.tempoRestante <= 0) {
+      terminarRelampago(relampago.acertos);
+      return;
+    }
+    const t = setTimeout(
+      () => setRelampago({ ...relampago, tempoRestante: relampago.tempoRestante - 1 }),
+      1000,
+    );
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [relampago]);
 
   // Autosave do rascunho (lição ou capstone) neste aparelho, com debounce.
   useEffect(() => {
@@ -544,7 +804,21 @@ export default function App() {
         ]);
         setProjetos(proj);
         setConquistas(conqu);
-        datasProgresso(userId).then(setDiasAtividade).catch(() => undefined);
+        if (p.meta_diaria_xp) setMetaDiaria(p.meta_diaria_xp);
+        carregarSRS(userId)
+          .then((remoto) => {
+            if (Object.keys(remoto).length) {
+              setSrsMap((prev) => {
+                const mesclado = { ...prev, ...remoto };
+                salvarLS('asimov.srs', mesclado);
+                return mesclado;
+              });
+            }
+          })
+          .catch(() => undefined);
+        datasProgresso(userId)
+          .then((d) => setDiasAtividade([...new Set([...d, ...lerLS<string[]>('asimov.dias-reparo', [])])]))
+          .catch(() => undefined);
         datasProgressoCompleto(userId).then(setDatasRec).catch(() => undefined);
       }
     } catch (err) {
@@ -585,7 +859,9 @@ export default function App() {
   const alunoIdAtual = perfil?.papel === 'aluno' ? perfil.id : null;
   const concluidos = useMemo(() => MODULOS.filter((m) => progresso[m.id]).length, [progresso]);
   const streakDias = diasSeguidos(diasAtividade);
-  const xp = calcularXP(progresso, projetos.filter((p) => p.status !== 'rascunho').length);
+  const bonusHoje = bonusRelampago[hojeISO()] ?? 0;
+  const xp = calcularXP(progresso, projetos.filter((p) => p.status !== 'rascunho').length, Object.values(bonusRelampago).reduce((a, b) => a + b, 0), custoDicas);
+  const xpHojeValor = xpDoDia(progresso, datasRec, hojeISO()) + bonusHoje;
   const nivel = nivelDoXP(xp);
   const proximaLicao = (() => {
     for (const m of MODULOS) {
@@ -684,6 +960,7 @@ export default function App() {
     setValidacaoZip(null);
     setZipValido(null);
     setResultadosBig(null);
+    setDicasMostradas([]);
     const rasc = lerRascunho(m.id);
     const temRasc = !!rasc && rasc.codigo !== m.codigoInicial;
     setCodigo(temRasc ? (rasc as { codigo: string }).codigo : m.codigoInicial);
@@ -719,6 +996,16 @@ export default function App() {
     const r = await rodarComo(moduloAtual.desafio.entrada);
     const ok = !r.erro && r.stdout.trim() === moduloAtual.desafio.saidaEsperada.trim();
     setDesafioStatus(ok ? 'passou' : 'falhou');
+    const chaveTent = `mod:${moduloAtual.id}`;
+    tentativasRef.current[chaveTent] = (tentativasRef.current[chaveTent] ?? 0) + 1;
+    salvarLS('asimov.tentativas', tentativasRef.current);
+    registrarEventoAluno('tentativa_modulo', {
+      modulo: moduloAtual.id,
+      ok,
+      tentativa: tentativasRef.current[chaveTent],
+      erro: ok ? undefined : (r.erro ?? classificarErro(r.stderr ?? '').categoria),
+    });
+    if (!ok) setDicasMostradas((prev) => prev); // mantém dicas já pedidas
   }
 
   async function aoEscolherZip(e: React.ChangeEvent<HTMLInputElement>) {
@@ -778,6 +1065,15 @@ export default function App() {
           arquivoUrl: caminhoZip,
         });
         setProjetos((prev) => [salvo, ...prev.filter((p) => p.id !== salvo.id)]);
+        void registrarVersaoProjeto({
+          projetoId: salvo.id,
+          alunoId: alunoIdAtual,
+          moduloId: moduloAtual.id,
+          codigo,
+          saida,
+          status: salvo.status,
+        }).catch(() => undefined);
+        registrarEventoAluno(enviar ? 'big_enviado' : 'big_verificado', { modulo: moduloAtual.id, modo: enviar ? 'envio' : 'rascunho' });
       } else {
         salvo = {
           id: `local-${moduloAtual.id}`,
@@ -819,6 +1115,7 @@ export default function App() {
     setEntradaTexto(temRasc ? (rasc as { entrada: string }).entrada : '');
     setResultado(null);
     setDesafioStatus('idle');
+    setDicasMostradas([]);
     setMsgProjeto('');
     setVista('aula');
     inicioLicaoRef.current = Date.now();
@@ -831,6 +1128,15 @@ export default function App() {
     const r = await rodarComo(licao.desafio.entrada);
     const ok = !r.erro && r.stdout.trim() === licao.desafio.saidaEsperada.trim();
     setDesafioStatus(ok ? 'passou' : 'falhou');
+    tentativasRef.current[licao.id] = (tentativasRef.current[licao.id] ?? 0) + 1;
+    salvarLS('asimov.tentativas', tentativasRef.current);
+    registrarEventoAluno('tentativa_desafio', {
+      licao: licao.id,
+      modulo: licaoAtual.modulo.id,
+      ok,
+      tentativa: tentativasRef.current[licao.id],
+      erro: ok ? undefined : (r.erro ?? classificarErro(r.stderr ?? '').categoria),
+    });
   }
 
   function calcularOlhar(el: HTMLElement | null, e: React.MouseEvent) {
@@ -889,10 +1195,12 @@ export default function App() {
     }
     setResultadosBig(resultados);
     setExecutandoBig(false);
+    registrarEventoAluno('big_verificado', { modulo: moduloAtual.id, acertos: resultados.filter((r) => r.ok).length, total: resultados.length });
   }
 
   async function salvarPrever(moduloId: string) {
     const chave = `${moduloId}-prever`;
+    registrarEventoAluno('prever', { modulo: moduloId });
     const novo = { ...progresso, [chave]: true };
     setProgresso(novo);
     registrarDataProgresso(chave);
@@ -905,6 +1213,7 @@ export default function App() {
 
   async function salvarQuiz(moduloId: string) {
     const chave = `${moduloId}-quiz`;
+    registrarEventoAluno('quiz', { modulo: moduloId });
     const novo = { ...progresso, [chave]: true };
     setProgresso(novo);
     registrarDiaHoje();
@@ -936,6 +1245,9 @@ export default function App() {
     const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
     if (!licao) return;
     const totalTempo = registrarTempoLicao();
+    const jaEraConcluida = !!progresso[licao.id];
+    persistirSRS(avancarSRS(srsMap[licao.id]), licao.id);
+    registrarEventoAluno('conclusao_licao', { licao: licao.id, modulo: licaoAtual.modulo.id, revisao: jaEraConcluida, tempoSegundos: totalTempo });
     const novo = { ...progresso, [licao.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
@@ -1012,9 +1324,12 @@ export default function App() {
     setAlunoSelId(null);
     setBuscaAluno('');
     setMsgConvidado('');
-    setAlunos(await alunosDaTurma(t.id).catch(() => []));
+    setResumoSemanal(null);
+    const als = await alunosDaTurma(t.id).catch(() => [] as AlunoDaTurma[]);
+    setAlunos(als);
     setEnviosTurma(await projetosDaTurma(t.id).catch(() => []));
     setProfessoresTurma(await listarProfessoresTurma(t.id).catch(() => []));
+    setEventosTurma(await eventosDaTurma(als.map((a) => a.alunoId)).catch(() => []));
   }
 
   async function novaTurma(e: React.FormEvent) {
@@ -1043,11 +1358,14 @@ export default function App() {
 
   function exportarCsvTurma() {
     if (!turmaSel) return;
-    const linhas = ['apelido;fase_atual;modulos_concluidos;licoes_concluidas'];
+    const linhas = ['apelido;fase_atual;modulos_concluidos;licoes_concluidas;xp_aprox;tempo_total_segundos;ultima_atividade;parado_dias'];
     for (const a of alunos) {
       const mods = MODULOS.filter((m) => a.progresso[m.id]).length;
       const lics = Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length;
-      linhas.push(`${a.apelido};${faseAtual(a.progresso)};${mods};${lics}`);
+      const xpAluno = calcularXP(a.progresso, enviosTurma.filter((p) => p.aluno_id === a.alunoId && p.status !== 'rascunho').length);
+      const tempoTotal = Object.values(a.tempos).reduce((acc, s) => acc + s, 0);
+      const parado = a.ultimaAtividade ? (diasDesde(a.ultimaAtividade) ?? '') : '';
+      linhas.push(`${a.apelido};${faseAtual(a.progresso)};${mods};${lics};${xpAluno};${tempoTotal};${a.ultimaAtividade?.slice(0, 10) ?? ''};${parado}`);
     }
     const blob = new Blob(['\ufeff' + linhas.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -1059,8 +1377,12 @@ export default function App() {
   }
 
   async function avaliar(id: string) {
-    const fb = (feedbacks[id] ?? '').trim();
+    let fb = (feedbacks[id] ?? '').trim();
     if (!fb) return;
+    const itensRubrica = rubricas[id] ?? [];
+    if (itensRubrica.length) {
+      fb = `[Rubrica: ${itensRubrica.join(', ')}] ${fb}`;
+    }
     await avaliarProjeto(id, fb).catch(() => undefined);
     if (turmaSel) {
       const aba = alunoSelId;
@@ -1091,6 +1413,101 @@ export default function App() {
   const alunoSel = alunoSelId ? alunos.find((a) => a.alunoId === alunoSelId) ?? null : null;
   const enviosDoAluno = alunoSel ? enviosTurma.filter((p) => p.aluno_id === alunoSel.alunoId) : [];
 
+  const eventosConvertidos: EventoAprendizagem[] = eventosTurma.map((e) => ({
+    alunoId: e.aluno_id,
+    tipo: e.tipo as EventoAprendizagem['tipo'],
+    detalhe: e.detalhe ?? {},
+    em: e.criado_em,
+  }));
+
+  interface ItemIntervencao { aluno: AlunoDaTurma; motivo: string; pontos: number }
+  const filaIntervencao: ItemIntervencao[] = alunos
+    .map((a) => {
+      const motivos: string[] = [];
+      let pontos = 0;
+      const diasParado = a.ultimaAtividade ? diasDesde(a.ultimaAtividade) : null;
+      if (diasParado !== null && diasParado >= 5) { pontos += 3; motivos.push(`parado há ${diasParado} dias`); }
+      const falhas = contarFalhasRecentes(eventosConvertidos, a.alunoId, 7);
+      if (falhas >= 3) { pontos += 2; motivos.push(`${falhas} tentativas sem acerto na semana`); }
+      for (const [licaoId, seg] of Object.entries(a.tempos)) {
+        if (seg > 900 && !a.progresso[licaoId]) { pontos += 2; motivos.push(`mais de 15min travado em ${licaoId}`); break; }
+      }
+      const pendentes = enviosTurma.filter((p) => p.aluno_id === a.alunoId && p.status === 'enviado').length;
+      if (pendentes > 0) { pontos += 1; motivos.push(`${pendentes} projeto(s) aguardando avaliação`); }
+      return { aluno: a, motivo: motivos.join(' · '), pontos };
+    })
+    .filter((i) => i.pontos > 0)
+    .sort((x, y) => y.pontos - x.pontos);
+
+  function gerarResumoSemanal() {
+    if (!turmaSel) return;
+    const totalLicoes = alunos.reduce(
+      (acc, a) => acc + Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length,
+      0,
+    );
+    let gargalo = 'nenhum módulo iniciado ainda';
+    let piorPct = 101;
+    for (const m of MODULOS) {
+      const comecaram = alunos.filter((a) => licoesDe(m.id).some((l) => a.progresso[l.id]) || a.progresso[m.id]);
+      if (!comecaram.length) continue;
+      const pct = Math.round((alunos.filter((a) => a.progresso[m.id]).length / Math.max(1, alunos.length)) * 100);
+      if (pct < piorPct) { piorPct = pct; gargalo = `${m.numero} ${m.titulo} (só ${pct}% concluiu)`; }
+    }
+    const pendentes = enviosTurma.filter((p) => p.status === 'enviado').length;
+    const linhas = [
+      `Resumo semanal da turma ${turmaSel.nome} (${new Date().toLocaleDateString('pt-BR')})`,
+      `Alunos matriculados: ${alunos.length}`,
+      `Lições concluídas no total: ${totalLicoes}`,
+      `Gargalo atual: ${gargalo}`,
+      `Projetos aguardando avaliação: ${pendentes}`,
+      filaIntervencao.length
+        ? `Precisam de atenção: ${filaIntervencao.map((i) => `${i.aluno.apelido} (${i.motivo})`).join('; ')}`
+        : 'Nenhum aluno em risco nesta semana.',
+    ];
+    setResumoSemanal(linhas.join('\n'));
+  }
+
+  async function validarZipNoNavegador(p: ProjetoEnvio) {
+    setValidacoesZipProf((prev) => ({ ...prev, [p.id]: 'Baixando e conferindo o zip…' }));
+    try {
+      const url = await urlZipProjeto(p.arquivo_url as string);
+      if (!url) throw new Error('Não consegui gerar o link do zip.');
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`Download do zip falhou (${resp.status}).`);
+      const blob = await resp.blob();
+      const JSZip = (await import('jszip')).default;
+      const zip = await JSZip.loadAsync(blob);
+      const nomes = Object.keys(zip.files);
+      const entrada = nomes.find((n) => /(^|\/)app\.neb$/i.test(n)) ?? nomes.find((n) => /(^|\/)main\.neb$/i.test(n));
+      if (!entrada) {
+        setValidacoesZipProf((prev) => ({ ...prev, [p.id]: `Zip aberto (${nomes.length} arquivos), mas sem app.neb nem main.neb.` }));
+        return;
+      }
+      const codigoZip = await zip.files[entrada].async('string');
+      const big = BIG_ESPERADO[p.modulo_id];
+      const linhas = [`Zip válido: ${entrada} conferido no seu navegador.`];
+      if (big) {
+        for (const c of big.cenarios) {
+          const r = await executarNebula(codigoZip, c.entrada);
+          const ok = !r.erro && r.stdout.trim() === c.esperado.trim();
+          linhas.push(`${ok ? '✓' : '✗'} ${c.titulo}: ${ok ? 'bateu com o esperado' : `veio "${(r.erro ?? r.stdout).trim().split('\n')[0] || '(nada)'}"`}`);
+        }
+      }
+      setValidacoesZipProf((prev) => ({ ...prev, [p.id]: linhas.join('\n') }));
+    } catch (err) {
+      setValidacoesZipProf((prev) => ({
+        ...prev,
+        [p.id]: `Não consegui validar: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+      }));
+    }
+  }
+
+  async function carregarVersoes(id: string) {
+    setVersoesMapa((prev) => ({ ...prev, [id]: 'carregando' }));
+    const versoes = await versoesDoProjeto(id).catch(() => []);
+    setVersoesMapa((prev) => ({ ...prev, [id]: versoes }));
+  }
+
   function renderEnvio(p: ProjetoEnvio) {
     return (
       <article key={p.id} className="cartao-envio">
@@ -1109,6 +1526,33 @@ export default function App() {
         {p.arquivo_url?.startsWith('local:') && (
           <p className="muted"> Zip: {p.arquivo_url.slice(6)} (enviado em modo local)</p>
         )}
+        {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
+          <div className="zip-prof">
+            <button type="button" className="btn btn-mini" onClick={() => void validarZipNoNavegador(p)}>
+              <Icone nome="check" /> Validar zip aqui (roda o app.neb)
+            </button>
+            {validacoesZipProf[p.id] && <pre className="codigo-projeto zip-resultado">{validacoesZipProf[p.id]}</pre>}
+          </div>
+        )}
+        <div className="versoes-prof">
+          <button type="button" className="btn btn-mini" onClick={() => void carregarVersoes(p.id)}>
+            Histórico de versões
+          </button>
+          {Array.isArray(versoesMapa[p.id]) && (
+            (versoesMapa[p.id] as { status: string; criado_em: string }[]).length === 0 ? (
+              <span className="muted"> Sem versões registradas (migration 0007 pendente ou primeiro envio).</span>
+            ) : (
+              <ul className="versoes-lista">
+                {(versoesMapa[p.id] as { status: string; criado_em: string }[]).map((v, i) => (
+                  <li key={i}>
+                    {new Date(v.criado_em).toLocaleString('pt-BR')} · {v.status}
+                  </li>
+                ))}
+              </ul>
+            )
+          )}
+          {versoesMapa[p.id] === 'carregando' && <span className="muted"> Carregando…</span>}
+        </div>
         <details>
           <summary>Ver código</summary>
           <pre className="codigo-projeto">{p.codigo}</pre>
@@ -1119,6 +1563,46 @@ export default function App() {
             <pre className="codigo-projeto">{p.saida}</pre>
           </details>
         )}
+        <div className="rubrica-prof" aria-label="Rubrica do Big Project">
+          <strong>Rubrica rápida:</strong>
+          {['Código completo e legível', 'Segue o formato do enunciado', 'Usa o conceito central do módulo', 'Saída confere nos testes', ...(p.arquivo_url ? ['Zip com app.neb válido'] : [])].map((item) => {
+            const marcadas = rubricas[p.id] ?? [];
+            const marcado = marcadas.includes(item);
+            return (
+              <label key={item} className="rubrica-item">
+                <input
+                  type="checkbox"
+                  checked={marcado}
+                  onChange={() =>
+                    setRubricas((prev) => ({
+                      ...prev,
+                      [p.id]: marcado ? marcadas.filter((m) => m !== item) : [...marcadas, item],
+                    }))
+                  }
+                />
+                {item}
+              </label>
+            );
+          })}
+        </div>
+        <div className="linha-acoes templates-fb" aria-label="Templates de feedback">
+          <span className="muted">Templates:</span>
+          {[
+            'Bom começo! Compare a sua saída com o formato do enunciado, linha por linha, e rode de novo.',
+            'Repare no erro que o runner mostra: ele aponta a linha. Corrija uma coisa por vez.',
+            'Faltou o fim de um bloco (fim) ou um parêntese: confira a estrutura do programa.',
+            'Ótimo trabalho: o projeto faz o que o enunciado pede. Na próxima, capriche nos comentários.',
+          ].map((tpl, i) => (
+            <button
+              key={i}
+              type="button"
+              className="btn btn-mini"
+              onClick={() => setFeedbacks((prev) => ({ ...prev, [p.id]: (prev[p.id] ?? '') + (prev[p.id]?.trim() ? ' ' : '') + tpl }))}
+            >
+              Inserir {i + 1}
+            </button>
+          ))}
+        </div>
         <div className="campo" style={{ marginTop: '0.6rem' }}>
           <label htmlFor={`fb-${p.id}`}>Feedback</label>
           <textarea
@@ -1166,6 +1650,11 @@ export default function App() {
               }}
             >
               Instalar app
+            </button>
+          )}
+          {!ehProf && logado && (
+            <button type="button" className="btn" onClick={() => setVista('portfolio')}>
+              Portfólio
             </button>
           )}
           <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
@@ -1413,6 +1902,27 @@ export default function App() {
                         </div>
                       </div>
 
+                      <h3>Mapa de conceitos</h3>
+                      <div className="mapa-conceitos" aria-label={`Conceitos de ${alunoSel.apelido}`}>
+                        <table>
+                          <thead>
+                            <tr><th>Conceito</th><th>Módulo</th><th>Lições</th><th>Domínio</th></tr>
+                          </thead>
+                          <tbody>
+                            {masteryDoAluno(alunoSel.progresso, LICOES).filter((c) => c.total > 0).map((c) => (
+                              <tr key={`${c.moduloId}-${c.nome}`}>
+                                <td>{c.nome}</td>
+                                <td>{tituloModulo(c.moduloId)}</td>
+                                <td>{c.feitas}/{c.total}</td>
+                                <td>
+                                  <span className="barra-trilha pequena conceit-barra" aria-hidden="true"><span style={{ width: `${c.pct}%` }} /></span>
+                                  {' '}{c.pct}%
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                       <h3>Módulos e lições</h3>
                       <div className="grade-modulos-aluno">
                         {MODULOS.map((m) => {
@@ -1463,7 +1973,70 @@ export default function App() {
                         <button type="button" className="btn" onClick={exportarCsvTurma}>
                           <Icone nome="download" /> Exportar CSV
                         </button>
+                        <button type="button" className="btn btn-primario" onClick={gerarResumoSemanal}>
+                          Gerar resumo semanal
+                        </button>
                       </div>
+                      {resumoSemanal && (
+                        <div className="resumo-semanal">
+                          <pre>{resumoSemanal}</pre>
+                          <div className="linha-acoes">
+                            <button
+                              type="button"
+                              className="btn btn-mini"
+                              onClick={() => void navigator.clipboard?.writeText(resumoSemanal).catch(() => undefined)}
+                            >
+                              Copiar texto
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-mini"
+                              onClick={() => {
+                                const blob = new Blob([resumoSemanal], { type: 'text/plain;charset=utf-8' });
+                                const url = URL.createObjectURL(blob);
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.download = 'resumo-semanal.txt';
+                                link.click();
+                                URL.revokeObjectURL(url);
+                              }}
+                            >
+                              Baixar .txt
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                      <div className="meta-coletiva" aria-label="Meta coletiva da turma">
+                        {(() => {
+                          const total = alunos.length * TOTAL_LICOES;
+                          const feitas = alunos.reduce(
+                            (acc, a) => acc + Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length,
+                            0,
+                          );
+                          const pct = total ? Math.round((feitas / total) * 100) : 0;
+                          return (
+                            <>
+                              <span>Meta coletiva: <strong>{feitas}</strong> de {total} lições da turma ({pct}%)</span>
+                              <div className="barra-trilha" aria-hidden="true"><div style={{ width: `${pct}%` }} /></div>
+                            </>
+                          );
+                        })()}
+                      </div>
+                      {filaIntervencao.length > 0 && (
+                        <section className="fila-intervencao" aria-label="Alunos que precisam de atenção">
+                          <h3>Precisam da sua atenção</h3>
+                          <ul>
+                            {filaIntervencao.map((item) => (
+                              <li key={item.aluno.alunoId}>
+                                <button type="button" className="btn btn-mini" onClick={() => setAlunoSelId(item.aluno.alunoId)}>
+                                  {item.aluno.apelido}
+                                </button>{' '}
+                                <span className="selo-inline alerta">{item.motivo}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      )}
                       <ul>
                         {alunosFiltrados.length === 0 && <li className="muted">Nenhum aluno com esse apelido.</li>}
                         {alunosFiltrados.map((a) => (
@@ -1473,6 +2046,11 @@ export default function App() {
                             {a.ultimaAtividade && (diasDesde(a.ultimaAtividade) ?? 0) >= 5 && (
                               <span className="selo-inline alerta">parado há {diasDesde(a.ultimaAtividade)} dias</span>
                             )}
+                            {conceitosFracos(masteryDoAluno(a.progresso, LICOES)).slice(0, 2).map((c) => (
+                              <span key={`${c.moduloId}-${c.nome}`} className="selo-inline reforco" title={`${tituloModulo(c.moduloId)}: conceito em construção`}>
+                                reforço: {c.nome} ({c.pct}%)
+                              </span>
+                            ))}
                           </li>
                         ))}
                       </ul>
@@ -1556,6 +2134,65 @@ export default function App() {
                 </>
               )}
             </>
+          )}
+        </main>
+      ) : vista === 'portfolio' ? (
+        <main id="conteudo" className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('trilha')}>
+            ← Voltar à trilha
+          </button>
+          <p className="breadcrumb">Portfólio</p>
+          <h1>Meus Big Projects</h1>
+          <p className="muted">
+            A sua vitrine de projetos da turma. Destaque os melhores com a estrela e imprima para guardar ou mostrar na feira de robótica.
+          </p>
+          <div className="linha-acoes">
+            <button type="button" className="btn btn-primario" onClick={() => window.print()}>
+              <Icone nome="printer" /> Imprimir portfólio
+            </button>
+          </div>
+          {projetos.filter((p) => p.status !== 'rascunho').length === 0 ? (
+            <p className="muted">Nenhum projeto enviado ainda. Termine um Big Project de módulo para ele aparecer aqui.</p>
+          ) : (
+            [...projetos]
+              .filter((p) => p.status !== 'rascunho')
+              .sort((a, b) => Number(destaques.includes(b.id)) - Number(destaques.includes(a.id)))
+              .map((p) => (
+                <article key={p.id} className={`cartao-envio portfolio-item${destaques.includes(p.id) ? ' destacado' : ''}`}>
+                  <div className="desafio-topo">
+                    <div>
+                      <strong>{tituloModulo(p.modulo_id)}: {p.titulo}</strong>
+                      <span className="selo-inline">
+                        {p.status === 'avaliado' ? '✓ avaliado' : ' enviado'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-mini"
+                      aria-pressed={destaques.includes(p.id)}
+                      aria-label={destaques.includes(p.id) ? 'Remover destaque' : 'Destacar no portfólio'}
+                      onClick={() => {
+                        const novo = destaques.includes(p.id) ? destaques.filter((d) => d !== p.id) : [...destaques, p.id];
+                        setDestaques(novo);
+                        salvarLS('asimov.portfolio-destaques', novo);
+                      }}
+                    >
+                      {destaques.includes(p.id) ? '★ Destaque' : '☆ Destacar'}
+                    </button>
+                  </div>
+                  {p.feedback && <p className="muted">Feedback do professor: {p.feedback}</p>}
+                  <details>
+                    <summary>Ver código</summary>
+                    <pre className="codigo-projeto">{p.codigo}</pre>
+                  </details>
+                  {p.saida && (
+                    <details>
+                      <summary>Saída registrada</summary>
+                      <pre className="codigo-projeto">{p.saida}</pre>
+                    </details>
+                  )}
+                </article>
+              ))
           )}
         </main>
       ) : vista === 'pet' ? (
@@ -1726,6 +2363,18 @@ export default function App() {
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída no console com o enunciado e tente de novo.</p>
                   )}
+                  {desafioStatus !== 'passou' && (
+                    <div className="dicas-caixa">
+                      {dicasMostradas.map((d, i) => (
+                        <p key={i} className="dica-texto" aria-live="polite">{d}</p>
+                      ))}
+                      {dicasMostradas.length < 3 && (
+                        <button type="button" className="btn btn-mini" onClick={pedirDica}>
+                          Pedir dica {dicasMostradas.length + 1}/3{dicasMostradas.length === 2 ? ' (custa 2 XP)' : ' (custa 1 XP)'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </section>
               )}
             </div>
@@ -1783,6 +2432,7 @@ export default function App() {
                       </button>
                     </div>
                   )}
+                  <SimuladorVariaveis key={licaoDetalhe.id} codigo={codigo} />
                 </>
               )}
             </div>
@@ -1977,8 +2627,37 @@ export default function App() {
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>
                   )}
+                  {desafioStatus !== 'passou' && (
+                    <div className="dicas-caixa">
+                      {dicasMostradas.map((d, i) => (
+                        <p key={i} className="dica-texto" aria-live="polite">{d}</p>
+                      ))}
+                      {dicasMostradas.length < 3 && (
+                        <button type="button" className="btn btn-mini" onClick={pedirDica}>
+                          Pedir dica {dicasMostradas.length + 1}/3{dicasMostradas.length === 2 ? ' (custa 2 XP)' : ' (custa 1 XP)'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </section>
               )}
+              <DiagnosticoDoModulo
+                key={`diag-${moduloAtual.id}`}
+                moduloId={moduloAtual.id}
+                jaFeito={!!progresso[`${moduloAtual.id}-diagnostico`]}
+                aoResponder={(acertos) => {
+                  registrarEventoAluno('diagnostico', { modulo: moduloAtual.id, acertos });
+                  const chave = `${moduloAtual.id}-diagnostico`;
+                  if (!progresso[chave]) {
+                    const novo = { ...progresso, [chave]: true };
+                    setProgresso(novo);
+                    registrarDataProgresso(chave);
+                    if (temSupabase && alunoIdAtual) void salvarProgresso(alunoIdAtual, chave).catch(() => undefined);
+                    else if (!temSupabase) salvarLS('asimov.progresso', novo);
+                  }
+                }}
+                aoPular={() => void pularModuloPeloDiagnostico(moduloAtual.id)}
+              />
               <QuizDoModulo
                 key={moduloAtual.id}
                 moduloId={moduloAtual.id}
@@ -1992,8 +2671,14 @@ export default function App() {
                 jaFeito={!!progresso[`${moduloAtual.id}-prever`]}
                 aoConcluir={() => void salvarPrever(moduloAtual.id)}
               />
+              <PraticaDoModulo
+                moduloId={moduloAtual.id}
+                progresso={progresso}
+                aoConcluir={(idx) => aoConcluirPratica(moduloAtual.id, idx)}
+              />
             </aside>
           </div>
+          <VisualizacaoDoModulo moduloId={moduloAtual.id} />
         </main>
       ) : (
         <main id="conteudo" className="pagina">
@@ -2029,6 +2714,55 @@ export default function App() {
                     </div>
                   )}
                   {nivel.proximo && <p className="hero-xp-sub">Faltam {nivel.restante} XP para {nivel.proximo.nome}</p>}
+                  <div className="meta-diaria" aria-label="Meta diária de XP">
+                    <span>
+                      Meta de hoje: <strong>{xpHojeValor}/{metaDiaria} XP</strong>
+                      {xpHojeValor >= metaDiaria ? ' · meta batida ✓' : ''}
+                    </span>
+                    <div className="barra-trilha pequena" aria-hidden="true">
+                      <div style={{ width: `${Math.min(100, metaDiaria ? (xpHojeValor / metaDiaria) * 100 : 0)}%` }} />
+                    </div>
+                    <div className="linha-acoes meta-opcoes" role="group" aria-label="Escolher meta diária">
+                      {[10, 20, 30, 50].map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          className={`btn btn-mini btn-toggle${metaDiaria === m ? ' ativo' : ''}`}
+                          aria-pressed={metaDiaria === m}
+                          onClick={() => {
+                            setMetaDiaria(m);
+                            salvarLS('asimov.meta-diaria', m);
+                            if (temSupabase && alunoIdAtual) void salvarMetaDiaria(alunoIdAtual, m);
+                          }}
+                        >
+                          {m} XP
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {(() => {
+                    const ontem = hojeISO(new Date(Date.now() - 86400000));
+                    const anteontem = hojeISO(new Date(Date.now() - 2 * 86400000));
+                    const semana = chaveSemana();
+                    const perdeuOntem = !diasAtividade.includes(ontem) && diasAtividade.includes(anteontem);
+                    if (!perdeuOntem || reparos.includes(semana)) return null;
+                    return (
+                      <button
+                        type="button"
+                        className="btn btn-reparo"
+                        onClick={() => {
+                          setDiasAtividade((prev) => [...prev, ontem]);
+                          const rep = [...lerLS<string[]>('asimov.dias-reparo', []), ontem];
+                          salvarLS('asimov.dias-reparo', rep);
+                          setReparos((prev) => [...prev, semana]);
+                          salvarLS('asimov.reparos', [...reparos, semana]);
+                          registrarEventoAluno('reparo', { diaPerdido: ontem });
+                        }}
+                      >
+                        <Icone nome="flame" /> Usar reparo da semana: salvar sua sequência de {streakDias} dias
+                      </button>
+                    );
+                  })()}
                   {proximaLicao && (
                     <button
                       type="button"
@@ -2042,7 +2776,7 @@ export default function App() {
                     const todas = MODULOS.flatMap((m) =>
                       licoesDe(m.id).map((l, i) => ({ m, l, i })),
                     );
-                    const vencidas = filaRevisao(progresso, datasRec, todas.map((x) => x.l.id));
+                    const vencidas = filaRevisaoSRS(progresso, datasRec, srsMap, todas.map((x) => x.l.id));
                     if (vencidas.length) {
                       const alvo = todas.find((x) => x.l.id === vencidas[0].id);
                       if (alvo) {
@@ -2072,6 +2806,43 @@ export default function App() {
                       </button>
                     );
                   })()}
+                  {!relampago && !relampagoFim && (
+                    <button type="button" className="btn btn-relampago" onClick={iniciarRelampago}>
+                      <Icone nome="flame" /> Desafio relâmpago: prever saídas em 60s
+                    </button>
+                  )}
+                  {relampagoFim && <p className="ok-msg" aria-live="polite">{relampagoFim}</p>}
+                  {relampago && (
+                    <div className="relampago-caixa" role="group" aria-label="Desafio relâmpago">
+                      <div className="relampago-topo">
+                        <strong>Relâmpago: {relampago.tempoRestante}s</strong>
+                        <span className="muted">Acertos: {relampago.acertos}</span>
+                        <button type="button" className="btn btn-mini" onClick={() => terminarRelampago(relampago.acertos)}>Encerrar</button>
+                      </div>
+                      {(() => {
+                        const mod = relampago.ordem[relampago.perguntaIdx];
+                        const prev = PREVISOES[mod];
+                        if (!prev) return null;
+                        return (
+                          <>
+                            <pre className="codigo-projeto">{prev.codigo}</pre>
+                            <div className="quiz-opcoes">
+                              {prev.opcoes.map((op, i) => (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  className="quiz-opcao"
+                                  onClick={() => responderRelampago(i === prev.correta)}
+                                >
+                                  {partesRicas(op)}
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </>
               )}
               {conquistas.length > 0 && (
@@ -2085,7 +2856,7 @@ export default function App() {
               )}
             </div>
             <button type="button" ref={heroPetRef} className="hero-pet" onClick={() => setVista('pet')} title="Customizar meu pet" aria-label="Customizar meu pet">
-            <PetSvg config={petConfig} humor={streakDias >= 2 ? 'feliz' : 'normal'} olhar={olharHero} className="pet-hero anim-bob" />
+            <PetSvg config={petConfig} humor={xpHojeValor >= metaDiaria && xpHojeValor > 0 ? 'celebrando' : streakDias >= 2 ? 'feliz' : 'normal'} olhar={olharHero} className="pet-hero anim-bob" />
           </button>
           <div className="anel-caixa" aria-hidden="true">
             <svg className="anel" viewBox="0 0 120 120">
@@ -2126,6 +2897,23 @@ export default function App() {
                 <button type="button" className="btn btn-primario" onClick={() => window.print()}>
                   <Icone nome="printer" /> Imprimir certificado
                 </button>
+              </div>
+            </section>
+          )}
+          {!(ehProf && !ehAlunoLocal) && (
+            <section className="conceitos-trilha" aria-label="Domínio por conceito">
+              <h2>Seus conceitos</h2>
+              <p className="muted" style={{ marginTop: 0 }}>Cada barrinha é um conceito: fechar 100% dele destrava o próximo nível de prática.</p>
+              <div className="conceitos-grade">
+                {masteryDoAluno(progresso, LICOES).filter((c) => c.total > 0).map((c) => (
+                  <div key={`${c.moduloId}-${c.nome}`} className={`conceito-chip${c.pct === 100 ? ' fechado' : ''}`} title={`${tituloModulo(c.moduloId)}: ${c.feitas}/${c.total} lições`}>
+                    <span className="conceito-nome">{c.nome}</span>
+                    <span className="barra-trilha pequena conceit-barra" aria-hidden="true">
+                      <span style={{ width: `${c.pct}%` }} />
+                    </span>
+                    <span className="conceito-pct">{c.pct}%</span>
+                  </div>
+                ))}
               </div>
             </section>
           )}

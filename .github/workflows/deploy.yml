@@ -34,6 +34,13 @@ jobs:
           VITE_BASE: /asimov-coding-school/
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Smoke do build (PWA e assets presentes)
+        run: |
+          test -f dist/sw.js
+          test -f dist/app.webmanifest
+          test -f dist/index.html
+          test -d dist/nebwasm
+          grep -q 'id="root"' dist/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

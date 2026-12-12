@@ -38,6 +38,7 @@ Atualizado em 12 dez 2026. Site no ar: https://mewplush.github.io/asimov-coding-
 | API Supabase: bucket `projetos` e coluna `arquivo_url` | PASSOU | Bucket existe (sonda retorna `Object not found` dentro dele); migration 0002 aplicada após o fix `nome` para `name` |
 | E2E no site real (após a 0003): professor, turma, aluno, lição, Big Project, feedback e zip | PASSOU | Professor criou a turma MVP Teste (ASIMOV-5H83NK); aluno concluiu a lição 1 do M01 e enviou o Big Project; professor avaliou com feedback e o aluno viu; zip de teste subiu pelo Storage e baixou pelo botão do painel (HTTP 200, 137 bytes) |
 | Quiz com nota mínima (E2E aluno) | PASSOU | 1/3 acertos barrou com "Tentar de novo" e não salvou; 3/3 salvou e persistiu após reload |
+| Upgrade pesado (E2E navegador, 12 dez 2026) | PASSOU | Hero com meta diária e relâmpago rodando (pergunta, contador, fim com bônus); dica 1/3 na lição; simulador `robo = "Kronos"` passo a passo; lacuna de prática do M08 salvando 5 XP; pilha simulada (P1 topo), diagrama instanciando RoboMecanum; portfólio com 2 projetos e destaque; professor com meta coletiva, resumo semanal gerado, rubrica/templates, validador de zip real (baixou, deszipou e rodou o app.neb do envio) e mapa de conceitos com 35 linhas |
 
 ## Bloqueio resolvido e pendência nova
 
@@ -50,6 +51,11 @@ pelo dono, não convida terceiros e lê matrículas) e 0005 (coluna de tempo).
 Pendente (P2): rodar **`supabase/migrations/0006_listar_professores_fix.sql`**
 (corrige o erro 42702 de ambiguidade na listagem de professores da turma).
 Sem ela, a lista de professores no painel cai para o fallback só-dono.
+
+Pendente (P2): rodar **`supabase/migrations/0007_aprendizado.sql`**
+(eventos de aprendizagem, SRS, histórico de versões e meta diária).
+Sem ela, o app usa os mesmos dados no aparelho (localStorage): telemetria,
+SRS e histórico continuam funcionando localmente e o painel degrada.
 
 ## Contas de teste criadas durante o teste do MVP
 
@@ -143,6 +149,21 @@ apagado em Storage junto.
   carregada sob demanda (code-split), deixando o boot inicial leve.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
+- Upgrade pesado em 4 blocos (plano por fases, referências freeCodeCamp,
+  Khan, Duolingo, Codecademy, Exercism, CS50, Brilliant e Code.org):
+  telemetria de aprendizagem local + Supabase (migration 0007), taxonomia de
+  erros e dicas progressivas em 3 níveis com custo de XP, prática rápida por
+  módulo (lacuna, corrigir o bug, ordenar linhas: 5 XP cada), diagnóstico
+  rápido que pula lições provadas, mastery por conceito, SRS com intervalos
+  1/3/7/16 dias, meta diária de XP, reparo semanal de streak e desafio
+  relâmpago de 60s; visualizações (bubble sort animado, BFS na arena, pilha
+  vs fila, diagrama de classes/objetos) e simulador de variáveis passo a
+  passo nas lições simples; professor com fila de intervenção, mapa de
+  conceitos por aluno, resumo semanal copiável, CSV completo, rubrica,
+  templates de feedback, validador de zip no navegador (deszipa, roda os
+  cenários do autograder) e histórico de versões; portfólio do aluno com
+  destaques e impressão; service worker PWA com cache do shell e do WASM,
+  foco visível reforçado, alvos de toque de 44px e smoke de build no CI.
 
 ## Melhorias sugeridas (priorizadas)
 

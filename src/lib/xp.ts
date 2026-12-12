@@ -29,16 +29,19 @@ export const NIVEIS_XP: NivelXP[] = [
 export function calcularXP(
   progresso: Record<string, boolean>,
   projetosEnviados: number,
+  bonus = 0,
+  custoDicas = 0,
 ): number {
-  let xp = projetosEnviados * 50;
+  let xp = projetosEnviados * 50 + bonus - custoDicas;
   for (const id of Object.keys(progresso)) {
     if (!progresso[id]) continue;
     if (/-a\d+$/.test(id)) xp += 10;
     else if (id.endsWith('-quiz')) xp += 20;
     else if (id.endsWith('-prever')) xp += 15;
+    else if (/-pr-\d+$/.test(id) || id.endsWith('-diagnostico')) xp += 5;
     else xp += 50;
   }
-  return xp;
+  return Math.max(0, xp);
 }
 
 export function nivelDoXP(xp: number): { atual: NivelXP; proximo: NivelXP | null; restante: number } {
@@ -89,9 +92,43 @@ export function requisitoAcessorio(acessorio: string, ctx: ContextoDesbloqueio):
   return null;
 }
 
-// ---------- Revisão espaçada (SRS simples) ----------
+// ---------- Revisão espaçada (SRS) ----------
+// Sem estado SRS registrado, vale a regra antiga: vencida após 2 dias.
+// Com estado (aprendizado.ts), os intervalos crescem: 1, 3, 7, 16 dias.
 
 export const INTERVALO_REVISAO_DIAS = 2;
+
+export interface CartaoSRS {
+  nivel: number;
+  proxima: string;
+  ultimo: string;
+}
+
+export function filaRevisaoSRS(
+  progresso: Record<string, boolean>,
+  datas: Record<string, string>,
+  srs: Record<string, CartaoSRS>,
+  idsLicoes: string[],
+  hoje = new Date(),
+): { id: string; dias: number }[] {
+  const hojeStr = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+  const itens: { id: string; dias: number }[] = [];
+  for (const id of idsLicoes) {
+    if (!progresso[id]) continue;
+    const cartao = srs[id];
+    if (cartao) {
+      if (cartao.proxima <= hojeStr) {
+        const dias = diasDesde(cartao.ultimo, hoje) ?? 0;
+        itens.push({ id, dias });
+      }
+    } else {
+      const dias = diasDesde(datas[id], hoje);
+      if (dias === null || dias >= INTERVALO_REVISAO_DIAS) itens.push({ id, dias: dias ?? 999 });
+    }
+  }
+  itens.sort((a, b) => b.dias - a.dias);
+  return itens;
+}
 
 export function diasDesde(dataISO: string | null | undefined, hoje = new Date()): number | null {
   if (!dataISO) return null;
