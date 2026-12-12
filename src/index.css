@@ -2115,6 +2115,12 @@ details summary:hover { color: var(--primary); }
 .lb-apelido small { color: var(--fg-muted); font-weight: 700; }
 
 /* ===== Mobile: correções de layout (720px e 480px) ===== */
+@media (max-width: 1024px) {
+  .topo { flex-wrap: wrap; }
+  .topo-acoes { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+  .topo .btn { font-size: 0.85rem; }
+}
+
 @media (max-width: 720px) {
   body { overflow-x: clip; }
   .pagina { padding-left: 1rem; padding-right: 1rem; }

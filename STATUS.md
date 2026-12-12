@@ -64,16 +64,15 @@ turmas, que voltava 403 no RETURNING) foram rodadas em 12 dez 2026.
   (criado para validar o convite da 0004; apagar junto com os demais).
 - Devem ser apagados depois que a turma real entrar (ver limpeza abaixo).
 
-Limpeza sugerida no SQL Editor, depois do reteste:
+Limpeza pronta na migration **`0011_apagar_contas_mvp.sql`** (rode no SQL Editor quando quiser o banco limpo; apagar as contas apaga tudo em cascata: perfis, turma, matrículas, progresso e projetos):
 
 ```sql
+delete from auth.users where email in ('mvp.teste@asimov.local', 'mvp.teste2@asimov.local');
+delete from auth.users where id in (select id from public.perfis where apelido = 'aluno_mvp');
 delete from public.turmas where nome = 'MVP Teste';
-delete from public.perfis where apelido in ('prof_mvp', 'aluno_mvp');
-delete from auth.users where email = 'mvp.teste@asimov.local';
 ```
 
-O aluno de teste usa e-mail sintético `@asimov.school` (não legível): listar
-os usuários recentes em Authentication > Users e apagar o de teste por lá.
+O aluno de teste usa e-mail sintético `@asimov.school` (não legível), por isso a segunda linha resolve pelo apelido. Se preferir pela interface: Authentication > Users e apagar os três usuários de teste por lá.
 O zip de teste fica no bucket `projetos` (pasta do aluno de teste) e pode ser
 apagado em Storage junto.
 
