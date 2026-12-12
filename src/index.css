@@ -722,9 +722,45 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
   border: 2px solid var(--borda-cor);
   border-radius: var(--raio);
   overflow: hidden;
-  background: var(--editor-bg);
+  background: #120a1f;
   box-shadow: var(--sombra-dura);
 }
+
+.editor-abas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  background: #0d0716;
+  border-bottom: 1px solid rgb(225 208 243 / 0.14);
+  padding: 0.45rem 0.7rem;
+}
+
+.editor-aba {
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--lavanda);
+  background: rgb(102 45 145 / 0.4);
+  border: 1px solid rgb(225 208 243 / 0.18);
+  border-radius: 8px 8px 0 0;
+  padding: 0.35rem 0.85rem;
+}
+
+.editor-aba-dir { display: inline-flex; align-items: center; gap: 0.7rem; }
+
+.editor-linguagem {
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(225 208 243 / 0.55);
+}
+
+.btn-rodar-topo { padding: 0.35rem 0.85rem; font-size: 0.82rem; }
+
+.btn-mini { padding: 0.22rem 0.6rem; font-size: 0.75rem; margin-left: auto; }
 
 .editor-caixa .cm-editor { min-height: 240px; font-size: 15px; padding: 0.5rem 0; }
 .editor-caixa .cm-scroller { font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace; }

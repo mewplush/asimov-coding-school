@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, basicSetup } from 'codemirror';
+import { StreamLanguage, syntaxHighlighting, HighlightStyle } from '@codemirror/language';
+import { tags as t } from '@lezer/highlight';
 import { MODULOS, type Modulo } from './data/trilha';
 import {
   temSupabase,
@@ -345,7 +347,82 @@ function QuizDoModulo({
   );
 }
 
-function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string) => void }) {
+const PALAVRAS_NEBULA = new Set([
+  'declarar', 'se', 'senão', 'senao', 'então', 'entao', 'enquanto', 'para', 'cada', 'em', 'faca', 'faça', 'fim',
+  'funcao', 'função', 'retornar', 'classe', 'extende', 'construtor', 'esse', 'estatico', 'estático', 'importar', 'de',
+  'tentar', 'capturar', 'conferir', 'verdadeiro', 'falso', 'e', 'ou', 'nao', 'não', 'como',
+]);
+const TIPOS_NEBULA = new Set(['inteiro', 'texto', 'real', 'booleano', 'lista', 'dicionario', 'número', 'numero', 'qualquer']);
+
+const modoNebula = StreamLanguage.define({
+  name: 'nebula',
+  token(stream): string | null {
+    if (stream.sol() && stream.peek() === '#') {
+      stream.skipToEnd();
+      return 'comment';
+    }
+    if (stream.peek() === '"') {
+      stream.next();
+      while (!stream.eol()) {
+        const c = stream.next();
+        if (c === '"') break;
+        if (c === '\\') stream.next();
+      }
+      return 'string';
+    }
+    if (/[0-9]/.test(stream.peek() ?? '')) {
+      stream.eatWhile(/[0-9.]/);
+      return 'number';
+    }
+    const m = stream.match(/^[\wÀ-ÿ]+/) as string[] | null;
+    if (m) {
+      const w = m[0];
+      if (PALAVRAS_NEBULA.has(w)) return 'keyword';
+      if (TIPOS_NEBULA.has(w)) return 'typeName';
+      return stream.peek() === '(' ? 'function' : 'variableName';
+    }
+    stream.next();
+    return null;
+  },
+});
+
+const destaqueNebula = HighlightStyle.define([
+  { tag: t.keyword, color: '#c9a3e8', fontWeight: '700' },
+  { tag: t.string, color: '#f3e8ff' },
+  { tag: t.number, color: '#ffffff', fontWeight: '700' },
+  { tag: t.comment, color: 'rgb(225 208 243 / 0.45)', fontStyle: 'italic' },
+  { tag: t.typeName, color: '#9a6bc9', fontWeight: '700' },
+  { tag: t.function(t.variableName), color: '#ffffff', fontWeight: '700' },
+  { tag: t.variableName, color: '#e1d0f3' },
+]);
+
+const temaEditorEscuro = EditorView.theme(
+  {
+    '&': { backgroundColor: '#120a1f', color: '#e1d0f3' },
+    '.cm-gutters': {
+      backgroundColor: '#0d0716',
+      borderRight: '1px solid rgb(225 208 243 / 0.14)',
+      color: 'rgb(225 208 243 / 0.4)',
+    },
+    '.cm-activeLineGutter': { backgroundColor: 'rgb(102 45 145 / 0.25)', color: '#e1d0f3' },
+    '.cm-activeLine': { backgroundColor: 'rgb(102 45 145 / 0.16)' },
+    '.cm-selectionBackground': { backgroundColor: 'rgb(102 45 145 / 0.45)' },
+    '.cm-cursor': { borderLeftColor: '#e1d0f3' },
+  },
+  { dark: true },
+);
+
+function EditorCodigo({
+  codigo,
+  aoMudar,
+  onRodar,
+  executando,
+}: {
+  codigo: string;
+  aoMudar: (c: string) => void;
+  onRodar?: () => void;
+  executando?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
 
@@ -357,6 +434,9 @@ function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string
         doc: codigo,
         extensions: [
           basicSetup,
+          modoNebula,
+          syntaxHighlighting(destaqueNebula),
+          temaEditorEscuro,
           EditorView.updateListener.of((u) => {
             if (u.docChanged) aoMudar(u.state.doc.toString());
           }),
@@ -375,7 +455,31 @@ function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string
     }
   }, [codigo]);
 
-  return <div ref={ref} className="editor-caixa" aria-label="Editor de código" />;
+  return (
+    <div className="editor-caixa">
+      <div className="editor-abas">
+        <span className="editor-aba">app.neb</span>
+        <span className="editor-aba-dir">
+          <span className="editor-linguagem">Nebula · WASM</span>
+          {onRodar && (
+            <button
+              type="button"
+              className="btn btn-primario btn-rodar-topo"
+              disabled={executando}
+              onClick={onRodar}
+            >
+              {executando ? 'Rodando…' : (
+                <>
+                  <Icone nome="play" /> Rodar
+                </>
+              )}
+            </button>
+          )}
+        </span>
+      </div>
+      <div ref={ref} aria-label="Editor de código Nebula" />
+    </div>
+  );
 }
 
 /** Dias seguidos de atividade (estilo Duolingo): conta para trás de hoje (ou ontem). */
@@ -1505,7 +1609,7 @@ export default function App() {
           ) : (
             <>
               <h2>Editor</h2>
-              <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
+              <EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} />
               <div className="campo" style={{ marginTop: '1rem' }}>
                 <label htmlFor="entrada-licao">Entrada (uma linha por leitura de <code className="cod">entrada()</code>)</label>
                 <textarea
@@ -1517,14 +1621,6 @@ export default function App() {
                 />
               </div>
               <div className="linha-acoes">
-                <button
-                  type="button"
-                  className="btn btn-primario"
-                  disabled={executando}
-                  onClick={() => void rodarComo(entradaTexto)}
-                >
-                  {executando ? 'Rodando…' : (<><Icone nome="play" /> Rodar</>)}
-                </button>
                 {licaoDetalhe.desafio && (
                   <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
                     <Icone nome="target" /> Verificar mini-desafio
@@ -1532,11 +1628,11 @@ export default function App() {
                 )}
               </div>
               <div className="saida" aria-live="polite">
-                <div className="terminal-topo" aria-hidden>
+                <div className="terminal-topo">
                   <span className="ponto p1" />
                   <span className="ponto p2" />
                   <span className="ponto p3" />
-                  <span className="terminal-rotulo">terminal · saída do programa</span>
+                  <span className="terminal-rotulo">Console</span>{resultado && (<button type="button" className="btn btn-mini" onClick={() => setResultado(null)}>Limpar</button>)}
                 </div>
                 {resultado ? (
                   <>
@@ -1617,7 +1713,7 @@ export default function App() {
           <div className="licao-grade">
             <div className="licao-principal">
               <h2 style={{ marginTop: '0.4rem' }}>Editor</h2>
-          <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
+          <EditorCodigo codigo={codigo} aoMudar={setCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} />
 
           {ehJava ? (
             <p className="muted">
@@ -1637,14 +1733,6 @@ export default function App() {
                 />
               </div>
               <div className="linha-acoes">
-                <button
-                  type="button"
-                  className="btn btn-primario"
-                  disabled={executando}
-                  onClick={() => void rodarComo(entradaTexto)}
-                >
-                  {executando ? 'Rodando…' : (<><Icone nome="play" /> Rodar</>)}
-                </button>
                 {moduloAtual.desafio && (
                   <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafio()}>
                     <Icone nome="target" /> Verificar desafio
@@ -1656,11 +1744,11 @@ export default function App() {
 
           {!ehJava && (
             <div className="saida" aria-live="polite">
-              <div className="terminal-topo" aria-hidden>
+              <div className="terminal-topo">
                 <span className="ponto p1" />
                 <span className="ponto p2" />
                 <span className="ponto p3" />
-                <span className="terminal-rotulo">terminal · saída do programa</span>
+                <span className="terminal-rotulo">Console</span>{resultado && (<button type="button" className="btn btn-mini" onClick={() => setResultado(null)}>Limpar</button>)}
               </div>
               {resultado ? (
                 <>

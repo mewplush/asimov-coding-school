@@ -102,6 +102,9 @@ apagado em Storage junto.
   nas bordas, títulos extra-bold em Nunito, kickers mono com
   bolinha, réguas finas entre seções, grade blueprint no painel do login e
   splash de abertura com logo e percentual mono uma vez por sessão.
+- Editor das lições em estilo IDE escura (referência Replit): barra de abas
+  com `app.neb`, sintaxe Nebula colorida em Cascadia Code, gutter com linha
+  ativa, botão Rodar no topo do editor e painel Console com Limpar.
 - Splash só com o triângulo da Asimov (recorte transparente, sem o quadrado
   nem o wordmark), branco suavizado no tema claro e robozinho fofinho no
   login (estrela na antena, bochechas e coração na barriga).
