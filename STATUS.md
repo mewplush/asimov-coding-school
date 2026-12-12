@@ -188,12 +188,14 @@ apagado em Storage junto.
   concluído, smoke E2E com Playwright no CI (job e2e em modo local) e
   simulador passo a passo estendido para se/senao, enquanto e para cada.
 - Pets expandidos: sonolento de olhos fechados com Zzz e respiração suave
-  (sem seguir o mouse enquanto dorme), reação de acordar com pulinho ao
-  começar a digitar no login e no editor, formas Losango (rank Inventor),
+  (sem seguir o mouse enquanto dorme), acordar em estágios ao digitar
+  (normal olhando em volta, depois feliz, com pulinho) no login e no editor, formas Losango (rank Inventor),
   Raio (Mestre) e Coração (Super), cores Rosa, Azul, Verde, Laranja e
   Dourado destravadas por rank, acessórios Fones (Construtor) e Coroa
   (Lendário) e pulinhos de comemoração no humor celebrando, com cara de
-  incomodado quando o código do aluno erra.
+  incomodado quando o código do aluno erra, piscadinhas aleatórias em todos
+  os pets, alternância feliz/normal com pulinho na landing e pulinho ao
+  tocar no pet da personalização.
 
 ## Melhorias sugeridas (priorizadas)
 

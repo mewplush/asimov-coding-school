@@ -684,12 +684,17 @@ export default function App() {
   const [celebracaoRank, setCelebracaoRank] = useState<string | null>(null);
   const [msgRelato, setMsgRelato] = useState('');
   const [acordouLogin, setAcordouLogin] = useState(false);
+  const [felizLogin, setFelizLogin] = useState(false);
+  const [humorLanding, setHumorLanding] = useState<'feliz' | 'normal'>('feliz');
+  const [puloLanding, setPuloLanding] = useState(0);
+  const [puloPreview, setPuloPreview] = useState(0);
   const [puloLogin, setPuloLogin] = useState(0);
-  const [petFelizTemp, setPetFelizTemp] = useState(false);
+  const [estagioDesafio, setEstagioDesafio] = useState<'normal' | 'feliz' | null>(null);
   const [puloDesafio, setPuloDesafio] = useState(0);
   const jaAcordouRef = useRef(false);
   const jaDigitouRef = useRef(false);
-  const timerFelizRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timerFelizLoginRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timersEstagioRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [editandoProf, setEditandoProf] = useState<string | null>(null);
   const [edicaoProf, setEdicaoProf] = useState<Record<string, string>>({});
   const [msgEdicaoProf, setMsgEdicaoProf] = useState<Record<string, string>>({});
@@ -1034,6 +1039,26 @@ export default function App() {
     if (logado && vista === 'landing') setVista('trilha');
   }, [logado, vista]);
 
+  // Pet da landing: alterna feliz/normal em tempos aleatórios, pulando a cada troca.
+  useEffect(() => {
+    if (vista !== 'landing' || logado) return;
+    let vivo = true;
+    let t: ReturnType<typeof setTimeout>;
+    const agendar = () => {
+      t = setTimeout(() => {
+        if (!vivo) return;
+        setHumorLanding((h) => (h === 'feliz' ? 'normal' : 'feliz'));
+        setPuloLanding((n) => n + 1);
+        agendar();
+      }, 2600 + Math.random() * 2600);
+    };
+    agendar();
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+  }, [vista, logado]);
+
   async function entrarAlunoForm(e: React.FormEvent) {
     e.preventDefault();
     setErroForm('');
@@ -1105,6 +1130,7 @@ export default function App() {
     setEhProfessor(false);
     jaAcordouRef.current = false;
     setAcordouLogin(false);
+    setFelizLogin(false);
     setPuloLogin(0);
     setModoCadastro(false);
     setLicaoAtual(null);
@@ -1112,23 +1138,28 @@ export default function App() {
     setVista('trilha');
   }
 
-  /** Pet do login: dormindo (sonolento) até a primeira tecla; aí acorda, pula e fica feliz. */
+  /** Pet do login: dormindo → normal olhando o mouse → feliz, à primeira tecla. */
   function acordarLogin() {
     if (jaAcordouRef.current) return;
     jaAcordouRef.current = true;
     setAcordouLogin(true);
     setPuloLogin(1);
+    if (timerFelizLoginRef.current) clearTimeout(timerFelizLoginRef.current);
+    timerFelizLoginRef.current = setTimeout(() => setFelizLogin(true), 1100);
   }
 
-  /** Primeira digitação no editor da lição/módulo: o pet pula e fica feliz por um instante. */
+  /** Pet do desafio: à primeira digitação, acorda normal olhando para o editor e depois fica feliz por um instante. */
   function aoMudarCodigo(v: string) {
     setCodigo(v);
     if (jaDigitouRef.current) return;
     jaDigitouRef.current = true;
     setPuloDesafio(1);
-    setPetFelizTemp(true);
-    if (timerFelizRef.current) clearTimeout(timerFelizRef.current);
-    timerFelizRef.current = setTimeout(() => setPetFelizTemp(false), 2400);
+    setEstagioDesafio('normal');
+    timersEstagioRef.current.forEach(clearTimeout);
+    timersEstagioRef.current = [
+      setTimeout(() => setEstagioDesafio('feliz'), 900),
+      setTimeout(() => setEstagioDesafio(null), 2700),
+    ];
   }
 
   /** Botão home: volta à trilha (página inicial) de qualquer tela, salvando o tempo da lição aberta. */
@@ -1164,7 +1195,7 @@ export default function App() {
   function abrirModulo(m: Modulo) {
     registrarTempoLicao();
     jaDigitouRef.current = false;
-    setPetFelizTemp(false);
+    setEstagioDesafio(null);
     setModuloAtual(m);
     setLicaoAtual(null);
     setArquivoZip(null);
@@ -1319,7 +1350,7 @@ export default function App() {
     if (!licao) return;
     registrarTempoLicao();
     jaDigitouRef.current = false;
-    setPetFelizTemp(false);
+    setEstagioDesafio(null);
     setModuloAtual(modulo);
     setLicaoAtual({ modulo, indice });
     const rasc = lerRascunho(licao.id);
@@ -1903,7 +1934,15 @@ export default function App() {
   const ehJava = moduloAtual?.id === 'm12';
   const licaoDetalhe = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice] : undefined;
   const humorDesafioPet: HumorPet =
-    desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'incomodado' : petFelizTemp ? 'feliz' : 'pensando';
+    desafioStatus === 'passou'
+      ? 'celebrando'
+      : desafioStatus === 'falhou'
+        ? 'incomodado'
+        : estagioDesafio === 'normal'
+          ? 'normal'
+          : estagioDesafio === 'feliz'
+            ? 'feliz'
+            : 'pensando';
 
   return (
     <>
@@ -2043,7 +2082,9 @@ export default function App() {
               onMouseMove={(e) => setOlharLogin(calcularOlhar(loginPetRef.current, e))}
               onMouseLeave={() => setOlharLogin({ dx: 0, dy: 0 })}
             >
-              <PetSvg config={petConfig} humor="feliz" olhar={olharLogin} className="pet-grande anim-bob" />
+              <span key={puloLanding} className={puloLanding ? 'pet-pulo-wrap' : undefined}>
+                <PetSvg config={petConfig} humor={humorLanding} olhar={olharLogin} className="pet-grande anim-bob" />
+              </span>
             </div>
             <span className="landing-selo">ASIMOV FTC #21081 · LONDRINA, PR</span>
             <h1>
@@ -2144,7 +2185,7 @@ export default function App() {
               onMouseLeave={() => setOlharLogin({ dx: 0, dy: 0 })}
             >
               <span key={puloLogin} className={puloLogin ? 'pet-pulo-wrap' : undefined}>
-                <PetSvg config={petConfig} humor={acordouLogin ? 'feliz' : 'sonolento'} olhar={olharLogin} className="pet-login anim-bob" />
+                <PetSvg config={petConfig} humor={felizLogin ? 'feliz' : acordouLogin ? 'normal' : 'sonolento'} olhar={olharLogin} className="pet-login anim-bob" />
               </span>
               <h2 className="login-chamada">
                 Aprenda a programar.
@@ -2927,8 +2968,12 @@ export default function App() {
               ref={petPreviewRef}
               onMouseMove={(e) => setOlharPet(calcularOlhar(petPreviewRef.current, e))}
               onMouseLeave={() => setOlharPet({ dx: 0, dy: 0 })}
+              onClick={() => setPuloPreview((n) => n + 1)}
+              title="Clique para o pet pular"
             >
-              <PetSvg config={petConfig} humor={humorPreview} olhar={olharPet} className="pet-grande anim-bob" />
+              <span key={puloPreview} className={puloPreview ? 'pet-pulo-wrap' : undefined}>
+                <PetSvg config={petConfig} humor={humorPreview} olhar={olharPet} className="pet-grande anim-bob" />
+              </span>
               <p className="pet-nome-preview">{petConfig.nome || 'Sem nome'}</p>
               <p className="muted" style={{ fontSize: '0.85rem' }}>
                 Teste as expressões que ele usa nas lições:
@@ -3072,7 +3117,7 @@ export default function App() {
                       <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
                       <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
                     </div>
-                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} className="pet-desafio" /></span>
+                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span>
                   </div>
                   {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
                   {desafioStatus === 'falhou' && (
@@ -3334,7 +3379,7 @@ export default function App() {
               {moduloAtual.desafio && (
                 <section className="cartao-desafio">
                   <div className="desafio-topo"><div><h2><Icone nome="target" /> Desafio do módulo</h2>
-                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p></div><span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} className="pet-desafio" /></span></div>
+                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p></div><span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span></div>
                   {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir o módulo.</p>}
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>

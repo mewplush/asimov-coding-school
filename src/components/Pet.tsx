@@ -1,6 +1,8 @@
 // Pet do aluno: criaturinha de formas simples com olhinhos (estilo "dots").
 // A expressão muda por contexto (humor) e o visual é customizável na aba Meu pet.
 
+import { useEffect, useState } from 'react';
+
 export type HumorPet = 'normal' | 'feliz' | 'pensando' | 'celebrando' | 'sonolento' | 'ops' | 'incomodado';
 export type FormaPet = 'gota' | 'triangulo' | 'nuvem' | 'bolinha' | 'pill' | 'flor' | 'losango' | 'raio' | 'coracao';
 export type AcessorioPet = 'nenhum' | 'estrela' | 'coracao' | 'oculos' | 'chapeu' | 'florzinha' | 'coroa' | 'fones';
@@ -123,7 +125,15 @@ function asterisco(cx: number, cy: number, cor: string) {
   );
 }
 
-function olhos(humor: HumorPet, cor: string) {
+function olhos(humor: HumorPet, cor: string, piscando = false) {
+  if (piscando && (humor === 'normal' || humor === 'feliz' || humor === 'pensando' || humor === 'incomodado')) {
+    return (
+      <>
+        <path d="M40 88q7 8 14 0" fill="none" stroke={cor} strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M66 88q7 8 14 0" fill="none" stroke={cor} strokeWidth="4.5" strokeLinecap="round" />
+      </>
+    );
+  }
   switch (humor) {
     case 'feliz':
       return (
@@ -287,6 +297,33 @@ export function PetSvg({
   const clara = ehClara(hex);
   const corOlho = clara ? '#171020' : '#ffffff';
   const corAcess = clara ? '#662d91' : '#e1d0f3';
+  // Piscadinhas aleatórias nos humores de olho aberto (dormindo/celebrando ficam de fora).
+  const [piscando, setPiscando] = useState(false);
+  const piscavel = humor === 'normal' || humor === 'feliz' || humor === 'pensando' || humor === 'incomodado';
+  useEffect(() => {
+    if (!piscavel) return;
+    let vivo = true;
+    let t1: ReturnType<typeof setTimeout>;
+    let t2: ReturnType<typeof setTimeout>;
+    const agendar = () => {
+      t1 = setTimeout(() => {
+        if (!vivo) return;
+        setPiscando(true);
+        t2 = setTimeout(() => {
+          if (!vivo) return;
+          setPiscando(false);
+          agendar();
+        }, 150);
+      }, 2200 + Math.random() * 2800);
+    };
+    agendar();
+    return () => {
+      vivo = false;
+      clearTimeout(t1);
+      clearTimeout(t2);
+      setPiscando(false);
+    };
+  }, [piscavel]);
   const { dx, dy } = CENTRO_FORMA[config.forma];
   const [ecx, ecy] = CENTRO_ESCALA[config.forma];
   const classeFinal = [
@@ -313,7 +350,7 @@ export function PetSvg({
               : undefined
           }
         >
-          {olhos(humor, corOlho)}
+          {olhos(humor, corOlho, piscando)}
           {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
         </g>
       </g>
