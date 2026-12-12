@@ -1016,7 +1016,7 @@ export default function App() {
       <header className="topo">
         <div className="logo">
           <span className="logo-marca" aria-hidden>
-            <LogoAsimov />
+            <img className="logo-triangulo" src={TRIANGULO_ASIMOV} alt="" />
           </span>
           Asimov Coding School
         </div>

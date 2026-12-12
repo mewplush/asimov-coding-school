@@ -139,18 +139,12 @@ h3 { font-size: 1.08rem; font-weight: 800; }
 }
 
 .logo-marca {
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 0.7rem;
-  border: 2px solid var(--borda-cor);
-  background: #ffffff;
-  color: var(--branco);
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  box-shadow: 3px 3px 0 var(--sombra-botao);
+  flex: none;
 }
 
-.logo-marca img { height: 30px; width: auto; max-width: 34px; object-fit: contain; display: block; }
+.logo-triangulo { height: 34px; width: auto; display: block; }
 
 .logo-marca svg { width: 1.45rem; height: 1.45rem; }
 
@@ -1076,8 +1070,8 @@ details summary:hover { color: var(--primary); }
 
 /* ---------- Pet do aluno ---------- */
 
-.btn-pet-topo { gap: 0.65rem; padding-left: 0.8rem; }
-.pet-mini { width: 36px; height: 36px; }
+.btn-pet-topo { gap: 0.55rem; padding-left: 0.7rem; padding-right: 0.9rem; }
+.pet-mini { width: 34px; height: 34px; margin: -8px -2px; flex: none; }
 
 .hero-pet {
   background: none;

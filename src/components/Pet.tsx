@@ -239,8 +239,8 @@ export function PetSvg({
           }
         >
           {olhos(humor, corOlho)}
+          {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
         </g>
-        {config.acessorio === 'oculos' && acessorio('oculos', corAcess)}
       </g>
     </svg>
   );
