@@ -126,6 +126,7 @@ export const MODULOS: Modulo[] = [
       'Conjuntos e contadores (Colecoes)',
       'Imports: de modulo importar nomes',
       'JSON: analisar e gerar',
+      'Expressões regulares com Regex (extensão da stdlib)',
     ],
     codigoInicial: 'declarar estoque = {motor: 2, roda: 4}\nestoque["motor"] = estoque["motor"] - 1\nfalar(estoque["motor"])\n',
     desafio: {
@@ -147,7 +148,7 @@ export const MODULOS: Modulo[] = [
       'Técnicas: isolar, imprimir, reduzir ao mínimo',
       'tentar/capturar erro',
       'conferir ... usando "Tipo" detalhes "..."',
-      'Casos de borda e testes do próprio programa',
+      'Testar o próprio programa: casos de borda viram testes',
     ],
     codigoInicial: 'tentar\n  declarar x = inteiro("abc")\n  falar(x)\ncapturar erro\n  falar("Deu ruim: ${erro.mensagem}")\nfim\n',
     desafio: {
@@ -212,6 +213,7 @@ export const MODULOS: Modulo[] = [
       'Anatomia do projeto (app.neb)',
       'neb run / neb fmt / painel Problems',
       'Imports locais',
+      'Arquivos pela stdlib no VS Code: ler_arquivo/escrever_arquivo',
       'Zipar, enviar e validar a saída',
     ],
     codigoInicial: '# app.neb — ponto de entrada do projeto\nfalar("rodando no VS Code!")\n',
@@ -280,6 +282,7 @@ export const MODULOS: Modulo[] = [
       'Métodos static e retorno explícito',
       'Classes Java: construtor, this, getters',
       'ArrayList e HashMap',
+      'OnBot Java: o degrau rápido antes do Android Studio',
     ],
     codigoInicial: '// Robo.java (trecho) — a travessia acontece no VS Code\nclass Robo {\n  String nome;\n  int bateria = 100;\n  Robo(String nome) { this.nome = nome; }\n}\n',
     desafio: null,

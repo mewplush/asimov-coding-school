@@ -82,6 +82,12 @@ function RoboMarca() {
   );
 }
 
+const LOGO_ASIMOV = `${import.meta.env.BASE_URL}marca/asimov-logo.png`;
+
+function LogoAsimov({ className }: { className?: string }) {
+  return <img className={className} src={LOGO_ASIMOV} alt="Logo oficial da Asimov FTC #21081" />;
+}
+
 function EditorCodigo({ codigo, aoMudar }: { codigo: string; aoMudar: (c: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -434,6 +440,9 @@ export default function App() {
             <RoboMarca />
           </span>
           Asimov Coding School
+          <span className="logo-time" title="Asimov FTC #21081">
+            <LogoAsimov />
+          </span>
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
           <button type="button" className="btn" onClick={alternar} aria-label="Alternar tema claro/escuro">
@@ -527,6 +536,12 @@ export default function App() {
             >
               {modoCadastro ? 'Já tenho conta — entrar' : 'Primeira vez? Criar conta'}
             </button>
+            <div className="login-marca-time">
+              <LogoAsimov />
+              <p>
+                Escola de programação da <strong>Asimov FTC #21081</strong> · Londrina, PR
+              </p>
+            </div>
             {!temSupabase && (
               <p className="muted" style={{ fontSize: '0.85rem' }}>
                 Modo local (mock): configure o Supabase para contas reais — ver SUPABASE.md.
@@ -819,6 +834,17 @@ export default function App() {
             </>
           )}
         </main>
+      )}
+
+      {logado && (
+        <footer className="rodape">
+          <LogoAsimov />
+          <p>
+            <strong>Asimov Coding School</strong> · Asimov FTC #21081 — Londrina, PR
+            <br />
+            <em>Intensity distorts time.</em>
+          </p>
+        </footer>
       )}
     </>
   );

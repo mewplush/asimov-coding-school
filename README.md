@@ -33,10 +33,13 @@ no seu ritmo, com Big Projects enviados ao professor ao fim de cada módulo.
 - **Supabase** (ver [`SUPABASE.md`](SUPABASE.md)): schema+RLS, turmas,
   progresso sincronizado, Big Projects com feedback do professor no painel.
   Sem configuração, roda em modo local (mock em `localStorage`).
+- **Currículo testado**: `scripts/teste-curriculo.mjs` roda o código inicial e a
+  solução de referência de cada desafio (M01–M11) no WASM — 33 verificações.
 - **Publicação**: GitHub Pages via Actions (`.github/workflows/deploy.yml`);
   URL/chave publishable do Supabase entram pelas Variables do repo.
 
-Pendente do lado do mantenedor: rodar o SQL inicial no projeto Supabase,
-desativar "Confirm email", e cadastrar as Variables no GitHub.
+✅ Supabase configurado (SQL inicial rodado + "Confirm email" desligado) e
+Variables do GitHub cadastradas. Próximo passo operacional: cadastrar o
+professor, criar a turma e liberar o código pros alunos.
 
 Valores: intensidade, disciplina e melhoria contínua — esforço acima de talento.

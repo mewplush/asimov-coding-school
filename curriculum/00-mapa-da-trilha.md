@@ -27,6 +27,25 @@ desbloqueia o próximo. Revisitar qualquer lição é sempre livre.
 Detalhes de cada Big Project em [big-projects.md](big-projects.md).
 Termos em [glossario.md](glossario.md).
 
+## Base comparada (o que tomamos de outras trilhas)
+
+Conferido contra as referências reais em dez/2026:
+
+| Referência | O que tomamos dela | Como aparece aqui |
+|---|---|---|
+| **freeCodeCamp** Python v9 (18 módulos, 594 desafios) | Ritmo por módulo: aula/conceito → oficina → lab → revisão → quiz | Cada módulo: resumo + aulas → editor com oficina → **desafio verificável** → Big Project → revisão livre |
+| **CS50P** (Harvard, semanas 0–9) | Ordem: funções/variáveis → condicionais (+sequências) → loops → exceções → bibliotecas → testes → arquivos → regex → OOP → projeto final | Exceções antecipadas pro M06 (o aluno erra no dia 1); testes do próprio programa no M06; bibliotecas/imports no M05; arquivos só no M09 (browser é sandbox); regex como extensão do M05; OOP em M07–M08; projeto final em todo módulo + capstone no M11 |
+| **FTC Docs** (oficial) | Progressão Blocks → OnBot Java → Android Studio/OpMode | M12 em dois degraus: **OnBot Java** (teste rápido no Driver Station) depois Android Studio (OpMode real). A Nebula é o degrau zero, antes do Java |
+| **Code.org** (Hour of Code / CS Principles) | Espinha: sequências → eventos → loops → condicionais → funções → dados | M01–M05 cobrem os cinco conceitos no browser, antes de qualquer IDE |
+
+**Lacunas adotadas nesta revisão:** testes explícitos com casos de borda (M06),
+expressões regulares (M05), arquivos pela stdlib no VS Code (M09) e o degrau
+OnBot Java (M12).
+
+**Verificação automática:** `node scripts/teste-curriculo.mjs` roda o código
+inicial e uma solução de referência de cada desafio (M01–M11) no interprete
+WASM — 33 verificações. Rode depois de qualquer edição na trilha.
+
 ## Regras de ouro da trilha
 
 1. Um conceito novo por lição — nunca dois ao mesmo tempo.

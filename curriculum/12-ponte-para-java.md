@@ -17,6 +17,7 @@ módulo assume isso sem enrolação.
 4. **Métodos** — `static int dobro(int x) { ... }`, retorno explícito, `return` — o "usando" some, a assinatura fica na cara.
 5. **Classes em Java** — `class Robo { Robo(...) { ... } }`, campos, `this`, construtor com o mesmo nome da classe; getters/setters quando fizer sentido.
 6. **Coleções Java** — `ArrayList`, `HashMap`: os mesmos dicts/listas com outro nome e métodos (`add`, `size`, `get`).
+7. **O caminho oficial da FTC** — Blocks → **OnBot Java** → Android Studio: o OnBot Java é o degrau de teste rápido (roda direto do Driver Station, ótimo pra testar um trecho sem montar projeto); o Android Studio é onde o OpMode real vive (SDK, hardware config). A Nebula ocupou o degrau zero — agora você sobe os dois degraus oficiais.
 
 ## Oficina guiada
 
@@ -34,5 +35,7 @@ com a tabela de tradução aberta.
 ## Big Project → [Robo em Java](big-projects.md#m12)
 
 A frota do módulo 08 reimplementada em Java puro (3 classes), compilando e
-rodando no VS Code — entregue como zip de projeto Java. É o certificado de
+rodando no VS Code — entregue como zip de projeto Java. Bônus honesto: antes de
+entregar, rode a mesma lógica num OpMode de teste via **OnBot Java** no Driver
+Station — é assim que a FTC testa rápido no dia a dia. É o certificado de
 travessia: daqui em diante, a trilha avançada (módulos 10–11) continua **em Java**.
