@@ -51,7 +51,7 @@ pelo dono, não convida terceiros e lê matrículas) e 0005 (coluna de tempo).
 Rodadas e verificadas pela API em 12 dez 2026: 0006 (listagem de professores
 da turma para dono e co-professor) e 0007 (coluna `meta_diaria_xp`, escrita e
 leitura de eventos, upsert de SRS, histórico de versões e leitura de eventos
-pelo professor). Nenhuma migration pendente.
+pelo professor). A 0009 (nota do Big Project) foi rodada em 12 dez 2026.
 
 ## Contas de teste criadas durante o teste do MVP
 
@@ -172,10 +172,17 @@ apagado em Storage junto.
   agregadora que devolve só apelido, turma, XP e pet; pódio top 3 com
   medalhas, lista completa, sua posição global/semanal, escopo todas as
   turmas ou a sua turma e XP local de reserva enquanto a migration não roda.
-  Ranks da trilha em 20 níveis (Iniciante a Lendário, 2400 XP) e os seis
-  finais coloridos nos temas claro e escuro (Elite vermelho, Gênio azul,
+  Ranks da trilha em 20 níveis (Iniciante a Lendário, 2400 XP) e os oito
+  finais coloridos nos temas claro e escuro (Mestre violeta, Expert teal,
+  Elite vermelho, Gênio azul,
   Lenda verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente
-  amarelo e branco com brilho).
+  amarelo e branco com brilho no escuro e dourado profundo no claro).
+- Sprint dos testers (7 itens): nota de 0 a 10 no Big Project com selo na aba
+  Avaliações (migration 0009), onboarding de primeira vez em 3 telas, botão
+  Reportar problema no rodapé abrindo e-mail com o contexto da sessão,
+  comemoração de rank up com o pet, certificado imprimível por módulo
+  concluído, smoke E2E com Playwright no CI (job e2e em modo local) e
+  simulador passo a passo estendido para se/senao, enquanto e para cada.
 
 ## Melhorias sugeridas (priorizadas)
 

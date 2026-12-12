@@ -304,43 +304,177 @@ function avaliarExpr(expr: string, env: Record<string, unknown>): unknown {
   return fn(env);
 }
 
-/** Simula subconjunto simples: declarar, atribuir e falar() linha a linha. */
+function valorTipoSim(v: unknown): string {
+  if (v === null || v === undefined) return 'nulo';
+  if (typeof v === 'boolean') return 'booleano';
+  if (typeof v === 'number') return 'número';
+  if (typeof v === 'string') return 'string';
+  if (Array.isArray(v)) return 'lista';
+  return 'dicionário';
+}
+
+function formatarSaidaSim(v: unknown): string {
+  if (v === null || v === undefined) return 'nulo';
+  if (typeof v === 'boolean') return v ? 'verdadeiro' : 'falso';
+  if (Array.isArray(v)) return `[${v.map((x) => formatarSaidaSim(x)).join(', ')}]`;
+  return String(v);
+}
+
+/**
+ * Simula programas simples linha a linha: declarar, atribuir, falar(),
+ * se/senao, enquanto e para cada. Fora disso, para e avisa para rodar no console.
+ */
 export function simularSimples(codigo: string): { passos: PassoSim[]; erro: string | null } {
-  const linhas = codigo.split('\n');
-  const env: Record<string, unknown> = {};
+  const linhas = codigo.split('\n').map((texto, i) => ({ n: i + 1, texto, limpa: texto.trim() }));
+  const casa = new Map<number, number>();
+  const senaoDe = new Map<number, number>();
+  const pilhaAberta: { idx: number; tipo: string }[] = [];
+  for (let i = 0; i < linhas.length; i++) {
+    const l = linhas[i].limpa;
+    if (/^se\b/.test(l)) pilhaAberta.push({ idx: i, tipo: 'se' });
+    else if (/^enquanto\b/.test(l)) pilhaAberta.push({ idx: i, tipo: 'enquanto' });
+    else if (/^para cada\b/.test(l)) pilhaAberta.push({ idx: i, tipo: 'para' });
+    else if (/^senao\b/.test(l)) {
+      const topo = pilhaAberta[pilhaAberta.length - 1];
+      if (topo && topo.tipo === 'se') senaoDe.set(topo.idx, i);
+    } else if (/^fim\b/.test(l)) {
+      const topo = pilhaAberta.pop();
+      if (topo) {
+        casa.set(topo.idx, i);
+        casa.set(i, topo.idx);
+        const sn = senaoDe.get(topo.idx);
+        if (sn !== undefined) casa.set(sn, i);
+      }
+    }
+  }
+
+  const vars: Record<string, unknown> = {};
   const saidas: string[] = [];
   const passos: PassoSim[] = [{ linha: 0, texto: 'Estado inicial', env: {}, saidas: [] }];
-  const snapshot = (linha: number, texto: string): PassoSim => ({
-    linha,
-    texto,
-    env: Object.fromEntries(Object.entries(env).map(([k, v]) => [k, formatarValor(v)])),
-    saidas: [...saidas],
-  });
-  for (let i = 0; i < linhas.length; i++) {
-    const bruta = linhas[i];
-    const linha = bruta.trim();
-    if (!linha || linha.startsWith('#')) continue;
+  const snapshot = (idx: number) => {
+    passos.push({
+      linha: linhas[idx].n,
+      texto: linhas[idx].texto,
+      env: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, formatarValor(v)])),
+      saidas: [...saidas],
+    });
+  };
+  const helpers: Record<string, unknown> = {
+    tamanho: (a: unknown) => (Array.isArray(a) || typeof a === 'string' ? a.length : 0),
+    tipo: valorTipoSim,
+    inteiro: (v: unknown) => {
+      const n = parseInt(String(v), 10);
+      if (Number.isNaN(n)) throw new Error(`inteiro(${formatarValor(v)}) não é um número inteiro`);
+      return n;
+    },
+    texto: (v: unknown) => (v === null || v === undefined ? '' : String(v)),
+  };
+  const avaliar = (expr: string): unknown => {
+    const env = { ...helpers, ...vars };
+    return avaliarExpr(expr, env);
+  };
+
+  interface QuadroLaco { tipo: 'enquanto' | 'para'; cabeca: number; fim: number; varNome?: string; itens?: unknown[]; proximo?: number }
+  const lacos: QuadroLaco[] = [];
+  let pc = 0;
+  let guarda = 0;
+
+  while (pc < linhas.length) {
+    if (++guarda > 3000 || passos.length > 400) {
+      return { passos, erro: 'Programa longo demais para acompanhar aqui passo a passo. Rode no console para ver a saída completa.' };
+    }
+    const linha = linhas[pc];
+    const l = linha.limpa;
+    if (!l || l.startsWith('#')) { pc++; continue; }
+
+    const mSe = l.match(/^se\s+(.+?)\s+entao\s*$/);
+    const mEnquanto = l.match(/^enquanto\s+(.+?)\s+faca\s*$/);
+    const mPara = l.match(/^para cada\s+([\wÀ-ÿ]+)\s+em\s+(.+?)\s+faca\s*$/);
+    const mDecl = l.match(/^declarar\s+([\wÀ-ÿ]+)\s*=\s*(.+)$/);
+    const mFalar = l.match(/^falar\((.*)\)$/);
+    const mAtrib = l.match(/^([\wÀ-ÿ]+)\s*=\s*(.+)$/);
+
     try {
-      const mDecl = linha.match(/^declarar\s+([\wÀ-ÿ]+)\s*=\s*(.+)$/);
-      const mFalar = linha.match(/^falar\((.*)\)$/);
-      const mAtrib = linha.match(/^([\wÀ-ÿ]+)\s*=\s*(.+)$/);
-      if (/^(se|enquanto|para|funcao|função|classe|tentar|capturar|fim|senao)\b/.test(linha)) {
-        return { passos, erro: `A linha ${i + 1} usa estrutura que este simulador ainda não acompanha. Rode o programa de verdade no console acima: o resultado é o mesmo caminho com as variáveis.` };
+      if (mSe) {
+        const cond = Boolean(avaliar(mSe[1]));
+        snapshot(pc);
+        if (cond) pc++;
+        else {
+          const sn = senaoDe.get(pc);
+          pc = sn !== undefined ? sn + 1 : (casa.get(pc) ?? pc) + 1;
+        }
+        continue;
+      }
+      if (/^senao\b/.test(l)) {
+        pc = (casa.get(pc) ?? pc) + 1;
+        continue;
+      }
+      if (mEnquanto) {
+        const cond = Boolean(avaliar(mEnquanto[1]));
+        snapshot(pc);
+        const topo = lacos[lacos.length - 1];
+        if (cond) {
+          if (!topo || topo.cabeca !== pc) lacos.push({ tipo: 'enquanto', cabeca: pc, fim: casa.get(pc) ?? -1 });
+          pc++;
+        } else {
+          if (topo && topo.cabeca === pc) lacos.pop();
+          pc = (casa.get(pc) ?? pc) + 1;
+        }
+        continue;
+      }
+      if (mPara) {
+        let quadro = lacos[lacos.length - 1];
+        if (!quadro || quadro.cabeca !== pc || quadro.tipo !== 'para') {
+          const itens = avaliar(mPara[2]);
+          if (!Array.isArray(itens)) {
+            return { passos, erro: `Linha ${linha.n}: "${mPara[2]}" não é uma lista para o para cada percorrer.` };
+          }
+          quadro = { tipo: 'para', cabeca: pc, fim: casa.get(pc) ?? -1, varNome: mPara[1], itens, proximo: 0 };
+          lacos.push(quadro);
+        }
+        if (quadro.proximo !== undefined && quadro.itens && quadro.proximo < quadro.itens.length) {
+          vars[quadro.varNome as string] = quadro.itens[quadro.proximo++];
+          snapshot(pc);
+          pc++;
+        } else {
+          lacos.pop();
+          pc = (casa.get(pc) ?? pc) + 1;
+        }
+        continue;
+      }
+      if (/^fim\b/.test(l)) {
+        const topo = lacos[lacos.length - 1];
+        if (topo && topo.fim === pc) pc = topo.cabeca;
+        else pc++;
+        continue;
       }
       if (mDecl) {
-        env[mDecl[1]] = avaliarExpr(mDecl[2], env);
-      } else if (mFalar) {
-        const v = avaliarExpr(mFalar[1], env);
-        saidas.push(v === null || v === undefined ? 'nulo' : typeof v === 'boolean' ? (v ? 'verdadeiro' : 'falso') : String(v));
-      } else if (mAtrib) {
-        if (!(mAtrib[1] in env)) return { passos, erro: `Linha ${i + 1}: "${mAtrib[1]}" ainda não foi declarada. No simulador, declarar vem antes de atribuir.` };
-        env[mAtrib[1]] = avaliarExpr(mAtrib[2], env);
-      } else {
-        return { passos, erro: `Linha ${i + 1} fora do subconjunto deste simulador. Rode no console para ver a saída real.` };
+        vars[mDecl[1]] = avaliar(mDecl[2]);
+        snapshot(pc);
+        pc++;
+        continue;
       }
-      passos.push(snapshot(i + 1, bruta));
+      if (mFalar) {
+        saidas.push(formatarSaidaSim(avaliar(mFalar[1])));
+        snapshot(pc);
+        pc++;
+        continue;
+      }
+      if (mAtrib) {
+        if (!(mAtrib[1] in vars)) {
+          return { passos, erro: `Linha ${linha.n}: "${mAtrib[1]}" ainda não foi declarada. No simulador, declarar vem antes de atribuir.` };
+        }
+        vars[mAtrib[1]] = avaliar(mAtrib[2]);
+        snapshot(pc);
+        pc++;
+        continue;
+      }
+      return {
+        passos,
+        erro: `Linha ${linha.n} usa estrutura que este simulador ainda não acompanha. Rode o programa de verdade no console: a saída é a mesma, linha por linha você vê nas lições simples.`,
+      };
     } catch (e) {
-      return { passos, erro: `Linha ${i + 1}: ${e instanceof Error ? e.message.split('\n')[0] : 'não consegui avaliar'}.` };
+      return { passos, erro: `Linha ${linha.n}: ${e instanceof Error ? e.message.split('\n')[0] : 'não consegui avaliar'}.` };
     }
   }
   return { passos, erro: null };
@@ -357,7 +491,7 @@ export function SimuladorVariaveis({ codigo }: { codigo: string }) {
     <section className="sim-caixa sim-variaveis" aria-label="Simulador de variáveis passo a passo">
       <h3>Passo a passo: o que cada linha muda</h3>
       <p className="muted" style={{ marginTop: 0 }}>
-        Só para programas simples (declarar, atribuir, falar). Avance e veja as variáveis e o que já saiu.
+        Para programas simples (declarar, atribuir, falar, se, enquanto e para cada). Avance e veja as variáveis e o que já saiu.
       </p>
       <div className="sim-vars">
         <div>

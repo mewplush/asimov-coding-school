@@ -168,6 +168,51 @@ function Splash() {
   );
 }
 
+function Onboarding({ pet, aoTerminar }: { pet: PetConfig; aoTerminar: () => void }) {
+  const [passo, setPasso] = useState(0);
+  const telas: { humor: HumorPet; titulo: string; texto: string }[] = [
+    {
+      humor: 'feliz',
+      titulo: 'Bem-vindo à trilha',
+      texto: 'São 12 módulos no seu ritmo, sem prazo e sem pressão: cada lição libera a próxima. O botão Início, no topo, te traz de volta para cá de qualquer tela.',
+    },
+    {
+      humor: 'pensando',
+      titulo: 'Editor com rede de proteção',
+      texto: 'Escreva, rode e veja o erro virar aprendizagem: o editor completa os comandos, explica o hover e, se travar, o botão Pedir dica te ajuda em 3 níveis. Tem pódio de prática rápida em cada módulo também.',
+    },
+    {
+      humor: 'celebrando',
+      titulo: 'Seu pet, seus ranks',
+      texto: 'O pet desbloqueia formas, cores e acessórios conforme você ganha XP e sobe de rank, de Iniciante a Lendário. No Leaderboard dá para acompanhar o Top Global e o Top Semanal da turma.',
+    },
+  ];
+  const tela = telas[passo];
+  const ultima = passo === telas.length - 1;
+  return (
+    <div className="onboarding-fundo" role="dialog" aria-modal="true" aria-label="Boas-vindas ao Asimov Coding School">
+      <div className="onboarding-card">
+        <PetSvg config={pet} humor={tela.humor} className="pet-grande anim-bob" />
+        <h2>{tela.titulo}</h2>
+        <p className="muted">{tela.texto}</p>
+        <div className="onboarding-pontos" aria-hidden="true">
+          {telas.map((_, i) => (
+            <span key={i} className={i === passo ? 'ponto-ativo' : ''} />
+          ))}
+        </div>
+        <div className="linha-acoes onboarding-acoes">
+          <button type="button" className="btn" onClick={aoTerminar}>Pular</button>
+          {ultima ? (
+            <button type="button" className="btn btn-primario" onClick={aoTerminar}>Entendi, bora!</button>
+          ) : (
+            <button type="button" className="btn btn-primario" onClick={() => setPasso(passo + 1)}>Próximo →</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PreverDoModulo({
   moduloId,
   jaFeito,
@@ -581,6 +626,7 @@ export default function App() {
   const [alunos, setAlunos] = useState<AlunoDaTurma[]>([]);
   const [enviosTurma, setEnviosTurma] = useState<ProjetoEnvio[]>([]);
   const [feedbacks, setFeedbacks] = useState<Record<string, string>>({});
+  const [notasProf, setNotasProf] = useState<Record<string, string>>({});
   const [turmaSel, setTurmaSel] = useState<Turma | null>(null);
 
   const [projetos, setProjetos] = useState<ProjetoLocal[]>([]);
@@ -634,6 +680,9 @@ export default function App() {
   const [erroLb, setErroLb] = useState('');
   const [posicaoMinha, setPosicaoMinha] = useState<MinhaPosicao | null>(null);
   const [turmaPropria, setTurmaPropria] = useState<string | null>(null);
+  const [onboardingFeito, setOnboardingFeito] = useState<boolean>(() => lerLS<boolean>('asimov.onboarding-visto', false));
+  const [celebracaoRank, setCelebracaoRank] = useState<string | null>(null);
+  const [msgRelato, setMsgRelato] = useState('');
   const [editandoProf, setEditandoProf] = useState<string | null>(null);
   const [edicaoProf, setEdicaoProf] = useState<Record<string, string>>({});
   const [msgEdicaoProf, setMsgEdicaoProf] = useState<Record<string, string>>({});
@@ -799,6 +848,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vista, abaLb, escopoLb, turmaPropria]);
 
+
   // Autosave do rascunho (lição ou capstone) neste aparelho, com debounce.
   useEffect(() => {
     if (!moduloAtual) return;
@@ -955,6 +1005,23 @@ export default function App() {
   const ehProf =
     perfil?.papel === 'professor' || perfil?.papel === 'admin' || sessaoLocal?.papel === 'professor';
 
+  // Comemoração de rank up: compara o rank atual com o último salvo neste aparelho.
+  useEffect(() => {
+    if (!logado) return;
+    const anterior = lerLS<string | null>('asimov.rank-atual', null);
+    const idxNovo = NIVEIS_XP.findIndex((n) => n.nome === nivel.atual.nome);
+    const idxAnt = anterior ? NIVEIS_XP.findIndex((n) => n.nome === anterior) : -1;
+    if (anterior && idxNovo > idxAnt) setCelebracaoRank(nivel.atual.nome);
+    salvarLS('asimov.rank-atual', nivel.atual.nome);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nivel.atual.nome, logado]);
+
+  useEffect(() => {
+    if (!celebracaoRank) return;
+    const t = setTimeout(() => setCelebracaoRank(null), 9000);
+    return () => clearTimeout(t);
+  }, [celebracaoRank]);
+
   async function entrarAlunoForm(e: React.FormEvent) {
     e.preventDefault();
     setErroForm('');
@@ -1037,6 +1104,27 @@ export default function App() {
     setModuloAtual(null);
     setVista('trilha');
     window.scrollTo({ top: 0 });
+  }
+
+  /** Reportar problema: abre o e-mail já preenchido com o contexto da sessão. */
+  function reportarProblema() {
+    const onde = licaoDetalhe
+      ? `Licao ${licaoDetalhe.id} (${licaoAtual?.modulo.numero})`
+      : moduloAtual
+        ? `Modulo ${moduloAtual.numero} ${moduloAtual.titulo}`
+        : vista;
+    const contexto = [
+      `Apelido: ${nomeExibido}`,
+      `Turma: ${sessaoLocal?.codigo ?? turmaPropria ?? 'n/a'}`,
+      `XP: ${xp} | Nivel: ${nivel.atual.nome}`,
+      `Tela: ${vista} | Onde: ${onde}`,
+      `Data: ${new Date().toLocaleString('pt-BR')}`,
+      `Navegador: ${navigator.userAgent}`,
+    ].join('\n');
+    const assunto = encodeURIComponent('Problema no Asimov Coding School');
+    const corpo = encodeURIComponent(`Descreva o problema:\n\n\n--- contexto (pode apagar) ---\n${contexto}`);
+    window.location.href = `mailto:?subject=${assunto}&body=${corpo}`;
+    setMsgRelato('Abrimos seu e-mail com o contexto preenchido: é só descrever o problema e enviar.');
   }
 
   function abrirModulo(m: Modulo) {
@@ -1487,7 +1575,9 @@ export default function App() {
     if (itensRubrica.length) {
       fb = `[Rubrica: ${itensRubrica.join(', ')}] ${fb}`;
     }
-    await avaliarProjeto(id, fb).catch(() => undefined);
+    const notaTxt = (notasProf[id] ?? '').trim();
+    const nota = notaTxt === '' ? undefined : Math.max(0, Math.min(10, Math.round(Number(notaTxt) || 0)));
+    await avaliarProjeto(id, fb, nota).catch(() => undefined);
     if (turmaSel) {
       const aba = alunoSelId;
       await abrirTurma(turmaSel);
@@ -1750,6 +1840,21 @@ export default function App() {
             placeholder="Escreva um feedback e marque como avaliado…"
           />
         </div>
+        <div className="campo nota-campo">
+          <label htmlFor={`nota-${p.id}`}>Nota (0 a 10, opcional)</label>
+          <input
+            id={`nota-${p.id}`}
+            type="number"
+            min={0}
+            max={10}
+            step={1}
+            inputMode="numeric"
+            value={notasProf[p.id] ?? ''}
+            onChange={(e) => setNotasProf((prev) => ({ ...prev, [p.id]: e.target.value }))}
+            placeholder={p.nota != null ? `atual: ${p.nota}` : 'ex.: 8'}
+            style={{ maxWidth: '7rem' }}
+          />
+        </div>
         <button type="button" className="btn" onClick={() => void avaliar(p.id)}>
           ✓ Avaliar com feedback
         </button>
@@ -1763,6 +1868,25 @@ export default function App() {
   return (
     <>
       <Splash />
+      {logado && !onboardingFeito && (
+        <Onboarding
+          pet={petConfig}
+          aoTerminar={() => {
+            salvarLS('asimov.onboarding-visto', true);
+            setOnboardingFeito(true);
+          }}
+        />
+      )}
+      {celebracaoRank && (
+        <div className="celebracao-rank" role="status">
+          <PetSvg config={petConfig} humor="celebrando" className="pet-mini celebracao-pet" />
+          <div>
+            <strong>Rank novo!</strong>
+            <span> Você chegou a <span className={classeRank(celebracaoRank)}>{celebracaoRank}</span>. O pet está orgulhoso.</span>
+          </div>
+          <button type="button" className="btn btn-mini" onClick={() => setCelebracaoRank(null)}>Fechar</button>
+        </div>
+      )}
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
@@ -2386,11 +2510,13 @@ export default function App() {
                     <div>
                       <strong>{tituloModulo(p.modulo_id)}: {p.titulo}</strong>{' '}
                       {p.status === 'avaliado' ? (
-                        <span className="selo-inline">
-                          ✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleDateString('pt-BR')}` : ''}
-                        </span>
-                      ) : p.status === 'enviado' ? (
                         <>
+                          <span className="selo-inline">
+                            ✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleDateString('pt-BR')}` : ''}
+                          </span>
+                          {p.nota != null && <span className="selo-inline nota-selo">Nota {p.nota}/10</span>}
+                        </>
+                      ) : p.status === 'enviado' ? (                        <>
                           <span className="selo-inline">
                             {quandoEnviado}
                             {p.enviado_em ? ` (${new Date(p.enviado_em).toLocaleDateString('pt-BR')})` : ''}
@@ -3113,6 +3239,23 @@ export default function App() {
                 progresso={progresso}
                 aoConcluir={(idx) => aoConcluirPratica(moduloAtual.id, idx)}
               />
+              {progresso[moduloAtual.id] && (
+                <section className="cartao-certificado cert-modulo">
+                  <div className="cert-robo" aria-hidden>
+                    <RoboMarca />
+                  </div>
+                  <div>
+                    <h2 style={{ marginTop: 0 }}><Icone nome="trophy" /> Módulo concluído!</h2>
+                    <p>
+                      Certificado de <strong>{nomeExibido}</strong> no módulo {moduloAtual.numero}: {moduloAtual.titulo}, em{' '}
+                      {new Date().toLocaleDateString('pt-BR')}.
+                    </p>
+                    <button type="button" className="btn btn-primario" onClick={() => window.print()}>
+                      <Icone nome="printer" /> Imprimir certificado
+                    </button>
+                  </div>
+                </section>
+              )}
             </aside>
           </div>
           <VisualizacaoDoModulo moduloId={moduloAtual.id} />
@@ -3413,6 +3556,10 @@ export default function App() {
             <br />
             <em>Intensity distorts time.</em>
           </p>
+          <button type="button" className="btn btn-mini" onClick={reportarProblema}>
+            Reportar problema
+          </button>
+          {msgRelato && <p className="muted" aria-live="polite">{msgRelato}</p>}
         </footer>
       )}
     </>
