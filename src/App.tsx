@@ -22,6 +22,7 @@ import {
   avaliarProjeto,
   registrarConquista,
   minhasConquistas,
+  salvarPetAvatar,
   enviarZipProjeto,
   urlZipProjeto,
   listarProfessoresTurma,
@@ -37,10 +38,19 @@ import {
 import { executarNebula, type ResultadoExecucao } from './lib/runner';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
+import {
+  PetSvg,
+  PET_PADRAO,
+  FORMAS_PET,
+  CORES_PET,
+  ACESSORIOS_PET,
+  type PetConfig,
+  type HumorPet,
+} from './components/Pet';
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'professor';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -179,51 +189,6 @@ function Icone({ nome }: { nome: string }) {
   );
 }
 
-function RoboIlustracao() {
-  return (
-    <svg className="robo-ilustra" viewBox="0 0 340 250" aria-hidden="true">
-      <ellipse cx="170" cy="226" rx="142" ry="12" fill="#ffffff" opacity="0.16" />
-      <g transform="rotate(-4 240 90)">
-        <rect x="150" y="36" width="172" height="112" rx="14" fill="#ffffff" stroke="#171020" strokeWidth="3" />
-        <circle cx="168" cy="54" r="4.5" fill="#662d91" />
-        <circle cx="182" cy="54" r="4.5" fill="#e1d0f3" />
-        <circle cx="196" cy="54" r="4.5" fill="#e1d0f3" />
-        <rect x="166" y="68" width="118" height="7" rx="3.5" fill="#e1d0f3" />
-        <text x="166" y="102" fontFamily="'Courier New', Courier, monospace" fontWeight="700" fontSize="13" fill="#662d91">
-          falar("oi, Kronos!")
-        </text>
-        <rect x="166" y="114" width="140" height="7" rx="3.5" fill="#e1d0f3" opacity="0.75" />
-        <rect x="166" y="128" width="92" height="7" rx="3.5" fill="#e1d0f3" opacity="0.75" />
-      </g>
-      <line x1="92" y1="44" x2="92" y2="28" stroke="#171020" strokeWidth="5" strokeLinecap="round" />
-      <path d="M92 6 L96.5 15.5 L106 20 L96.5 24.5 L92 34 L87.5 24.5 L78 20 L87.5 15.5 Z" fill="#662d91" stroke="#171020" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M52 162 C30 156 20 138 24 120" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
-      <circle cx="24" cy="114" r="10" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
-      <path d="M136 164 C156 172 162 186 158 200" fill="none" stroke="#662d91" strokeWidth="13" strokeLinecap="round" />
-      <circle cx="158" cy="205" r="10" fill="#e1d0f3" stroke="#171020" strokeWidth="3" />
-      <rect x="66" y="196" width="13" height="18" rx="6" fill="#171020" />
-      <rect x="105" y="196" width="13" height="18" rx="6" fill="#171020" />
-      <ellipse cx="72" cy="218" rx="14" ry="6" fill="#171020" />
-      <ellipse cx="112" cy="218" rx="14" ry="6" fill="#171020" />
-      <rect x="48" y="148" width="88" height="52" rx="22" fill="#662d91" stroke="#171020" strokeWidth="4" />
-      <ellipse cx="92" cy="174" rx="24" ry="15" fill="#ffffff" opacity="0.95" />
-      <path d="M92 182c-7-5.5-11-9.5-11-14a6 6 0 0 1 11-3.6A6 6 0 0 1 103 168c0 4.5-4 8.5-11 14z" fill="#662d91" />
-      <rect x="84" y="138" width="16" height="10" fill="#171020" />
-      <rect x="36" y="44" width="112" height="96" rx="34" fill="#e1d0f3" stroke="#171020" strokeWidth="4" />
-      <rect x="26" y="84" width="12" height="24" rx="6" fill="#662d91" stroke="#171020" strokeWidth="3" />
-      <rect x="146" y="84" width="12" height="24" rx="6" fill="#662d91" stroke="#171020" strokeWidth="3" />
-      <rect x="54" y="62" width="76" height="58" rx="24" fill="#171020" />
-      <ellipse cx="76" cy="88" rx="6" ry="8" fill="#e1d0f3" />
-      <ellipse cx="108" cy="88" rx="6" ry="8" fill="#e1d0f3" />
-      <circle cx="78" cy="85" r="2" fill="#ffffff" />
-      <circle cx="110" cy="85" r="2" fill="#ffffff" />
-      <path d="M84 104q8 7 16 0" fill="none" stroke="#e1d0f3" strokeWidth="3.5" strokeLinecap="round" />
-      <ellipse cx="52" cy="112" rx="7" ry="4.5" fill="#c9a3e8" />
-      <ellipse cx="132" cy="112" rx="7" ry="4.5" fill="#c9a3e8" />
-    </svg>
-  );
-}
-
 const LOGO_ASIMOV = `${import.meta.env.BASE_URL}marca/asimov-logo.png`;
 const TRIANGULO_ASIMOV = `${import.meta.env.BASE_URL}marca/asimov-triangulo.png`;
 
@@ -264,10 +229,12 @@ function QuizDoModulo({
   moduloId,
   jaConcluido,
   aoConcluir,
+  pet,
 }: {
   moduloId: string;
   jaConcluido: boolean;
   aoConcluir: (acertos: number) => void;
+  pet: PetConfig;
 }) {
   const perguntas = QUIZ[moduloId] ?? [];
   const [idx, setIdx] = useState(0);
@@ -278,7 +245,10 @@ function QuizDoModulo({
   if (jaConcluido && !terminou) {
     return (
       <section className="cartao-desafio quiz">
-        <h2><Icone nome="target" /> Quiz do módulo</h2>
+        <div className="quiz-topo">
+          <h2><Icone nome="target" /> Quiz do módulo</h2>
+          <PetSvg config={pet} humor="feliz" className="pet-quiz" />
+        </div>
         <p className="ok-msg">✓ Quiz concluído. Bom trabalho!</p>
       </section>
     );
@@ -297,7 +267,10 @@ function QuizDoModulo({
   }
   return (
     <section className="cartao-desafio quiz">
-      <h2><Icone nome="target" /> Quiz do módulo</h2>
+      <div className="quiz-topo">
+        <h2><Icone nome="target" /> Quiz do módulo</h2>
+        <PetSvg config={pet} humor={terminou ? (acertos >= 2 ? 'celebrando' : 'ops') : escolhida === null ? 'pensando' : escolhida === p.correta ? 'feliz' : 'ops'} className="pet-quiz" />
+      </div>
       {!terminou ? (
         <>
           <p className="muted" style={{ marginTop: 0 }}>
@@ -326,7 +299,7 @@ function QuizDoModulo({
           {escolhida !== null && (
             <>
               <p className={escolhida === p.correta ? 'ok-msg' : 'erro-form'}>
-                {escolhida === p.correta ? '✓ Isso aí!' : 'Não foi dessa vez.'} {p.explicacao}
+                {escolhida === p.correta ? '✓ Isso aí!' : 'Não foi dessa vez.'} {partesRicas(p.explicacao)}
               </p>
               {!ultima && (
                 <button
@@ -531,6 +504,16 @@ export default function App() {
   const [msgConvidado, setMsgConvidado] = useState('');
   const [buscaAluno, setBuscaAluno] = useState('');
   const [alunoSelId, setAlunoSelId] = useState<string | null>(null);
+  const [petConfig, setPetConfig] = useState<PetConfig>(() => {
+    try {
+      const salvo = localStorage.getItem('asimov.pet');
+      return salvo ? { ...PET_PADRAO, ...(JSON.parse(salvo) as Partial<PetConfig>) } : PET_PADRAO;
+    } catch {
+      return PET_PADRAO;
+    }
+  });
+  const [humorPreview, setHumorPreview] = useState<HumorPet>('normal');
+  const [msgPet, setMsgPet] = useState('');
 
   const ehAlunoLocal = !temSupabase && sessaoLocal?.papel !== 'professor';
 
@@ -539,6 +522,7 @@ export default function App() {
       const p = await carregarPerfil(userId);
       setPerfil(p);
       setErroSessao('');
+      if (p?.avatar) setPetConfig({ ...PET_PADRAO, ...p.avatar });
       if (p?.papel === 'aluno') {
         const prog = await carregarProgresso(userId).catch(() => ({} as Progresso));
         setProgresso(prog);
@@ -791,6 +775,14 @@ export default function App() {
     }
   }
 
+  async function salvarPet() {
+    salvarLS('asimov.pet', petConfig);
+    if (temSupabase && alunoIdAtual) {
+      await salvarPetAvatar(alunoIdAtual, petConfig).catch(() => undefined);
+    }
+    setMsgPet(`Pet "${petConfig.nome || 'Pixel'}" salvo! Ele já está reagindo nas lições.`);
+  }
+
   async function salvarQuiz(moduloId: string) {
     const chave = `${moduloId}-quiz`;
     const novo = { ...progresso, [chave]: true };
@@ -1018,6 +1010,9 @@ export default function App() {
           </span>
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+          <button type="button" className="btn btn-pet-topo" onClick={() => setVista('pet')} aria-label="Meu pet">
+            <PetSvg config={petConfig} humor="feliz" className="pet-mini" /> Meu pet
+          </button>
           <button
             type="button"
             className="btn btn-tema"
@@ -1060,7 +1055,7 @@ export default function App() {
             onSubmit={(e) => void (ehProfessor ? entrarProfessorForm(e) : entrarAlunoForm(e))}
           >
             <div className="login-lado">
-              <RoboIlustracao />
+              <PetSvg config={petConfig} humor="sonolento" className="pet-login anim-bob" />
               <h2 className="login-chamada">
                 Aprenda a programar.
                 <br />
@@ -1358,6 +1353,106 @@ export default function App() {
             </>
           )}
         </main>
+      ) : vista === 'pet' ? (
+        <main className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('trilha')}>
+            ← Voltar à trilha
+          </button>
+          <p className="breadcrumb">Meu pet</p>
+          <h1>Seu pet, seu estilo</h1>
+          <p className="muted">
+            O pet acompanha seu aprendizado: ele reage nas lições, nos desafios e no quiz. Escolha forma, cor e
+            acessório, dê um nome e salve. No login ele aparece sonolento, esperando você chegar.
+          </p>
+          <div className="pet-editor">
+            <section className="pet-preview">
+              <PetSvg config={petConfig} humor={humorPreview} className="pet-grande anim-bob" />
+              <p className="pet-nome-preview">{petConfig.nome || 'Sem nome'}</p>
+              <p className="muted" style={{ fontSize: '0.85rem' }}>
+                Teste as expressões que ele usa nas lições:
+              </p>
+              <div className="pet-humores" role="group" aria-label="Testar expressões do pet">
+                {(['normal', 'feliz', 'pensando', 'celebrando', 'sonolento', 'ops'] as HumorPet[]).map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    className={`btn btn-toggle${humorPreview === h ? ' ativo' : ''}`}
+                    aria-pressed={humorPreview === h}
+                    onClick={() => setHumorPreview(h)}
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+            </section>
+            <section className="pet-opcoes">
+              <div className="campo">
+                <label htmlFor="nome-pet">Nome do pet</label>
+                <input
+                  id="nome-pet"
+                  value={petConfig.nome}
+                  onChange={(e) => setPetConfig((prev) => ({ ...prev, nome: e.target.value }))}
+                  maxLength={16}
+                  placeholder="Ex.: Pixel"
+                />
+              </div>
+              <h3>Forma</h3>
+              <div className="pet-formas">
+                {FORMAS_PET.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`pet-forma-btn${petConfig.forma === f.id ? ' sel' : ''}`}
+                    aria-pressed={petConfig.forma === f.id}
+                    onClick={() => setPetConfig((prev) => ({ ...prev, forma: f.id }))}
+                  >
+                    <PetSvg config={{ ...petConfig, forma: f.id }} humor="feliz" className="pet-mini-forma" />
+                    <span>{f.label}</span>
+                  </button>
+                ))}
+              </div>
+              <h3>Cor</h3>
+              <div className="pet-cores">
+                {CORES_PET.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`pet-cor${petConfig.cor === c.id ? ' sel' : ''}`}
+                    style={{ background: c.hex }}
+                    title={c.label}
+                    aria-label={`Cor ${c.label}`}
+                    aria-pressed={petConfig.cor === c.id}
+                    onClick={() => setPetConfig((prev) => ({ ...prev, cor: c.id }))}
+                  />
+                ))}
+              </div>
+              <h3>Acessório</h3>
+              <div className="pet-acessorios">
+                {ACESSORIOS_PET.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    className={`btn btn-toggle${petConfig.acessorio === a.id ? ' ativo' : ''}`}
+                    aria-pressed={petConfig.acessorio === a.id}
+                    onClick={() => setPetConfig((prev) => ({ ...prev, acessorio: a.id }))}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+              <div className="linha-acoes">
+                <button type="button" className="btn btn-primario" onClick={() => void salvarPet()}>
+                  Salvar pet
+                </button>
+              </div>
+              {msgPet && (
+                <p className="ok-msg" aria-live="polite">
+                  {msgPet}
+                </p>
+              )}
+            </section>
+          </div>
+        </main>
       ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
         <main className="pagina">
           <button type="button" className="btn" onClick={() => setVista('licao')}>
@@ -1372,8 +1467,8 @@ export default function App() {
 
           {licaoDetalhe.desafio && (
             <section className="cartao-desafio">
-              <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
-              <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
+              <div className="desafio-topo"><div><h2><Icone nome="target" /> Mini-desafio desta lição</h2>
+              <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p></div><PetSvg config={petConfig} humor={desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'ops' : 'pensando'} className="pet-desafio" /></div>
               {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
               {desafioStatus === 'falhou' && (
                 <p className="erro-form">Ainda não: compare a saída no terminal com o enunciado e tente de novo.</p>
@@ -1391,7 +1486,7 @@ export default function App() {
               <h2>Editor</h2>
               <EditorCodigo codigo={codigo} aoMudar={setCodigo} />
               <div className="campo" style={{ marginTop: '1rem' }}>
-                <label htmlFor="entrada-licao">Entrada (uma linha por leitura de entrada())</label>
+                <label htmlFor="entrada-licao">Entrada (uma linha por leitura de <code className="cod">entrada()</code>)</label>
                 <textarea
                   id="entrada-licao"
                   value={entradaTexto}
@@ -1511,7 +1606,7 @@ export default function App() {
           ) : (
             <>
               <div className="campo" style={{ marginTop: '1rem' }}>
-                <label htmlFor="entrada">Entrada (uma linha por leitura de entrada())</label>
+                <label htmlFor="entrada">Entrada (uma linha por leitura de <code className="cod">entrada()</code>)</label>
                 <textarea
                   id="entrada"
                   value={entradaTexto}
@@ -1599,8 +1694,8 @@ export default function App() {
 
               {moduloAtual.desafio && (
                 <section className="cartao-desafio">
-                  <h2><Icone nome="target" /> Desafio do módulo</h2>
-                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p>
+                  <div className="desafio-topo"><div><h2><Icone nome="target" /> Desafio do módulo</h2>
+                  <p>{partesRicas(moduloAtual.desafio.enunciado)}</p></div><PetSvg config={petConfig} humor={desafioStatus === 'passou' ? 'celebrando' : desafioStatus === 'falhou' ? 'ops' : 'pensando'} className="pet-desafio" /></div>
                   {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir o módulo.</p>}
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>
@@ -1612,6 +1707,7 @@ export default function App() {
                 moduloId={moduloAtual.id}
                 jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
                 aoConcluir={(n) => { if (n >= 2) void salvarQuiz(moduloAtual.id); }}
+                pet={petConfig}
               />
             </aside>
           </div>
@@ -1665,7 +1761,10 @@ export default function App() {
                 </div>
               )}
             </div>
-            <div className="anel-caixa" aria-hidden="true">
+            <button type="button" className="hero-pet" onClick={() => setVista('pet')} title="Customizar meu pet" aria-label="Customizar meu pet">
+            <PetSvg config={petConfig} humor={streakDias >= 2 ? 'feliz' : 'normal'} className="pet-hero anim-bob" />
+          </button>
+          <div className="anel-caixa" aria-hidden="true">
             <svg className="anel" viewBox="0 0 120 120">
               <circle cx="60" cy="60" r="52" className="anel-trilho" />
               <circle
@@ -1723,7 +1822,7 @@ export default function App() {
                 >
                   <span className="mod-numero">{m.numero}</span>
                   <h3>{m.titulo}</h3>
-                  <p>{m.descricao}</p>
+                  <p>{partesRicas(m.descricao)}</p>
                   <span className="mod-projeto">🏁 Big Project: {m.projetoFinal}</span>
                   {licoesFeitas > 0 && (
                     <span className="mod-licoes">

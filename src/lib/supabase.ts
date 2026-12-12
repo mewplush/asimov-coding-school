@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import type { PetConfig } from '../components/Pet';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -30,6 +31,7 @@ export interface Perfil {
   id: string;
   apelido: string;
   papel: 'aluno' | 'professor' | 'admin';
+  avatar?: PetConfig | null;
 }
 
 /** Apelido válido: 3–20 caracteres [a-z0-9_], já normalizado. */
@@ -123,9 +125,16 @@ export async function sair() {
 
 export async function carregarPerfil(userId: string): Promise<Perfil | null> {
   const sb = exigirCliente();
-  const { data, error } = await sb.from('perfis').select('id,apelido,papel').eq('id', userId).maybeSingle();
+  const { data, error } = await sb.from('perfis').select('id,apelido,papel,avatar').eq('id', userId).maybeSingle();
   if (error) throw error;
   return (data as Perfil | null) ?? null;
+}
+
+/** Salva a configuração do pet no perfil (coluna avatar jsonb). */
+export async function salvarPetAvatar(alunoId: string, config: PetConfig): Promise<void> {
+  const sb = exigirCliente();
+  const { error } = await sb.from('perfis').update({ avatar: config }).eq('id', alunoId);
+  if (error) throw error;
 }
 
 export async function carregarProgresso(alunoId: string): Promise<Record<string, boolean>> {

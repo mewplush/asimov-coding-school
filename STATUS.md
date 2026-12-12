@@ -102,8 +102,11 @@ apagado em Storage junto.
 - Splash só com o triângulo da Asimov (recorte transparente, sem o quadrado
   nem o wordmark), branco suavizado no tema claro e robozinho fofinho no
   login (estrela na antena, bochechas e coração na barriga).
-- Mascote adaptativo: 10 conceitos apresentados ao mantenedor (5 robôs e
-  5 blobs estilo dots) aguardando escolha para virar emoticon reativo.
+- Mascote adaptativo estilo "dots" (formas simples com olhinhos, sem copiar
+  mascotes de referência): aba Meu pet para customizar forma, cor, acessório
+  e nome, com persistência no perfil (`avatar` jsonb). O pet reage no login
+  (sonolento), no dashboard (feliz com streak), nos desafios (pensando, ops
+  ao errar, celebrando ao passar) e no quiz.
 - Ícones de tema sol/lua minimalistas em SVG na cor da marca (roxo no claro,
   lavanda no escuro), no lugar dos emojis do botão de tema.
 
