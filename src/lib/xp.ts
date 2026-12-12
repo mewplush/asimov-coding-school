@@ -17,13 +17,26 @@ export interface NivelXP {
 }
 
 export const NIVEIS_XP: NivelXP[] = [
-  { nome: 'Aprendiz', min: 0 },
-  { nome: 'Explorador', min: 100 },
-  { nome: 'Piloto', min: 250 },
-  { nome: 'Programador', min: 450 },
-  { nome: 'Engenheiro', min: 700 },
-  { nome: 'Arquiteto', min: 1000 },
-  { nome: 'Mestre Nebula', min: 1400 },
+  { nome: 'Iniciante', min: 0 },
+  { nome: 'Curioso', min: 100 },
+  { nome: 'Aprendiz', min: 200 },
+  { nome: 'Explorador', min: 300 },
+  { nome: 'Criador', min: 400 },
+  { nome: 'Praticante', min: 525 },
+  { nome: 'Programador', min: 650 },
+  { nome: 'Inventor', min: 775 },
+  { nome: 'Construtor', min: 900 },
+  { nome: 'Avançado', min: 1050 },
+  { nome: 'Especialista', min: 1200 },
+  { nome: 'Estrategista', min: 1350 },
+  { nome: 'Mestre', min: 1500 },
+  { nome: 'Expert', min: 1650 },
+  { nome: 'Elite', min: 1800 },
+  { nome: 'Gênio', min: 1950 },
+  { nome: 'Lenda', min: 2100 },
+  { nome: 'Campeão', min: 2225 },
+  { nome: 'Supremo', min: 2350 },
+  { nome: 'Lendário', min: 2470 },
 ];
 
 export function calcularXP(
