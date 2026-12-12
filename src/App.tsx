@@ -223,6 +223,35 @@ function LogoAsimov({ className }: { className?: string }) {
   return <img className={className} src={LOGO_ASIMOV} alt="Logo oficial da Asimov FTC #21081" />;
 }
 
+function Splash() {
+  const [pct, setPct] = useState(0);
+  const [sumiu, setSumiu] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem('asimov.splash')) {
+      setSumiu(true);
+      return;
+    }
+    const ini = Date.now();
+    const iv = setInterval(() => {
+      const p = Math.min(100, Math.round(((Date.now() - ini) / 850) * 100));
+      setPct(p);
+      if (p >= 100) {
+        clearInterval(iv);
+        sessionStorage.setItem('asimov.splash', '1');
+        setTimeout(() => setSumiu(true), 200);
+      }
+    }, 40);
+    return () => clearInterval(iv);
+  }, []);
+  if (sumiu) return null;
+  return (
+    <div className={`splash${pct >= 100 ? ' splash-fora' : ''}`} aria-hidden="true">
+      <LogoAsimov />
+      <span className="splash-pct">{pct}%</span>
+    </div>
+  );
+}
+
 function QuizDoModulo({
   moduloId,
   jaConcluido,
@@ -969,6 +998,7 @@ export default function App() {
 
   return (
     <>
+      <Splash />
       <header className="topo">
         <div className="logo">
           <span className="logo-marca" aria-hidden>
@@ -1020,7 +1050,7 @@ export default function App() {
               <h2 className="login-chamada">
                 Aprenda a programar.
                 <br />
-                De verdade.
+                <em>De verdade.</em>
               </h2>
               <p className="login-sub">
                 Da Nebula no navegador ao Java do robô, no seu ritmo e com projetos de verdade.
@@ -1577,7 +1607,9 @@ export default function App() {
           <section className="hero">
             <div className="hero-texto">
               <span className="hero-selo">SUA TRILHA · NO SEU RITMO</span>
-              <h1>Olá, {nomeExibido}! </h1>
+              <h1>
+                Olá, <em>{nomeExibido}</em>!
+              </h1>
               <p>
                 {ehProf && !ehAlunoLocal
                   ? 'Você entrou como professor. Use o Painel do professor para criar turmas e acompanhar o progresso.'

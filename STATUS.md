@@ -95,6 +95,10 @@ apagado em Storage junto.
   login dividido com ilustração do robô e anel de progresso no hero.
 - Quiz com nota mínima (2 de 3 para salvar, com tentar de novo) e botão
   Revisão relâmpago no dashboard sorteando uma lição já concluída.
+- Direção PacificSec (pacificsec.com): hero em bloco roxo cheio sangrando
+  nas bordas, serifada editorial Fraunces nos títulos, kickers mono com
+  bolinha, réguas finas entre seções, grade blueprint no painel do login e
+  splash de abertura com logo e percentual mono uma vez por sessão.
 
 ## Melhorias sugeridas (priorizadas)
 
