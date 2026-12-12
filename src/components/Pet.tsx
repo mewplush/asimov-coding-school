@@ -255,9 +255,9 @@ function acessorio(id: AcessorioPet, corAcess: string) {
     case 'coroa':
       return (
         <>
-          <path d="M36 32 L42 10 L55 24 L60 6 L65 24 L78 10 L84 32 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="2" strokeLinejoin="round" />
-          <rect x="36" y="32" width="48" height="8" rx="3" fill="#fbbf24" stroke="#92400e" strokeWidth="2" />
-          <circle cx="60" cy="36" r="2.6" fill="#662d91" />
+          <path d="M36 38 L42 16 L55 30 L60 12 L65 30 L78 16 L84 38 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="2" strokeLinejoin="round" />
+          <rect x="36" y="38" width="48" height="8" rx="3" fill="#fbbf24" stroke="#92400e" strokeWidth="2" />
+          <circle cx="60" cy="42" r="2.6" fill="#662d91" />
         </>
       );
     case 'lacinho':
