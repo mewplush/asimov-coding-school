@@ -2083,6 +2083,16 @@ export default function App() {
   const podeConcluirModulo = moduloAtual
     ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) || (desafioStatus === 'passou' && projetoEnviadoAtual)
     : false;
+  const liberouBigProject = moduloAtual
+    ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) || !!progresso[moduloAtual.id]
+    : false;
+  const proximaLicaoModulo = moduloAtual
+    ? (() => {
+        const ls = licoesDe(moduloAtual.id);
+        const i = ls.findIndex((l) => !progresso[l.id]);
+        return i >= 0 ? { indice: i } : null;
+      })()
+    : null;
 
   return (
     <>
@@ -3428,7 +3438,9 @@ export default function App() {
 
           <div className="licao-grade">
             <div className="licao-principal">
-              <h2 style={{ marginTop: '0.4rem' }}>Editor</h2>
+              {liberouBigProject ? (
+            <>
+<h2 style={{ marginTop: '0.4rem' }}>Editor</h2>
           <Suspense fallback={<div className="editor-caixa editor-carregando">Carregando editor…</div>}><EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} /></Suspense>
                   {msgRascunho && <p className="rascunho-aviso">{msgRascunho}</p>}
 
@@ -3555,11 +3567,32 @@ export default function App() {
             </p>
           )}
           {msgProjeto && <p aria-live="polite">{msgProjeto}</p>}
+            </>
+          ) : (
+            <section className="cartao-desafio bigproject-bloqueado">
+              <div className="desafio-topo">
+                <div>
+                  <h2><Icone nome="lock" /> Big Project bloqueado</h2>
+                  <p>
+                    O editor do módulo, o desafio final e o envio do projeto liberam quando você terminar a última lição
+                    {proximaLicaoModulo ? ` (continua na lição ${proximaLicaoModulo.indice + 1} de ${licoesDe(moduloAtual.id).length})` : ''}.
+                    Sem pressa: um passo de cada vez.
+                  </p>
+                </div>
+                <PetSvg config={petConfig} humor="pensando" className="pet-desafio" />
+              </div>
+              {proximaLicaoModulo && moduloAtual && (
+                <button type="button" className="btn btn-primario" onClick={() => abrirLicao(moduloAtual, proximaLicaoModulo.indice)}>
+                  Continuar lição {proximaLicaoModulo.indice + 1} →
+                </button>
+              )}
+            </section>
+          )}
             </div>
 
             <aside className="licao-lateral">
 
-              {moduloAtual.desafio && (
+              {liberouBigProject && moduloAtual.desafio && (
                 <section className="cartao-desafio">
                   <div className="desafio-topo"><div><h2><Icone nome="target" /> Desafio do módulo</h2>
                   <p>{partesRicas(moduloAtual.desafio.enunciado)}</p></div><span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span></div>
