@@ -511,7 +511,20 @@ textarea { resize: vertical; font-family: 'Cascadia Code', 'Cascadia Mono', Cons
 
 .cartao-modulo:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--surface-strong); }
 .cartao-modulo:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--surface-strong); }
-.cartao-modulo.bloqueado { opacity: 0.55; cursor: not-allowed; }
+.cartao-modulo.bloqueado {
+  opacity: 0.62;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  box-shadow: none;
+}
+
+.cartao-modulo.bloqueado:hover { transform: none; }
+
+.licao-item[disabled] {
+  opacity: 0.6;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
 .cartao-modulo.feito { background: var(--surface); }
 
 .cartao-modulo .mod-numero {
