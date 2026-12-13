@@ -1090,6 +1090,8 @@ details summary:hover { color: var(--primary); }
 
 .rodape p { margin: 0; line-height: 1.5; }
 
+.rodape .btn { margin-left: 0; }
+
 /* ---------- Responsivo ---------- */
 
 @media (max-width: 920px) {

@@ -85,7 +85,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz' | 'privacidade';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz' | 'privacidade' | 'glossario';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -168,6 +168,87 @@ function Splash() {
       <img className="splash-triangulo" src={TRIANGULO_ASIMOV} alt="" />
       <span className="splash-pct">{pct}%</span>
     </div>
+  );
+}
+
+const TERMOS_GLOSSARIO: { termo: string; nebula: string; java: string }[] = [
+  { termo: 'falar / mostrar', nebula: 'falar(...)', java: 'System.out.println(...)' },
+  { termo: 'declarar variável', nebula: 'declarar nome = valor', java: 'Tipo nome = valor;' },
+  { termo: 'se / senão', nebula: 'se cond entao ... senao ... fim', java: 'if (cond) { ... } else { ... }' },
+  { termo: 'enquanto', nebula: 'enquanto cond faca ... fim', java: 'while (cond) { ... }' },
+  { termo: 'para cada', nebula: 'para cada x em lista faca', java: 'for (Tipo x : lista)' },
+  { termo: 'função', nebula: 'funcao nome usando (args)', java: 'static Tipo nome(Tipo arg)' },
+  { termo: 'retornar', nebula: 'retornar valor', java: 'return valor;' },
+  { termo: 'parar / continuar', nebula: 'parar / continuar', java: 'break / continue' },
+  { termo: 'tentar / capturar', nebula: 'tentar ... capturar erro', java: 'try { ... } catch (Exception e) { ... }' },
+  { termo: 'conferir (pré-condição)', nebula: 'conferir cond usando "Tipo" detalhes "..."', java: 'if (!cond) throw new IllegalArgumentException("...")' },
+  { termo: 'importar módulo', nebula: 'de modulos.x importar y', java: 'import pacote.Y;' },
+  { termo: 'ponto de entrada', nebula: 'app.neb', java: 'class Main + main (a moldura)' },
+  { termo: 'classe / construtor', nebula: 'classe Nome / construtor(esse, ...)', java: 'class Nome { Nome(...) { ... } }' },
+  { termo: 'este objeto', nebula: 'esse', java: 'this' },
+  { termo: 'campo privado (convenção)', nebula: 'esse.__interno', java: 'private (imposto pelo compilador)' },
+  { termo: 'herança', nebula: 'classe B extende A', java: 'class B extends A' },
+  { termo: 'método abstrato (convenção)', nebula: 'base que falha com conferir', java: 'abstract / interface' },
+  { termo: 'objeto virando texto', nebula: 'funcao texto / "${obj}"', java: 'toString()' },
+  { termo: 'lista', nebula: '[1, 2, 3] / tamanho(lista)', java: 'ArrayList<T> / lista.size(); int[] / arr.length' },
+  { termo: 'dicionário', nebula: '{chave: valor}', java: 'HashMap<K, V>' },
+  { termo: 'texto (string)', nebula: '"..." com ${interpolação}', java: 'String com + (sem interpolação)' },
+  { termo: 'OpMode (FTC)', nebula: '—', java: 'extends OpMode: init/loop/stop' },
+  { termo: 'hardwareMap (FTC)', nebula: '—', java: 'dicionário de hardware configurado' },
+  { termo: 'mecanum (FTC)', nebula: '—', java: 'tração omnidirecional (frente/lateral/giro)' },
+  { termo: 'encoder (FTC)', nebula: '—', java: 'ticks de posição do motor' },
+  { termo: 'IMU / heading (FTC)', nebula: '—', java: 'orientação do robô em graus' },
+  { termo: 'controle P/PID (FTC)', nebula: '—', java: 'potência = ganho × erro (saturada)' },
+  { termo: 'máquina de estados (FTC)', nebula: '—', java: 'enum + switch sem bloquear o loop()' },
+];
+
+function GlossarioPage({ aoVoltar }: { aoVoltar: () => void }) {
+  const [busca, setBusca] = useState('');
+  const filtrados = TERMOS_GLOSSARIO.filter((t) =>
+    `${t.termo} ${t.nebula} ${t.java}`.toLowerCase().includes(busca.trim().toLowerCase()),
+  );
+  return (
+    <main id="conteudo" className="pagina">
+      <button type="button" className="btn" onClick={aoVoltar}>
+        ← Voltar
+      </button>
+      <p className="breadcrumb">Glossário</p>
+      <h1>Nebula → Java → FTC, termo a termo</h1>
+      <p className="muted">
+        A mesma ideia nas três grafias. Busque por conceito, comando ou palavra em inglês (loop, array, method)
+        para reconhecer o vocabulário dos docs oficiais da FTC.
+      </p>
+      <div className="campo" style={{ maxWidth: '420px' }}>
+        <label htmlFor="busca-glossario">Buscar termo</label>
+        <input id="busca-glossario" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="ex.: loop, lista, this…" />
+      </div>
+      <div className="mapa-conceitos" style={{ marginTop: '1rem' }}>
+        <table>
+          <thead>
+            <tr>
+              <th>Termo no curso</th>
+              <th>Em Nebula</th>
+              <th>Em Java / FTC</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtrados.map((t) => (
+              <tr key={t.termo}>
+                <td><strong>{t.termo}</strong></td>
+                <td><code className="cod">{t.nebula}</code></td>
+                <td><code className="cod">{t.java}</code></td>
+              </tr>
+            ))}
+            {filtrados.length === 0 && (
+              <tr>
+                <td colSpan={3}>Nenhum termo com “{busca}”.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">Versão completa no repositório: curriculum/glossario.md</p>
+    </main>
   );
 }
 
@@ -2169,6 +2250,69 @@ export default function App() {
   }
 
   const ehJava = moduloAtual ? ['m13', 'm14', 'm15', 'm16'].includes(moduloAtual.id) : false;
+
+  // Roteamento por hash: espelha a tela na URL (#/m03/a4, #/pet...) e respeita voltar/avançar e links diretos.
+  useEffect(() => {
+    const montar = () => {
+      if (vista === 'landing') return '#/';
+      if (vista === 'entrar') return '#/entrar';
+      if (vista === 'aula' && licaoAtual) return `#/${licaoAtual.modulo.id}/a${licaoAtual.indice + 1}`;
+      if (vista === 'quiz' && moduloAtual) return `#/${moduloAtual.id}/quiz`;
+      if (vista === 'licao' && moduloAtual) return `#/${moduloAtual.id}`;
+      return `#/${vista}`;
+    };
+    const h = montar();
+    if (window.location.hash !== h) window.history.replaceState(null, '', h);
+  }, [vista, moduloAtual, licaoAtual]);
+
+  useEffect(() => {
+    const aplicar = () => {
+      const partes = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+      if (partes.length === 0) {
+        setVista('landing');
+        return;
+      }
+      const [p0, p1] = partes;
+      if (p0 === 'privacidade' || p0 === 'glossario' || p0 === 'entrar') {
+        setVista(p0);
+        return;
+      }
+      if (['pet', 'portfolio', 'avaliacoes', 'leaderboard', 'professor'].includes(p0)) {
+        setVista(p0 as Vista);
+        return;
+      }
+      const mod = MODULOS.find((m) => m.id === p0);
+      if (mod) {
+        if (p1 === 'quiz') {
+          setModuloAtual(mod);
+          setLicaoAtual(null);
+          setVista('quiz');
+          return;
+        }
+        const mA = /^a(\d+)$/.exec(p1 ?? '');
+        if (mA) {
+          const idx = Number(mA[1]) - 1;
+          const ls = licoesDe(mod.id);
+          if (idx >= 0 && idx < ls.length) {
+            const anterior = idx > 0 ? ls[idx - 1].id : null;
+            if (anterior && !progresso[anterior]) {
+              abrirModulo(mod);
+            } else {
+              abrirLicao(mod, idx);
+            }
+          }
+          return;
+        }
+        abrirModulo(mod);
+        return;
+      }
+      setVista('trilha');
+    };
+    aplicar();
+    window.addEventListener('hashchange', aplicar);
+    return () => window.removeEventListener('hashchange', aplicar);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const licaoDetalhe = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice] : undefined;
   const humorDesafioPet: HumorPet =
     desafioStatus === 'passou'
@@ -2351,14 +2495,14 @@ export default function App() {
           </ul>
           <h2>Quem vê o quê</h2>
           <ul>
-            <li>O **professor da sua turma** (dono ou co-professor convidado) vê seu progresso, projetos e feedback.</li>
-            <li>O **Leaderboard** mostra só apelido, nome da turma e XP, para qualquer aluno logado. O escopo “Minha turma” é o padrão de leitura recomendado.</li>
+            <li>O <strong>professor da sua turma</strong> (dono ou co-professor convidado) vê seu progresso, projetos e feedback.</li>
+            <li>O <strong>Leaderboard</strong> mostra só apelido, nome da turma e XP, para qualquer aluno logado. O escopo “Minha turma” é o padrão de leitura recomendado.</li>
             <li>Os dados ficam no Supabase (banco do projeto), protegidos por regras de acesso por conta (RLS): aluno só lê os próprios dados; professor só lê os das turmas dele.</li>
           </ul>
           <h2>Seus direitos</h2>
           <p>
             Você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento. Para alunos, fale com o
-            professor da turma; pelo site, use o botão **Reportar problema** no rodapé (ele já anexa apelido, turma e
+            professor da turma; pelo site, use o botão <strong>Reportar problema</strong> no rodapé (ele já anexa apelido, turma e
             contexto da tela). Apagar a conta apaga também progresso, projetos e eventos dela.
           </p>
           <p className="muted">Asimov Coding School · Asimov FTC #21081 · Londrina, PR</p>
@@ -3072,6 +3216,8 @@ export default function App() {
             })
           )}
         </main>
+      ) : vista === 'glossario' ? (
+        <GlossarioPage aoVoltar={() => setVista(logado ? 'trilha' : 'landing')} />
       ) : vista === 'leaderboard' ? (
         <main id="conteudo" className="pagina">
           <p className="breadcrumb">Leaderboard</p>
