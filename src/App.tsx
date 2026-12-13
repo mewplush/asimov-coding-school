@@ -2184,10 +2184,10 @@ export default function App() {
   const enviosOrdenados = [...enviosTurma].sort((a, b) =>
     (b.enviado_em ?? b.avaliado_em ?? '').localeCompare(a.enviado_em ?? a.avaliado_em ?? ''),
   );
-  function nomeAvaliador(id?: string | null): string {
-    if (!id) return 'professor';
+  function nomeAvaliador(id?: string | null): string | null {
+    if (!id) return null;
     if (perfil && id === perfil.id) return perfil.apelido;
-    return professoresTurma.find((x) => x.professor_id === id)?.apelido ?? 'professor';
+    return professoresTurma.find((x) => x.professor_id === id)?.apelido ?? null;
   }
   function renderLinhaEnvio(p: ProjetoEnvio, origem: 'turma' | 'aluno') {
     const quando = p.enviado_em ?? p.avaliado_em;
@@ -2196,7 +2196,7 @@ export default function App() {
         <span className="prof-envio-avatar" aria-hidden="true">{apelidoDe(p.aluno_id).charAt(0).toUpperCase()}</span>
         <span className="prof-envio-texto">
           <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}
-          <small>{p.status === 'avaliado' && p.avaliado_em ? `avaliado por ${nomeAvaliador(p.avaliado_por)} em ${new Date(p.avaliado_em).toLocaleString('pt-BR')}` : quando ? new Date(quando).toLocaleDateString('pt-BR') : 'sem data de envio'}{p.status === 'avaliado' && p.nota != null ? ` · nota ${p.nota}/10` : ''}</small>
+          <small>{p.status === 'avaliado' && p.avaliado_em ? `avaliado ${p.avaliado_por ? `por ${nomeAvaliador(p.avaliado_por) ?? 'professor da turma'} ` : ''}em ${new Date(p.avaliado_em).toLocaleString('pt-BR')}` : quando ? new Date(quando).toLocaleDateString('pt-BR') : 'sem data de envio'}{p.status === 'avaliado' && p.nota != null ? ` · nota ${p.nota}/10` : ''}</small>
         </span>
         <span className={`selo-inline${p.status === 'enviado' ? ' alerta' : ''}`}>{p.status === 'avaliado' ? '✓ avaliado' : p.status === 'enviado' ? 'aguardando' : 'rascunho'}</span>
         <span className="licao-seta" aria-hidden="true">→</span>
@@ -2220,7 +2220,11 @@ export default function App() {
         )}
         {p.status === 'avaliado' && p.avaliado_em && (
           <p className="muted">
-            Avaliado por <strong>{nomeAvaliador(p.avaliado_por)}</strong> em {new Date(p.avaliado_em).toLocaleString('pt-BR')}
+            {p.avaliado_por ? (
+              <>Avaliado por <strong>{nomeAvaliador(p.avaliado_por) ?? 'professor da turma'}</strong> em {new Date(p.avaliado_em).toLocaleString('pt-BR')}</>
+            ) : (
+              <>Avaliado em {new Date(p.avaliado_em).toLocaleString('pt-BR')} (feito antes de o app registrar quem avaliou)</>
+            )}
           </p>
         )}
         {p.feedback && <p className="muted">Feedback: {p.feedback}</p>}
