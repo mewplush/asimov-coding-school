@@ -240,6 +240,13 @@ apagado em Storage junto.
   aluno, que virou linhas clicáveis). Botão "Apagar turma" visível só para
   o dono, com confirmação; matrículas caem em cascata (policy e FKs já
   existiam na migration 0001, sem migration nova).
+- No detalhe do aluno, "Mapa de conceitos" e "Módulos e lições" viraram
+  seções expansíveis (details fechados por padrão, abre/fecha independente).
+- Big Projects avaliados mostram quem avaliou e o horário: o app agora
+  grava `avaliado_por` (coluna que já existia na 0001) ao avaliar e exibe
+  "Avaliado por {apelido} em {data e hora}" no painel; na aba Avaliações
+  do aluno o selo ganhou o horário (o nome não resolve para o aluno por
+  causa do RLS de perfis).
 
 ## Melhorias sugeridas (priorizadas)
 

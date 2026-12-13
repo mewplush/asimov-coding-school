@@ -2184,6 +2184,11 @@ export default function App() {
   const enviosOrdenados = [...enviosTurma].sort((a, b) =>
     (b.enviado_em ?? b.avaliado_em ?? '').localeCompare(a.enviado_em ?? a.avaliado_em ?? ''),
   );
+  function nomeAvaliador(id?: string | null): string {
+    if (!id) return 'professor';
+    if (perfil && id === perfil.id) return perfil.apelido;
+    return professoresTurma.find((x) => x.professor_id === id)?.apelido ?? 'professor';
+  }
   function renderLinhaEnvio(p: ProjetoEnvio, origem: 'turma' | 'aluno') {
     const quando = p.enviado_em ?? p.avaliado_em;
     return (
@@ -2191,7 +2196,7 @@ export default function App() {
         <span className="prof-envio-avatar" aria-hidden="true">{apelidoDe(p.aluno_id).charAt(0).toUpperCase()}</span>
         <span className="prof-envio-texto">
           <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}
-          <small>{quando ? new Date(quando).toLocaleDateString('pt-BR') : 'sem data de envio'}{p.status === 'avaliado' && p.nota != null ? ` · nota ${p.nota}/10` : ''}</small>
+          <small>{p.status === 'avaliado' && p.avaliado_em ? `avaliado por ${nomeAvaliador(p.avaliado_por)} em ${new Date(p.avaliado_em).toLocaleString('pt-BR')}` : quando ? new Date(quando).toLocaleDateString('pt-BR') : 'sem data de envio'}{p.status === 'avaliado' && p.nota != null ? ` · nota ${p.nota}/10` : ''}</small>
         </span>
         <span className={`selo-inline${p.status === 'enviado' ? ' alerta' : ''}`}>{p.status === 'avaliado' ? '✓ avaliado' : p.status === 'enviado' ? 'aguardando' : 'rascunho'}</span>
         <span className="licao-seta" aria-hidden="true">→</span>
@@ -2211,6 +2216,11 @@ export default function App() {
         {outrosIguais.length > 0 && (
           <p className="erro-form" role="alert">
             Atenção: código idêntico (ignorando espaços e maiúsculas) também enviado por {outrosIguais.join(', ')}. Confira se houve cópia.
+          </p>
+        )}
+        {p.status === 'avaliado' && p.avaliado_em && (
+          <p className="muted">
+            Avaliado por <strong>{nomeAvaliador(p.avaliado_por)}</strong> em {new Date(p.avaliado_em).toLocaleString('pt-BR')}
           </p>
         )}
         {p.feedback && <p className="muted">Feedback: {p.feedback}</p>}
@@ -3057,7 +3067,8 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="prof-card"><h3>Mapa de conceitos</h3>
+                      <details className="prof-card prof-secao">
+                      <summary className="prof-secao-titulo">Mapa de conceitos</summary>
                       <div className="mapa-conceitos" aria-label={`Conceitos de ${alunoSel.apelido}`}>
                         <table>
                           <thead>
@@ -3078,8 +3089,9 @@ export default function App() {
                           </tbody>
                         </table>
                       </div>
-                      </div>
-                      <div className="prof-card"><h3>Módulos e lições</h3>
+                      </details>
+                      <details className="prof-card prof-secao">
+                      <summary className="prof-secao-titulo">Módulos e lições</summary>
                       <div className="grade-modulos-aluno">
                         {MODULOS.map((m) => {
                           const ls = licoesDe(m.id);
@@ -3108,8 +3120,7 @@ export default function App() {
                           );
                         })}
                       </div>
-
-                      </div>
+                      </details>
                       <div className="prof-card"><h3>Big Projects de {alunoSel.apelido}</h3>
                       {enviosDoAluno.length === 0 ? (
                         <p className="muted">Nenhum projeto enviado ainda.</p>
@@ -3412,7 +3423,7 @@ export default function App() {
                       {p.status === 'avaliado' ? (
                         <>
                           <span className="selo-inline">
-                            ✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleDateString('pt-BR')}` : ''}
+                            ✓ avaliado{p.avaliado_em ? ` em ${new Date(p.avaliado_em).toLocaleString('pt-BR')}` : ''}
                           </span>
                           {p.nota != null && <span className="selo-inline nota-selo">Nota {p.nota}/10</span>}
                         </>

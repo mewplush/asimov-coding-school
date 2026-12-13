@@ -375,6 +375,7 @@ export interface ProjetoEnvio {
   arquivo_url: string | null;
   enviado_em: string | null;
   avaliado_em: string | null;
+  avaliado_por?: string | null;
 }
 
 /** Salva (rascunho) ou envia o Big Project do módulo; atualiza o envio existente do par aluno+módulo. */
@@ -477,18 +478,19 @@ export async function urlZipProjeto(caminho: string): Promise<string | null> {
 
 export async function avaliarProjeto(id: string, feedback: string, nota?: number | null): Promise<void> {
   const sb = exigirCliente();
+  const { data: userData } = await sb.auth.getUser();
+  const base = {
+    feedback,
+    status: 'avaliado',
+    avaliado_em: new Date().toISOString(),
+    ...(userData.user ? { avaliado_por: userData.user.id } : {}),
+  };
   if (nota !== undefined && nota !== null) {
-    const comNota = await sb
-      .from('projetos_envios')
-      .update({ feedback, status: 'avaliado', avaliado_em: new Date().toISOString(), nota })
-      .eq('id', id);
+    const comNota = await sb.from('projetos_envios').update({ ...base, nota }).eq('id', id);
     if (!comNota.error) return;
     // Coluna nota pode não existir ainda (migration 0009 pendente): salva sem ela.
   }
-  const { error } = await sb
-    .from('projetos_envios')
-    .update({ feedback, status: 'avaliado', avaliado_em: new Date().toISOString() })
-    .eq('id', id);
+  const { error } = await sb.from('projetos_envios').update(base).eq('id', id);
   if (error) throw error;
 }
 

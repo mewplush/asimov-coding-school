@@ -2372,6 +2372,27 @@ details summary:hover { color: var(--primary); }
 }
 :root[data-tema='dark'] .prof-apagar-confirm { border-color: #ff9d94; }
 
+.prof-secao summary.prof-secao-titulo {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--fg);
+}
+.prof-secao summary.prof-secao-titulo::-webkit-details-marker { display: none; }
+.prof-secao summary.prof-secao-titulo::after {
+  content: '▾';
+  color: var(--primary);
+  transition: transform 160ms ease;
+}
+.prof-secao[open] summary.prof-secao-titulo::after { transform: rotate(180deg); }
+.prof-secao .mapa-conceitos { margin-top: 0.8rem; }
+.prof-secao .grade-modulos-aluno { margin-top: 0.8rem; margin-bottom: 0; }
+
 .sim-controle-trilha {
   position: relative;
   height: 56px;
