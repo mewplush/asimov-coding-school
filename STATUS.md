@@ -216,6 +216,21 @@ apagado em Storage junto.
   (a primeira tela não sobrescreve mais o hash da abertura), toast de
   atualização do PWA (a versão nova espera o aluno decidir) e ícones PWA
   192/512 com variante maskable.
+- Lote 3 (ajustes pedidos direto do uso): mini-desafio acima da IDE com o
+  botão Verificar junto, toda abertura de lição nasce no topo (título
+  primeiro, sem herdar o scroll), quiz vira o último item da lista de
+  lições do módulo (tela só com a pergunta, acerto anima e avança sozinho,
+  erro treme e mostra a explicação), painel do professor refeito como
+  dashboard (cabeçalho, cartões de turma, sidebar de alunos, KPIs, cartões
+  de seção e botões agrupados sem espalhar), exemplos trabalhados de volta
+  às 50 lições cujo texto prometia um (caixa "Exemplo do módulo", validada
+  no WASM), revisita a lição concluída abre com o código da conclusão e o
+  desafio já cumprido (nada de perda aparente de progresso), módulo só
+  conta como concluído com todas as lições (registros legados de antes do
+  portão anti-bypass são higienizados ao carregar), professor explorando
+  lições salva o progresso neste navegador com aviso na tela, e senha
+  mínima de 6 caracteres validada no app (o Supabase rejeitava com erro
+  em inglês as senhas de 4 e 5 aceitas pela validação antiga).
 
 ## Melhorias sugeridas (priorizadas)
 

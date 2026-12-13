@@ -368,6 +368,9 @@ function QuizDoModulo({
   const [terminou, setTerminou] = useState(false);
   const [refazendo, setRefazendo] = useState(false);
   const [tentativaQuiz, setTentativaQuiz] = useState(0);
+  const [animando, setAnimando] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
   if (!perguntas.length) return null;
   if (jaConcluido && !terminou && !refazendo) {
     return (
@@ -405,27 +408,42 @@ function QuizDoModulo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, tentativaQuiz]);
   const ultima = idx + 1 === perguntas.length;
+  const minimo = Math.ceil((perguntas.length * 2) / 3);
   function responder(i: number) {
-    if (escolhida !== null) return;
+    if (escolhida !== null || animando) return;
     setEscolhida(i);
-    const total = acertos + (i === p.correta ? 1 : 0);
+    const certa = i === p.correta;
+    const total = acertos + (certa ? 1 : 0);
     setAcertos(total);
-    if (ultima) {
-      setTerminou(true);
-      aoConcluir(total);
+    if (certa) {
+      // Acertou: comemora um instante e avança sozinho para a próxima pergunta.
+      setAnimando(true);
+      timerRef.current = setTimeout(() => {
+        setAnimando(false);
+        if (ultima) {
+          setTerminou(true);
+          aoConcluir(total);
+        } else {
+          setIdx(idx + 1);
+          setEscolhida(null);
+        }
+      }, 950);
     }
   }
   return (
     <section className="cartao-desafio quiz">
       <div className="quiz-topo">
         <h2><Icone nome="target" /> Quiz do módulo</h2>
-        <PetSvg config={pet} humor={terminou ? (acertos >= 2 ? 'celebrando' : 'ops') : escolhida === null ? 'pensando' : escolhida === p.correta ? 'feliz' : 'ops'} className="pet-quiz" />
+        <span key={`${idx}-${animando}`} className={animando ? 'pet-pulo-wrap' : undefined}><PetSvg config={pet} humor={animando ? 'celebrando' : terminou ? (acertos >= minimo ? 'celebrando' : 'ops') : escolhida === null ? 'pensando' : escolhida === p.correta ? 'feliz' : 'ops'} className="pet-quiz" /></span>
       </div>
       {!terminou ? (
         <>
-          <p className="muted" style={{ marginTop: 0 }}>
-            Pergunta {idx + 1} de {perguntas.length}
-          </p>
+          <div className="quiz-progresso" aria-label={`Pergunta ${idx + 1} de ${perguntas.length}`}>
+            {perguntas.map((_, pi) => (
+              <span key={pi} className={`quiz-ponto${pi < idx ? ' feito' : pi === idx ? ' atual' : ''}${animando && pi === idx ? ' pulando' : ''}`} />
+            ))}
+          </div>
+          <p className="muted quiz-contador">Pergunta {idx + 1} de {perguntas.length}</p>
           <p>
             <strong>{partesRicas(p.pergunta)}</strong>
           </p>
@@ -438,7 +456,7 @@ function QuizDoModulo({
                 <button
                   key={oi}
                   type="button"
-                  className={`quiz-opcao${certa ? ' certa' : ''}${errada ? ' errada' : ''}`}
+                  className={`quiz-opcao${certa ? ' certa' : ''}${errada ? ' errada errada-treme' : ''}${certa && animando ? ' acertou-anim' : ''}`}
                   disabled={escolhida !== null}
                   onClick={() => responder(oi)}
                 >
@@ -473,11 +491,11 @@ function QuizDoModulo({
             {acertos}/{perguntas.length} acertos.{' '}
             {acertos === perguntas.length
               ? 'Perfeito!'
-              : acertos >= 2
+              : acertos >= minimo
                 ? 'Bom trabalho!'
-                : 'Precisa de pelo menos 2 acertos para concluir.'}
+                : `Precisa de pelo menos ${minimo} acertos para concluir.`}
           </p>
-          {acertos < 2 && (
+          {acertos < minimo && (
             <button
               type="button"
               className="btn"
@@ -670,7 +688,7 @@ function diasSeguidos(datas: string[]): number {
 
 function faseAtual(progresso: Progresso): string {
   for (const m of MODULOS) {
-    if (!progresso[m.id]) {
+    if (!moduloFeito(progresso, m.id)) {
       const ls = LICOES[m.id] ?? [];
       const feitas = ls.filter((l) => progresso[l.id]).length;
       const sufixo = feitas > 0 ? ` (${feitas}/${ls.length} lições)` : '';
@@ -682,6 +700,21 @@ function faseAtual(progresso: Progresso): string {
 
 function licoesDe(moduloId: string): Licao[] {
   return LICOES[moduloId] ?? [];
+}
+
+/** Módulo só conta como concluído com a chave do módulo E todas as lições feitas.
+ *  Registros antigos (de antes do portão anti-bypass) podem ter a chave sem as lições. */
+function moduloFeito(prog: Progresso, moduloId: string): boolean {
+  return !!prog[moduloId] && licoesDe(moduloId).every((l) => prog[l.id]);
+}
+
+/** Remove chaves de módulo legado sem as lições correspondentes (progresso carregado). */
+function sanitizarProgresso(prog: Progresso): Progresso {
+  const limpo = { ...prog };
+  for (const m of MODULOS) {
+    if (limpo[m.id] && !moduloFeito(limpo, m.id)) delete limpo[m.id];
+  }
+  return limpo;
 }
 
 /** Trechos corridos com código inline em destaque (Courier New, estilo W3Schools):
@@ -1090,7 +1123,7 @@ export default function App() {
         setCustoDicas(lerLS<number>('asimov.custo-dicas', 0));
         setSrsMap(lerLS<Record<string, CartaoSRS>>('asimov.srs', {}));
         const prog = await carregarProgresso(userId).catch(() => ({} as Progresso));
-        setProgresso(prog);
+        setProgresso(sanitizarProgresso(prog));
         const [proj, conqu] = await Promise.all([
           meusProjetos(userId).catch(() => [] as ProjetoEnvio[]),
           minhasConquistas(userId).catch(() => [] as string[]),
@@ -1115,6 +1148,8 @@ export default function App() {
         datasProgressoCompleto(userId).then(setDatasRec).catch(() => undefined);
       } else {
         limparEstadoAluno();
+        // Professor/admin: exploração da trilha persiste neste navegador (não é progresso de aluno no banco).
+        setProgresso(sanitizarProgresso(lerLS<Progresso>('asimov.progresso.local', {})));
       }
     } catch (err) {
       console.error('[Asimov] falha ao carregar sessão:', err);
@@ -1146,7 +1181,7 @@ export default function App() {
 
   useEffect(() => {
     if (!temSupabase) {
-      setProgresso(lerLS<Progresso>('asimov.progresso', {}));
+      setProgresso(sanitizarProgresso(lerLS<Progresso>('asimov.progresso', {})));
       setProjetos(lerLS<ProjetoLocal[]>('asimov.projetos', []));
       setConquistas(lerLS<string[]>('asimov.conquistas', []));
       setDiasAtividade(lerLS<string[]>('asimov.dias', []));
@@ -1155,7 +1190,7 @@ export default function App() {
   }, []);
 
   const alunoIdAtual = perfil?.papel === 'aluno' ? perfil.id : null;
-  const concluidos = useMemo(() => MODULOS.filter((m) => progresso[m.id]).length, [progresso]);
+  const concluidos = useMemo(() => MODULOS.filter((m) => moduloFeito(progresso, m.id)).length, [progresso]);
   const streakDias = diasSeguidos(diasAtividade);
   const bonusHoje = bonusRelampago[hojeISO()] ?? 0;
   const xp = calcularXP(progresso, projetos.filter((p) => p.status !== 'rascunho').length, Object.values(bonusRelampago).reduce((a, b) => a + b, 0), custoDicas);
@@ -1163,7 +1198,7 @@ export default function App() {
   const nivel = nivelDoXP(xp);
   const proximaLicao = (() => {
     for (const m of MODULOS) {
-      if (progresso[m.id]) continue;
+      if (moduloFeito(progresso, m.id)) continue;
       const lista = licoesDe(m.id);
       const i = lista.findIndex((l) => !progresso[l.id]);
       return { m, l: lista[i >= 0 ? i : 0], i: i >= 0 ? i : 0 };
@@ -1219,6 +1254,12 @@ export default function App() {
     return () => clearTimeout(t);
   }, [xp, alunoIdAtual]);
 
+  // Professor/admin explorando lições: o progresso fica salvo neste navegador (a tabela é dos alunos).
+  useEffect(() => {
+    if (!perfil || perfil.papel === 'aluno') return;
+    salvarLS('asimov.progresso.local', sanitizarProgresso(progresso));
+  }, [progresso, perfil]);
+
   // Sessão restaurada (ou login feito) sai da landing para a trilha.
   useEffect(() => {
     if (logado && vista === 'landing') setVista('trilha');
@@ -1249,6 +1290,10 @@ export default function App() {
     setErroForm('');
     setOcupado(true);
     try {
+      if (temSupabase && senha.length < 6) {
+        setErroForm('A senha precisa de pelo menos 6 caracteres.');
+        return;
+      }
       if (temSupabase) {
         const u = modoCadastro
           ? await cadastrarAluno(codigoTurma, apelido, senha)
@@ -1266,7 +1311,7 @@ export default function App() {
         const s: SessaoLocal = { apelido: ap, codigo: cod, papel: 'aluno' };
         salvarLS('asimov.sessao', s);
         setSessaoLocal(s);
-        setProgresso(lerLS<Progresso>('asimov.progresso', {}));
+        setProgresso(sanitizarProgresso(lerLS<Progresso>('asimov.progresso', {})));
         setProjetos(lerLS<ProjetoLocal[]>('asimov.projetos', []));
         setConquistas(lerLS<string[]>('asimov.conquistas', []));
       }
@@ -1282,6 +1327,10 @@ export default function App() {
     setErroForm('');
     setOcupado(true);
     try {
+      if (temSupabase && senha.length < 6) {
+        setErroForm('A senha precisa de pelo menos 6 caracteres.');
+        return;
+      }
       if (temSupabase) {
         const u =
           ehProfessor && modoCadastro
@@ -1555,12 +1604,14 @@ export default function App() {
     setCodigo(temRasc ? (rasc as { codigo: string }).codigo : licao.codigoInicial);
     setEntradaTexto(temRasc ? (rasc as { entrada: string }).entrada : '');
     setResultado(null);
-    setDesafioStatus('idle');
+    // Revisita de lição já concluída: o desafio conta como cumprido e o código da conclusão volta no editor.
+    setDesafioStatus(progresso[licao.id] ? 'passou' : 'idle');
     setAvisoDesafio('');
     setMsgAjuda('');
     setDicasMostradas([]);
     setMsgProjeto('');
     setVista('aula');
+    window.scrollTo({ top: 0, behavior: 'auto' });
     inicioLicaoRef.current = Date.now();
   }
 
@@ -1733,7 +1784,7 @@ export default function App() {
     setProgresso(novo);
     registrarDiaHoje();
     registrarDataProgresso(licao.id);
-    limparRascunho(licao.id);
+    // Não apaga o rascunho: ele vira a última versão do código, para a revisita abrir onde o aluno parou.
     setMsgRascunho('');
     if (temSupabase && alunoIdAtual) {
       await salvarProgresso(alunoIdAtual, licao.id, totalTempo || undefined).catch(() => undefined);
@@ -1779,7 +1830,7 @@ export default function App() {
     const projetoEnviado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status !== 'rascunho');
     const projetoAvaliado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status === 'avaliado');
     const autoOk = !BIG_ESPERADO[moduloAtual.id] ? projetoEnviado : bigVerificadoOk || projetoAvaliado;
-    if (!progresso[moduloAtual.id] && !(todasLicoesFeitas && autoOk)) return;
+    if (!(todasLicoesFeitas && autoOk)) return;
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
@@ -1846,7 +1897,7 @@ export default function App() {
     if (!turmaSel) return;
     const linhas = ['apelido;fase_atual;modulos_concluidos;licoes_concluidas;xp_aprox;tempo_total_segundos;ultima_atividade;parado_dias'];
     for (const a of alunos) {
-      const mods = MODULOS.filter((m) => a.progresso[m.id]).length;
+      const mods = MODULOS.filter((m) => moduloFeito(a.progresso, m.id)).length;
       const lics = Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length;
       const xpAluno = calcularXP(a.progresso, enviosTurma.filter((p) => p.aluno_id === a.alunoId && p.status !== 'rascunho').length);
       const tempoTotal = Object.values(a.tempos).reduce((acc, s) => acc + s, 0);
@@ -1898,7 +1949,7 @@ export default function App() {
 
   function bloqueado(idx: number) {
     if (idx === 0) return false;
-    return !progresso[MODULOS[idx - 1].id];
+    return !moduloFeito(progresso, MODULOS[idx - 1].id);
   }
 
   useEffect(() => {
@@ -2000,9 +2051,9 @@ export default function App() {
     let gargalo = 'nenhum módulo iniciado ainda';
     let piorPct = 101;
     for (const m of MODULOS) {
-      const comecaram = alunos.filter((a) => licoesDe(m.id).some((l) => a.progresso[l.id]) || a.progresso[m.id]);
+      const comecaram = alunos.filter((a) => licoesDe(m.id).some((l) => a.progresso[l.id]));
       if (!comecaram.length) continue;
-      const pct = Math.round((alunos.filter((a) => a.progresso[m.id]).length / Math.max(1, alunos.length)) * 100);
+      const pct = Math.round((alunos.filter((a) => moduloFeito(a.progresso, m.id)).length / Math.max(1, alunos.length)) * 100);
       if (pct < piorPct) { piorPct = pct; gargalo = `${m.numero} ${m.titulo} (só ${pct}% concluiu)`; }
     }
     const pendentes = enviosTurma.filter((p) => p.status === 'enviado').length;
@@ -2258,6 +2309,20 @@ export default function App() {
 
   const ehJava = moduloAtual ? ['m13', 'm14', 'm15', 'm16'].includes(moduloAtual.id) : false;
 
+  // Toda abertura de lição nasce no topo: título e texto primeiro, sem herdar o scroll anterior.
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  }, []);
+  useEffect(() => {
+    if (vista !== 'aula' || !licaoAtual) return;
+    const id = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    });
+    return () => cancelAnimationFrame(id);
+  }, [vista, licaoAtual]);
+
   // Roteamento por hash: espelha a tela na URL (#/m03/a4, #/pet...) e respeita voltar/avançar e links diretos.
   const hashInicialLido = useRef(false);
   useEffect(() => {
@@ -2348,7 +2413,7 @@ export default function App() {
       (!BIG_ESPERADO[moduloAtual.id] ? projetoEnviadoAtual : bigVerificadoOk || projetoAvaliadoAtual)
     : false;
   const liberouBigProject = moduloAtual
-    ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) || !!progresso[moduloAtual.id]
+    ? licoesDe(moduloAtual.id).every((l) => progresso[l.id])
     : false;
   const proximaLicaoModulo = moduloAtual
     ? (() => {
@@ -2739,42 +2804,51 @@ export default function App() {
           </form>
         </main>
       ) : vista === 'professor' && ehProf ? (
-        <main id="conteudo" className="pagina">
-          <h1>Painel do professor</h1>
+        <main id="conteudo" className="pagina painel-prof">
+          <div className="prof-cabeca">
+            <div>
+              <h1>Painel do professor</h1>
+              <p className="prof-subtitulo">Acompanhe progresso, projetos e quem precisa de atenção, sem abrir cada aluno.</p>
+            </div>
+            <span className="prof-chip">{turmas.length} {turmas.length === 1 ? 'turma' : 'turmas'}</span>
+          </div>
           {!temSupabase && (
             <p className="muted">
               Modo local: as turmas abaixo são só demonstração da tela. Com o Supabase
               configurado (ver SUPABASE.md), turmas, alunos e projetos são reais.
             </p>
           )}
-          <form onSubmit={novaTurma} className="linha-acoes">
+          <form onSubmit={novaTurma} className="prof-nova-turma">
             <input
               aria-label="Nome da turma"
               value={nomeTurma}
               onChange={(e) => setNomeTurma(e.target.value)}
               placeholder="Nome da turma (ex.: Turma A: manhã)"
-              style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+              className="prof-input"
             />
             <button type="submit" className="btn btn-primario">Criar turma</button>
           </form>
-          <div className="grade-modulos">
+          <div className="prof-turmas">
             {turmas.map((t) => (
-              <button key={t.id} type="button" className="cartao-modulo" onClick={() => void abrirTurma(t)}>
+              <button key={t.id} type="button" className={`prof-turma-card${turmaSel?.id === t.id ? ' ativa' : ''}`} onClick={() => void abrirTurma(t)}>
                 <h3>{t.nome}</h3>
                 <p>
                   Código: <strong>{t.codigo_convite}</strong>
                 </p>
+                <span className="prof-turma-abrir">abrir turma →</span>
               </button>
             ))}
           </div>
           {turmas.length === 0 && <p className="muted">Nenhuma turma ainda: crie a primeira acima.</p>}
           {turmaSel && (
             <>
-              <h2>Alunos: {turmaSel.nome}</h2>
+              <div className="prof-turma-topo"><h2>Alunos: {turmaSel.nome}</h2><span className="prof-chip">código {turmaSel.codigo_convite}</span></div>
               {alunos.length === 0 ? (
                 <p className="muted">Nenhum aluno matriculado ainda. Compartilhe o código da turma.</p>
               ) : (
                 <>
+                  <div className="prof-corpo">
+                    <div className="prof-lateral">
                   <div className="abas-alunos" role="tablist" aria-label="Alunos da turma">
                     <button
                       type="button"
@@ -2790,7 +2864,7 @@ export default function App() {
                       </span>
                     </button>
                     {alunosFiltrados.map((a) => {
-                      const mods = MODULOS.filter((m) => a.progresso[m.id]).length;
+                      const mods = MODULOS.filter((m) => moduloFeito(a.progresso, m.id)).length;
                       const lics = Object.keys(a.progresso).filter(
                         (id) => /-a\d+$/.test(id) && a.progresso[id],
                       ).length;
@@ -2807,7 +2881,7 @@ export default function App() {
                           <span className="aba-texto">
                             <strong>{a.apelido}</strong>
                             <small>
-                              {mods}/12 módulos · {lics} lições
+                              {mods}/{MODULOS.length} módulos · {lics} lições
                             </small>
                           </span>
                         </button>
@@ -2815,12 +2889,14 @@ export default function App() {
                     })}
                   </div>
 
+                    </div>
+                    <div className="prof-conteudo">
                   {alunoSel ? (
                     <section className="detalhe-aluno" aria-label={`Progresso de ${alunoSel.apelido}`}>
                       <div className="stats-aluno">
                         <div className="stat-caixa">
                           <strong>
-                            {MODULOS.filter((m) => alunoSel.progresso[m.id]).length}/{MODULOS.length}
+                            {MODULOS.filter((m) => moduloFeito(alunoSel.progresso, m.id)).length}/{MODULOS.length}
                           </strong>
                           <span>módulos concluídos</span>
                         </div>
@@ -2848,7 +2924,7 @@ export default function App() {
                         </div>
                       </div>
 
-                      <h3>Mapa de conceitos</h3>
+                      <div className="prof-card"><h3>Mapa de conceitos</h3>
                       <div className="mapa-conceitos" aria-label={`Conceitos de ${alunoSel.apelido}`}>
                         <table>
                           <thead>
@@ -2869,12 +2945,13 @@ export default function App() {
                           </tbody>
                         </table>
                       </div>
-                      <h3>Módulos e lições</h3>
+                      </div>
+                      <div className="prof-card"><h3>Módulos e lições</h3>
                       <div className="grade-modulos-aluno">
                         {MODULOS.map((m) => {
                           const ls = licoesDe(m.id);
                           const feitas = ls.filter((l) => alunoSel.progresso[l.id]).length;
-                          const feito = !!alunoSel.progresso[m.id];
+                          const feito = moduloFeito(alunoSel.progresso, m.id);
                           return (
                             <div key={m.id} className="modulo-aluno">
                               <span className="mod-numero">{m.numero}</span>
@@ -2899,22 +2976,24 @@ export default function App() {
                         })}
                       </div>
 
-                      <h3>Big Projects de {alunoSel.apelido}</h3>
+                      </div>
+                      <div className="prof-card"><h3>Big Projects de {alunoSel.apelido}</h3>
                       {enviosDoAluno.length === 0 ? (
                         <p className="muted">Nenhum projeto enviado ainda.</p>
                       ) : (
                         enviosDoAluno.map(renderEnvio)
                       )}
+                      </div>
                     </section>
                   ) : (
                     <>
-                      <div className="linha-acoes">
+                      <div className="prof-toolbar">
                         <input
                           aria-label="Buscar aluno"
                           value={buscaAluno}
                           onChange={(e) => setBuscaAluno(e.target.value)}
                           placeholder="Buscar aluno pelo apelido..."
-                          style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                          className="prof-input"
                         />
                         <button type="button" className="btn" onClick={exportarCsvTurma}>
                           <Icone nome="download" /> Exportar CSV
@@ -2926,7 +3005,7 @@ export default function App() {
                       {resumoSemanal && (
                         <div className="resumo-semanal">
                           <pre>{resumoSemanal}</pre>
-                          <div className="linha-acoes">
+                          <div className="prof-acoes-juntas">
                             <button
                               type="button"
                               className="btn btn-mini"
@@ -2952,6 +3031,12 @@ export default function App() {
                           </div>
                         </div>
                       )}
+                      <div className="prof-kpis" aria-label="Indicadores da turma">
+                        <div className="prof-kpi"><strong>{alunos.length}</strong><span>alunos matriculados</span></div>
+                        <div className="prof-kpi"><strong>{alunos.reduce((acc, a) => acc + Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length, 0)}</strong><span>lições concluídas no total</span></div>
+                        <div className="prof-kpi"><strong>{enviosTurma.filter((x) => x.status === 'enviado').length}</strong><span>projetos aguardando avaliação</span></div>
+                        <div className="prof-kpi"><strong>{filaIntervencao.length}</strong><span>alunos precisando de atenção</span></div>
+                      </div>
                       <div className="meta-coletiva" aria-label="Meta coletiva da turma">
                         {(() => {
                           const total = alunos.length * TOTAL_LICOES;
@@ -2999,12 +3084,12 @@ export default function App() {
                           </ul>
                         </section>
                       )}
-                      <ul>
+                      <ul className="prof-alunos-lista">
                         {alunosFiltrados.length === 0 && <li className="muted">Nenhum aluno com esse apelido.</li>}
                         {alunosFiltrados.map((a) => (
                           <li key={a.alunoId}>
                             <strong>{a.apelido}</strong>: fase atual: {faseAtual(a.progresso)} ·{' '}
-                            {MODULOS.filter((m) => a.progresso[m.id]).length}/{MODULOS.length} módulos
+                            {MODULOS.filter((m) => moduloFeito(a.progresso, m.id)).length}/{MODULOS.length} módulos
                             {a.ultimaAtividade && (diasDesde(a.ultimaAtividade) ?? 0) >= 5 && (
                               <span className="selo-inline alerta">parado há {diasDesde(a.ultimaAtividade)} dias</span>
                             )}
@@ -3017,7 +3102,7 @@ export default function App() {
                         ))}
                       </ul>
 
-                      <h2>Mapa da turma</h2>
+                      <div className="prof-card prof-mapa-wrap"><h2>Mapa da turma</h2>
                       <div className="mapa-turma" role="table" aria-label="Mapa de progresso da turma">
                         <div className="mapa-linha mapa-cabeca" role="row">
                           <span className="mapa-aluno-cel">Aluno</span>
@@ -3033,7 +3118,7 @@ export default function App() {
                               {a.apelido}
                             </span>
                             {MODULOS.map((m) => {
-                              const st = a.progresso[m.id]
+                              const st = moduloFeito(a.progresso, m.id)
                                 ? 'feito'
                                 : licoesDe(m.id).some((l) => a.progresso[l.id]) || a.progresso[`${m.id}-quiz`]
                                   ? 'andamento'
@@ -3050,19 +3135,22 @@ export default function App() {
                             })}
                           </div>
                         ))}
-                      </div>
+                      </div></div>
 
-                      <h2>Big Projects recebidos</h2>
+                      <div className="prof-card"><h2>Big Projects recebidos</h2>
                       {enviosTurma.length === 0 ? (
                         <p className="muted">Nenhum envio ainda.</p>
                       ) : (
                         enviosTurma.map(renderEnvio)
                       )}
+                      </div>
                     </>
                   )}
+                    </div>
+                  </div>
                 </>
               )}
-                      <h2>Professores desta turma</h2>
+                      <section className="prof-card"><h2>Professores desta turma</h2>
                       {professoresTurma.length === 0 ? (
                         <p className="muted">Só o dono por enquanto. Rode a migration 0004 para liberar convites de co-professor.</p>
                       ) : (
@@ -3083,7 +3171,7 @@ export default function App() {
                             value={emailConvidado}
                             onChange={(e) => setEmailConvidado(e.target.value)}
                             placeholder="Email do co-professor (conta já cadastrada)"
-                            style={{ padding: '0.55rem 0.8rem', borderRadius: '0.6rem', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--fg)' }}
+                            className="prof-input"
                           />
                           <button type="submit" className="btn">
                             Convidar professor
@@ -3094,6 +3182,7 @@ export default function App() {
                       <p className="muted">
                         Co-professor vê alunos e projetos igual ao dono, mas só o dono convida e apaga a turma.
                       </p>
+                      </section>
 
             </>
           )}
@@ -3586,15 +3675,11 @@ export default function App() {
             {moduloAtual.numero} · Quiz do módulo
           </p>
           <h1>Quiz: {moduloAtual.titulo}</h1>
-          <p className="muted">
-            Três perguntas sobre o módulo inteiro. Precisa de pelo menos 2 acertos para concluir (vale 20 XP).
-            Errou? Não tem problema: dá para tentar de novo.
-          </p>
           <QuizDoModulo
             key={moduloAtual.id}
             moduloId={moduloAtual.id}
             jaConcluido={!!progresso[`${moduloAtual.id}-quiz`]}
-            aoConcluir={(n) => { if (n >= 2) void salvarQuiz(moduloAtual.id); }}
+            aoConcluir={(n) => { if (n >= Math.ceil(((QUIZ[moduloAtual.id]?.length ?? 3) * 2) / 3)) void salvarQuiz(moduloAtual.id); }}
             pet={petConfig}
           />
         </main>
@@ -3619,6 +3704,12 @@ export default function App() {
           <div className="aula-grade">
             <div className="aula-explica">
               <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
+              {licaoDetalhe.exemplo && (
+                <section className="java-box exemplo-box" aria-label="Exemplo do módulo">
+                  <h3>Exemplo do módulo</h3>
+                  <pre className="codigo-projeto">{licaoDetalhe.exemplo}</pre>
+                </section>
+              )}
               {JAVA_EQUIV[licaoDetalhe.id] && (
                 <section className="java-box" aria-label="Equivalente em Java">
                   <h3>Em Java, seria assim</h3>
@@ -3629,13 +3720,17 @@ export default function App() {
                           </div>
 
             <div className="aula-ide">
+              {ehProf && temSupabase && (
+                <p className="muted prof-aviso">
+                  Você está como professor: concluir lições aqui fica salvo neste navegador, sem entrar no progresso de nenhum aluno.
+                </p>
+              )}
               {['m13', 'm14', 'm15', 'm16'].includes(licaoAtual.modulo.id) ? (
                 <>
                   <p className="muted">
                     Esta é uma lição de Java: o editor é só rascunho: compile e rode no VS Code com JDK
                     (ou teste no OnBot Java). O mini-desafio confere os trechos obrigatórios do código.
                   </p>
-                  <EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} />
                   {licaoDetalhe.desafio && (
                     <section className="cartao-desafio" style={{ marginTop: '1rem' }}>
                       <div className="desafio-topo">
@@ -3657,9 +3752,44 @@ export default function App() {
                       </div>
                     </section>
                   )}
+                  <EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} />
+
                 </>
               ) : (
                 <>
+                  {licaoDetalhe.desafio && (
+                <section className="cartao-desafio">
+                  <div className="desafio-topo">
+                    <div>
+                      <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
+                      <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
+                    </div>
+                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span>
+                  </div>
+                  {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
+                  {desafioStatus === 'falhou' && (
+                    <p className="erro-form">Ainda não: compare a saída no console com o enunciado e tente de novo.</p>
+                  )}
+                  {avisoDesafio && <p className="erro-form">{avisoDesafio}</p>}
+                  {desafioStatus !== 'passou' && (
+                    <div className="dicas-caixa">
+                      {dicasMostradas.map((d, i) => (
+                        <p key={i} className="dica-texto" aria-live="polite">{d}</p>
+                      ))}
+                      {dicasMostradas.length < 3 && (
+                        <button type="button" className="btn btn-mini" onClick={pedirDica}>
+                          Pedir dica {dicasMostradas.length + 1}/3{dicasMostradas.length === 2 ? ' (custa 2 XP)' : ' (custa 1 XP)'}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <div className="linha-acoes">
+                    <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
+                      <Icone nome="target" /> Verificar mini-desafio
+                    </button>
+                  </div>
+                </section>
+              )}
                   <Suspense fallback={<div className="editor-caixa editor-carregando">Carregando editor…</div>}><EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} onRodar={() => void rodarComo(entradaTexto)} executando={executando} /></Suspense>
                   {msgRascunho && <p className="rascunho-aviso">{msgRascunho}</p>}
                   <div className="ide-baixo">
@@ -3695,42 +3825,8 @@ export default function App() {
                       )}
                     </div>
                   </div>
-                  {licaoDetalhe.desafio && (
-                <section className="cartao-desafio">
-                  <div className="desafio-topo">
-                    <div>
-                      <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
-                      <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
-                    </div>
-                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span>
-                  </div>
-                  {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
-                  {desafioStatus === 'falhou' && (
-                    <p className="erro-form">Ainda não: compare a saída no console com o enunciado e tente de novo.</p>
-                  )}
-                  {avisoDesafio && <p className="erro-form">{avisoDesafio}</p>}
-                  {desafioStatus !== 'passou' && (
-                    <div className="dicas-caixa">
-                      {dicasMostradas.map((d, i) => (
-                        <p key={i} className="dica-texto" aria-live="polite">{d}</p>
-                      ))}
-                      {dicasMostradas.length < 3 && (
-                        <button type="button" className="btn btn-mini" onClick={pedirDica}>
-                          Pedir dica {dicasMostradas.length + 1}/3{dicasMostradas.length === 2 ? ' (custa 2 XP)' : ' (custa 1 XP)'}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </section>
-              )}
 
-                  {licaoDetalhe.desafio && (
-                    <div className="linha-acoes">
-                      <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
-                        <Icone nome="target" /> Verificar mini-desafio
-                      </button>
-                    </div>
-                  )}
+
                   <SimuladorVariaveis key={licaoDetalhe.id} codigo={codigo} />
                 </>
               )}
@@ -3802,6 +3898,29 @@ export default function App() {
                 </button>
               );
             })}
+            {(() => {
+              const ls = licoesDe(moduloAtual.id);
+              const liberado = ls.length > 0 && ls.every((l) => progresso[l.id]);
+              const feitoQuiz = !!progresso[`${moduloAtual.id}-quiz`];
+              return (
+                <button
+                  type="button"
+                  className={`licao-item quiz-item${feitoQuiz ? ' feita' : ''}`}
+                  disabled={!liberado}
+                  onClick={() => {
+                    setVista('quiz');
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }}
+                >
+                  <span className="licao-numero">{feitoQuiz ? '✓' : 'Q'}</span>
+                  <span className="licao-texto">
+                    <strong>Quiz do módulo</strong>
+                    <small>{feitoQuiz ? 'concluído · refazer quando quiser' : liberado ? `${QUIZ[moduloAtual.id]?.length ?? 0} perguntas · acerte dois terços para passar` : 'libera quando terminar todas as lições'}</small>
+                  </span>
+                  <span className="licao-seta">{liberado ? '→' : <Icone nome="lock" />}</span>
+                </button>
+              );
+            })()}
           </div>
 
           <div className="licao-grade">
@@ -3929,7 +4048,7 @@ export default function App() {
               <Icone nome="check" /> Concluir módulo
             </button>
           </div>
-          {!podeConcluirModulo && !progresso[moduloAtual.id] && (
+          {!podeConcluirModulo && !moduloFeito(progresso, moduloAtual.id) && (
             <p className="muted">
               Para concluir: termine todas as lições e passe na verificação automática do Big Project (ou envie o projeto).
             </p>
@@ -4012,7 +4131,7 @@ export default function App() {
                 progresso={progresso}
                 aoConcluir={(idx) => aoConcluirPratica(moduloAtual.id, idx)}
               />
-              {progresso[moduloAtual.id] && (
+              {moduloFeito(progresso, moduloAtual.id) && (
                 <section className="cartao-certificado cert-modulo">
                   <div className="cert-robo" aria-hidden>
                     <RoboMarca />
@@ -4032,30 +4151,6 @@ export default function App() {
             </aside>
           </div>
           <VisualizacaoDoModulo moduloId={moduloAtual.id} />
-          {(() => {
-            const ls = licoesDe(moduloAtual.id);
-            const liberado = ls.length > 0 && ls.every((l) => progresso[l.id]);
-            if (!liberado) return null;
-            const feitoQuiz = !!progresso[`${moduloAtual.id}-quiz`];
-            return (
-              <section className="cartao-desafio quiz-liberado">
-                <div className="desafio-topo">
-                  <div>
-                    <h2><Icone nome="target" /> Quiz do módulo liberado</h2>
-                    <p>
-                      {feitoQuiz
-                        ? 'Quiz concluído: parabéns! Refaça quando quiser revisar o módulo.'
-                        : 'Você terminou as lições deste módulo, então o quiz está solto: 3 perguntas, precisa de pelo menos 2 acertos para concluir.'}
-                    </p>
-                  </div>
-                  <PetSvg config={petConfig} humor={feitoQuiz ? 'celebrando' : 'pensando'} className="pet-desafio" />
-                </div>
-                <button type="button" className="btn btn-primario" onClick={() => setVista('quiz')}>
-                  {feitoQuiz ? 'Refazer quiz' : 'Abrir quiz'} →
-                </button>
-              </section>
-            );
-          })()}
         </main>
       ) : (
         <main id="conteudo" className="pagina">
@@ -4296,7 +4391,7 @@ export default function App() {
           )}
           <div className="grade-modulos">
             {MODULOS.map((m, idx) => {
-              const feito = !!progresso[m.id];
+              const feito = moduloFeito(progresso, m.id);
               const travado = bloqueado(idx);
               const licoesTotal = licoesDe(m.id).length;
               const licoesFeitas = licoesDe(m.id).filter((l) => progresso[l.id]).length;
