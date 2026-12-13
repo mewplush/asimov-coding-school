@@ -656,11 +656,81 @@ function SimuladorMecanum() {
   );
 }
 
+/* ================= Controle P (M16) ================= */
+
+function SimuladorControleP() {
+  const [alvo, setAlvo] = useState(75);
+  const [kp, setKp] = useState(0.03);
+  const [rodando, setRodando] = useState(false);
+  const [pos, setPos] = useState(5);
+  const estado = useRef({ pos: 5, vel: 0 });
+  const params = useRef({ alvo, kp });
+  params.current = { alvo, kp };
+
+  useEffect(() => {
+    if (!rodando) return;
+    const id = setInterval(() => {
+      const { alvo: a, kp: k } = params.current;
+      const s = estado.current;
+      const erro = a - s.pos;
+      const potencia = Math.max(-1, Math.min(1, k * erro));
+      s.vel += potencia * 0.55;
+      s.vel *= 0.84;
+      s.pos = Math.max(0, Math.min(100, s.pos + s.vel));
+      setPos(s.pos);
+    }, 50);
+    return () => clearInterval(id);
+  }, [rodando]);
+
+  function reiniciar() {
+    estado.current = { pos: 5, vel: 0 };
+    setPos(5);
+  }
+
+  const erro = alvo - pos;
+  const potencia = Math.max(-1, Math.min(1, kp * erro));
+  const oscilando = Math.abs(kp) >= 0.07;
+  return (
+    <div className="sim-caixa">
+      <h3>Controle P funcionando: potência = ganho × erro</h3>
+      <p className="muted" style={{ marginTop: 0 }}>
+        O robô lê a posição, calcula o erro (alvo menos posição) e aplica potência proporcional. Ganho baixo anda
+        devagar; ganho alto demais passa do alvo e oscila. Ajuste e rode.
+      </p>
+      <div className="sim-controle-trilha" role="img" aria-label={`Robô em ${pos.toFixed(0)} centímetros, alvo em ${alvo} centímetros`}>
+        <span className="sim-controle-alvo" style={{ left: `${alvo}%` }}>alvo</span>
+        <span className="sim-controle-robo" style={{ left: `${pos}%` }}>robô</span>
+      </div>
+      <div className="sim-mecanum-controles">
+        <label className="sim-slider-linha">
+          <span>Alvo (cm)</span>
+          <input type="range" min={5} max={95} value={alvo} aria-label="Alvo em centímetros" onChange={(e) => setAlvo(Number(e.target.value))} />
+          <code className="cod">{alvo}</code>
+        </label>
+        <label className="sim-slider-linha">
+          <span>Ganho Kp</span>
+          <input type="range" min={1} max={12} value={Math.round(kp * 100)} aria-label="Ganho proporcional" onChange={(e) => setKp(Number(e.target.value) / 100)} />
+          <code className="cod">{kp.toFixed(2)}</code>
+        </label>
+      </div>
+      <p className="sim-texto" aria-live="polite">
+        erra por <code className="cod">{erro.toFixed(1)} cm</code> · potência <code className="cod">{potencia.toFixed(2)}</code>
+        {Math.abs(erro) < 1.5 ? ' · chegou! Desligue perto do alvo e veja parar.' : oscilando && Math.abs(erro) < 20 ? ' · ganho alto: passou do alvo e está oscilando, como no robô real.' : ''}
+      </p>
+      <div className="linha-acoes">
+        <button type="button" className="btn btn-primario" onClick={() => setRodando((v) => !v)}>{rodando ? 'Parar' : 'Rodar robô'}</button>
+        <button type="button" className="btn" onClick={reiniciar}>Voltar ao início</button>
+      </div>
+    </div>
+  );
+}
+
 /* ================= Seleção por módulo ================= */
 
 export default function VisualizacaoDoModulo({ moduloId }: { moduloId: string }) {
   if (moduloId === 'm11') return <SimuladorOrdenacao />;
   if (moduloId === 'm15') return <SimuladorMecanum />;
+  if (moduloId === 'm16') return <SimuladorControleP />;
   if (moduloId === 'm12')
     return (
       <>

@@ -56,6 +56,7 @@ import { executarNebula, type ResultadoExecucao } from './lib/runner';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
 import { BIG_ESPERADO, PREVISOES } from './data/cenarios';
+import { JAVA_EQUIV } from './data/javaEquiv';
 import { calcularXP, nivelDoXP, NIVEIS_XP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisaoSRS, diasDesde, formatarDuracao, type CartaoSRS } from './lib/xp';
 import {
   registrarEventoLocal,
@@ -73,6 +74,7 @@ import {
 import { masteryDoAluno, conceitosFracos } from './data/conceitos';
 import PraticaDoModulo from './components/PraticaDoModulo';
 import VisualizacaoDoModulo, { SimuladorVariaveis } from './components/Visualizacoes';
+import { GlossarioPage } from './components/Glossario';
 import {
   PetSvg,
   PET_PADRAO,
@@ -168,87 +170,6 @@ function Splash() {
       <img className="splash-triangulo" src={TRIANGULO_ASIMOV} alt="" />
       <span className="splash-pct">{pct}%</span>
     </div>
-  );
-}
-
-const TERMOS_GLOSSARIO: { termo: string; nebula: string; java: string }[] = [
-  { termo: 'falar / mostrar', nebula: 'falar(...)', java: 'System.out.println(...)' },
-  { termo: 'declarar variável', nebula: 'declarar nome = valor', java: 'Tipo nome = valor;' },
-  { termo: 'se / senão', nebula: 'se cond entao ... senao ... fim', java: 'if (cond) { ... } else { ... }' },
-  { termo: 'enquanto', nebula: 'enquanto cond faca ... fim', java: 'while (cond) { ... }' },
-  { termo: 'para cada', nebula: 'para cada x em lista faca', java: 'for (Tipo x : lista)' },
-  { termo: 'função', nebula: 'funcao nome usando (args)', java: 'static Tipo nome(Tipo arg)' },
-  { termo: 'retornar', nebula: 'retornar valor', java: 'return valor;' },
-  { termo: 'parar / continuar', nebula: 'parar / continuar', java: 'break / continue' },
-  { termo: 'tentar / capturar', nebula: 'tentar ... capturar erro', java: 'try { ... } catch (Exception e) { ... }' },
-  { termo: 'conferir (pré-condição)', nebula: 'conferir cond usando "Tipo" detalhes "..."', java: 'if (!cond) throw new IllegalArgumentException("...")' },
-  { termo: 'importar módulo', nebula: 'de modulos.x importar y', java: 'import pacote.Y;' },
-  { termo: 'ponto de entrada', nebula: 'app.neb', java: 'class Main + main (a moldura)' },
-  { termo: 'classe / construtor', nebula: 'classe Nome / construtor(esse, ...)', java: 'class Nome { Nome(...) { ... } }' },
-  { termo: 'este objeto', nebula: 'esse', java: 'this' },
-  { termo: 'campo privado (convenção)', nebula: 'esse.__interno', java: 'private (imposto pelo compilador)' },
-  { termo: 'herança', nebula: 'classe B extende A', java: 'class B extends A' },
-  { termo: 'método abstrato (convenção)', nebula: 'base que falha com conferir', java: 'abstract / interface' },
-  { termo: 'objeto virando texto', nebula: 'funcao texto / "${obj}"', java: 'toString()' },
-  { termo: 'lista', nebula: '[1, 2, 3] / tamanho(lista)', java: 'ArrayList<T> / lista.size(); int[] / arr.length' },
-  { termo: 'dicionário', nebula: '{chave: valor}', java: 'HashMap<K, V>' },
-  { termo: 'texto (string)', nebula: '"..." com ${interpolação}', java: 'String com + (sem interpolação)' },
-  { termo: 'OpMode (FTC)', nebula: '—', java: 'extends OpMode: init/loop/stop' },
-  { termo: 'hardwareMap (FTC)', nebula: '—', java: 'dicionário de hardware configurado' },
-  { termo: 'mecanum (FTC)', nebula: '—', java: 'tração omnidirecional (frente/lateral/giro)' },
-  { termo: 'encoder (FTC)', nebula: '—', java: 'ticks de posição do motor' },
-  { termo: 'IMU / heading (FTC)', nebula: '—', java: 'orientação do robô em graus' },
-  { termo: 'controle P/PID (FTC)', nebula: '—', java: 'potência = ganho × erro (saturada)' },
-  { termo: 'máquina de estados (FTC)', nebula: '—', java: 'enum + switch sem bloquear o loop()' },
-];
-
-function GlossarioPage({ aoVoltar }: { aoVoltar: () => void }) {
-  const [busca, setBusca] = useState('');
-  const filtrados = TERMOS_GLOSSARIO.filter((t) =>
-    `${t.termo} ${t.nebula} ${t.java}`.toLowerCase().includes(busca.trim().toLowerCase()),
-  );
-  return (
-    <main id="conteudo" className="pagina">
-      <button type="button" className="btn" onClick={aoVoltar}>
-        ← Voltar
-      </button>
-      <p className="breadcrumb">Glossário</p>
-      <h1>Nebula → Java → FTC, termo a termo</h1>
-      <p className="muted">
-        A mesma ideia nas três grafias. Busque por conceito, comando ou palavra em inglês (loop, array, method)
-        para reconhecer o vocabulário dos docs oficiais da FTC.
-      </p>
-      <div className="campo" style={{ maxWidth: '420px' }}>
-        <label htmlFor="busca-glossario">Buscar termo</label>
-        <input id="busca-glossario" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="ex.: loop, lista, this…" />
-      </div>
-      <div className="mapa-conceitos" style={{ marginTop: '1rem' }}>
-        <table>
-          <thead>
-            <tr>
-              <th>Termo no curso</th>
-              <th>Em Nebula</th>
-              <th>Em Java / FTC</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtrados.map((t) => (
-              <tr key={t.termo}>
-                <td><strong>{t.termo}</strong></td>
-                <td><code className="cod">{t.nebula}</code></td>
-                <td><code className="cod">{t.java}</code></td>
-              </tr>
-            ))}
-            {filtrados.length === 0 && (
-              <tr>
-                <td colSpan={3}>Nenhum termo com “{busca}”.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      <p className="muted">Versão completa no repositório: curriculum/glossario.md</p>
-    </main>
   );
 }
 
@@ -916,6 +837,7 @@ export default function App() {
   const [celebracaoRank, setCelebracaoRank] = useState<string | null>(null);
   const [msgRelato, setMsgRelato] = useState('');
   const [avisoDesafio, setAvisoDesafio] = useState('');
+  const [msgAjuda, setMsgAjuda] = useState('');
   const [acordouLogin, setAcordouLogin] = useState(false);
   const [felizLogin, setFelizLogin] = useState(false);
   const [humorLanding, setHumorLanding] = useState<'feliz' | 'normal'>('feliz');
@@ -1476,6 +1398,7 @@ export default function App() {
     setResultado(null);
     setDesafioStatus('idle');
     setAvisoDesafio('');
+    setMsgAjuda('');
     setMsgProjeto('');
     setVista('licao');
   }
@@ -1634,6 +1557,7 @@ export default function App() {
     setResultado(null);
     setDesafioStatus('idle');
     setAvisoDesafio('');
+    setMsgAjuda('');
     setDicasMostradas([]);
     setMsgProjeto('');
     setVista('aula');
@@ -2010,6 +1934,8 @@ export default function App() {
       if (diasParado !== null && diasParado >= 5) { pontos += 3; motivos.push(`parado há ${diasParado} dias`); }
       const falhas = contarFalhasRecentes(eventosConvertidos, a.alunoId, 7);
       if (falhas >= 3) { pontos += 2; motivos.push(`${falhas} tentativas sem acerto na semana`); }
+      const pedidosAjuda = eventosConvertidos.filter((e) => e.alunoId === a.alunoId && e.tipo === 'ajuda').length;
+      if (pedidosAjuda > 0) { pontos += 2; motivos.push(`${pedidosAjuda} pedido(s) de ajuda`); }
       for (const [licaoId, seg] of Object.entries(a.tempos)) {
         if (seg > 900 && !a.progresso[licaoId]) { pontos += 2; motivos.push(`mais de 15min travado em ${licaoId}`); break; }
       }
@@ -2019,6 +1945,51 @@ export default function App() {
     })
     .filter((i) => i.pontos > 0)
     .sort((x, y) => y.pontos - x.pontos);
+
+  const licoesDificeis = (() => {
+    const mapa = new Map<string, { falhas: number; ajudas: number }>();
+    for (const ev of eventosConvertidos) {
+      const lid = typeof ev.detalhe.licao === 'string' ? ev.detalhe.licao : null;
+      if (!lid) continue;
+      const cur = mapa.get(lid) ?? { falhas: 0, ajudas: 0 };
+      if (ev.tipo === 'tentativa_desafio' && ev.detalhe.ok === false) cur.falhas++;
+      if (ev.tipo === 'ajuda') cur.ajudas++;
+      mapa.set(lid, cur);
+    }
+    const tempos = new Map<string, { soma: number; alunos: number }>();
+    for (const a of alunos) {
+      for (const [lid, seg] of Object.entries(a.tempos)) {
+        if (a.progresso[lid]) continue;
+        const cur = tempos.get(lid) ?? { soma: 0, alunos: 0 };
+        cur.soma += seg;
+        cur.alunos++;
+        tempos.set(lid, cur);
+      }
+    }
+    const tituloDe = (lid: string) => {
+      for (const m of MODULOS) {
+        const l = licoesDe(m.id).find((x) => x.id === lid);
+        if (l) return `${m.numero} · ${l.titulo.replace(/`/g, '')}`;
+      }
+      return lid;
+    };
+    const ids = new Set([...mapa.keys(), ...tempos.keys()]);
+    return [...ids]
+      .map((lid) => {
+        const f = mapa.get(lid);
+        const tp = tempos.get(lid);
+        return {
+          lid,
+          titulo: tituloDe(lid),
+          falhas: f?.falhas ?? 0,
+          ajudas: f?.ajudas ?? 0,
+          tempoMedio: tp ? Math.round(tp.soma / Math.max(1, tp.alunos)) : 0,
+        };
+      })
+      .filter((x) => x.falhas > 0 || x.ajudas > 0 || x.tempoMedio > 900)
+      .sort((a, b) => b.falhas + b.ajudas * 2 - (a.falhas + a.ajudas * 2) || b.tempoMedio - a.tempoMedio)
+      .slice(0, 5);
+  })();
 
   function gerarResumoSemanal() {
     if (!turmaSel) return;
@@ -2067,6 +2038,12 @@ export default function App() {
       const codigoZip = await zip.files[entrada].async('string');
       const big = BIG_ESPERADO[p.modulo_id];
       const linhas = [`Zip válido: ${entrada} conferido no seu navegador.`];
+      const arvore = nomes
+        .slice(0, 30)
+        .map((n) => `${'  '.repeat(n.split('/').length - 1)}${n.split('/').pop()}`)
+        .join('\n');
+      linhas.push(`Árvore do zip (${nomes.length} ${nomes.length === 1 ? 'arquivo' : 'arquivos'}):\n${arvore}${nomes.length > 30 ? `\n(+${nomes.length - 30} mais)` : ''}`);
+      linhas.push(`Ponto de entrada detectado: ${entrada}`);
       if (big) {
         for (const c of big.cenarios) {
           const r = await executarNebula(codigoZip, c.entrada);
@@ -2089,13 +2066,43 @@ export default function App() {
     setVersoesMapa((prev) => ({ ...prev, [id]: versoes }));
   }
 
+  const RUBRICAS_POR_MODULO: Record<string, string[]> = {
+    m01: ['Interpolação correta', 'Tipos certos (inteiro para números)', 'Nomes que contam história'],
+    m02: ['Cadeia se legível', 'Prioridade do CRITICO clara', 'e/ou sem redundância'],
+    m03: ['Acumuladores claros', 'Válidas e inválidas separados', 'Zero/negativos fora do cálculo'],
+    m04: ['Documentação por comentário em cada função', 'Composição limpa', 'Escopo sem vazamento', 'Retorno múltiplo documentado'],
+    m05: ['Dict e conjunto com intenção', 'JSON ida e volta correto', 'Relatório ordenado'],
+    m06: ['Mensagens com contexto', 'Nenhum capturar vazio', 'Casos de borda documentados'],
+    m07: ['neb fmt limpo', 'Zero diagnósticos no LSP', 'Git com commits que explicam o porquê', 'Dois módulos próprios usados'],
+    m08: ['Regex legíveis e comentadas', 'Leitura, extração e relatório separados', 'Linha quebrada vira erro tratado'],
+    m09: ['Construtor inicializa e valida tudo', 'Estado independente por instância', 'Composição com sensores'],
+    m10: ['Herança sem duplicação', 'API mínima e encapsulamento consistente', 'Método abstrato sobrescrito', 'Uso polimórfico num roteiro só'],
+    m11: ['Contagem honesta (medida, não achada)', 'Conclusão fundamentada', 'Casos-limite cobertos'],
+    m12: ['Hierarquia M09-M10 reusada', 'Planejamento BFS legível', 'Rota válida nas arenas'],
+  };
+  const mapaCodigosDuplicados = new Map<string, string[]>();
+  for (const p of enviosTurma) {
+    const norm = p.codigo.replace(/\s+/g, '').toLowerCase();
+    if (norm.length < 20) continue;
+    const lista = mapaCodigosDuplicados.get(norm) ?? [];
+    lista.push(apelidoDe(p.aluno_id));
+    mapaCodigosDuplicados.set(norm, lista);
+  }
+
   function renderEnvio(p: ProjetoEnvio) {
+    const normCodigo = p.codigo.replace(/\s+/g, '').toLowerCase();
+    const outrosIguais = (mapaCodigosDuplicados.get(normCodigo) ?? []).filter((ap) => ap !== apelidoDe(p.aluno_id));
     return (
       <article key={p.id} className="cartao-envio">
         <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}{' '}
         <span className="selo-inline">
           {p.status === 'avaliado' ? '✓ avaliado' : p.status === 'enviado' ? ' enviado' : ' rascunho'}
         </span>
+        {outrosIguais.length > 0 && (
+          <p className="erro-form" role="alert">
+            Atenção: código idêntico (ignorando espaços e maiúsculas) também enviado por {outrosIguais.join(', ')}. Confira se houve cópia.
+          </p>
+        )}
         {p.feedback && <p className="muted">Feedback: {p.feedback}</p>}
         {p.arquivo_url && !p.arquivo_url.startsWith('local:') && (
           <p>
@@ -2179,7 +2186,7 @@ export default function App() {
         </div>
         <div className="rubrica-prof" aria-label="Rubrica do Big Project">
           <strong>Rubrica rápida:</strong>
-          {['Código completo e legível', 'Segue o formato do enunciado', 'Usa o conceito central do módulo', 'Saída confere nos testes', ...(p.arquivo_url ? ['Zip com app.neb válido'] : [])].map((item) => {
+          {(RUBRICAS_POR_MODULO[p.modulo_id] ?? ['Código completo e legível', 'Segue o formato do enunciado', 'Usa o conceito central do módulo', 'Saída confere nos testes']).map((item) => {
             const marcadas = rubricas[p.id] ?? [];
             const marcado = marcadas.includes(item);
             return (
@@ -2252,7 +2259,13 @@ export default function App() {
   const ehJava = moduloAtual ? ['m13', 'm14', 'm15', 'm16'].includes(moduloAtual.id) : false;
 
   // Roteamento por hash: espelha a tela na URL (#/m03/a4, #/pet...) e respeita voltar/avançar e links diretos.
+  const hashInicialLido = useRef(false);
   useEffect(() => {
+    // Na montagem, o link direto (hash) manda: quem lê o hash roda em seguida e não pode ser sobrescrito.
+    if (!hashInicialLido.current) {
+      hashInicialLido.current = true;
+      return;
+    }
     const montar = () => {
       if (vista === 'landing') return '#/';
       if (vista === 'entrar') return '#/entrar';
@@ -2507,6 +2520,8 @@ export default function App() {
           </p>
           <p className="muted">Asimov Coding School · Asimov FTC #21081 · Londrina, PR</p>
         </main>
+      ) : vista === 'glossario' ? (
+        <GlossarioPage aoVoltar={() => setVista(logado ? 'trilha' : 'landing')} />
       ) : !logado && vista === 'landing' ? (
         <main id="conteudo" className="pagina pagina-landing">
           <div className="landing-marca">
@@ -2953,6 +2968,22 @@ export default function App() {
                           );
                         })()}
                       </div>
+                      {licoesDificeis.length > 0 && (
+                        <section className="fila-intervencao" aria-label="Lições que mais travam a turma">
+                          <h3>Lições que mais travam a turma</h3>
+                          <ul>
+                            {licoesDificeis.map((d) => (
+                              <li key={d.lid}>
+                                <strong>{d.titulo}</strong>{' '}
+                                <span className="selo-inline alerta">
+                                  {d.falhas} tentativa(s) sem acerto{d.ajudas > 0 ? ` · ${d.ajudas} pedido(s) de ajuda` : ''}{d.tempoMedio > 0 ? ` · media ${formatarDuracao(d.tempoMedio)}` : ''}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="muted">Candidatas a reescrita: olhe o texto e o mini-desafio dessas lições com carinho.</p>
+                        </section>
+                      )}
                       {filaIntervencao.length > 0 && (
                         <section className="fila-intervencao" aria-label="Alunos que precisam de atenção">
                           <h3>Precisam da sua atenção</h3>
@@ -3216,8 +3247,6 @@ export default function App() {
             })
           )}
         </main>
-      ) : vista === 'glossario' ? (
-        <GlossarioPage aoVoltar={() => setVista(logado ? 'trilha' : 'landing')} />
       ) : vista === 'leaderboard' ? (
         <main id="conteudo" className="pagina">
           <p className="breadcrumb">Leaderboard</p>
@@ -3590,6 +3619,12 @@ export default function App() {
           <div className="aula-grade">
             <div className="aula-explica">
               <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
+              {JAVA_EQUIV[licaoDetalhe.id] && (
+                <section className="java-box" aria-label="Equivalente em Java">
+                  <h3>Em Java, seria assim</h3>
+                  <pre className="codigo-projeto">{JAVA_EQUIV[licaoDetalhe.id]}</pre>
+                </section>
+              )}
 
                           </div>
 
@@ -3713,6 +3748,16 @@ export default function App() {
             </button>
             <button
               type="button"
+              className="btn"
+              onClick={() => {
+                registrarEventoAluno('ajuda', { licao: licaoDetalhe.id, modulo: licaoAtual.modulo.id });
+                setMsgAjuda('Pedido registrado: ele aparece no painel do professor. Continue tentando enquanto isso!');
+              }}
+            >
+              Preciso de ajuda
+            </button>
+            <button
+              type="button"
               className="btn btn-primario"
               disabled={executando || (!!licaoDetalhe.desafio && desafioStatus !== 'passou')}
               onClick={() => void concluirLicao()}
@@ -3725,6 +3770,7 @@ export default function App() {
           {!!licaoDetalhe.desafio && desafioStatus !== 'passou' && (
             <p className="muted">Concluir libera depois que o mini-desafio passar.</p>
           )}
+          {msgAjuda && <p className="ok-msg" aria-live="polite">{msgAjuda}</p>}
         </main>
       ) : moduloAtual ? (
         <main id="conteudo" className="pagina">

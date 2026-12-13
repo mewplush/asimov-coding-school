@@ -33,6 +33,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       explicacao: 'Coloque as linhas na ordem em que o programa executa.',
       linhasCertas: ['declarar robo = "Kronos"', 'declarar bateria = 87', 'falar(robo)', 'falar(bateria)'],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a troca de valor',
+      explicacao: 'Atribuir troca o valor sem declarar de novo.',
+      codigo: 'declarar bateria = 87\nbateria = ____\nfalar(bateria)',
+      opcoes: ['87 de novo (erro)', '50', 'declarar 50'],
+      correta: 1,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Interpolação cola o valor dentro do texto, sem sair dele.',
+      codigo: 'falar("Robo " + nome)',
+      pergunta: 'A interpolação sumiu e o nome não existe: qual é o conserto do enunciado?',
+      opcoes: ['falar("Robo ${nome}")', 'falar(Robo nome)', 'declarar nome = falar'],
+      correta: 0,
+    },
+
   ],
   m02: [
     {
@@ -52,6 +70,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       correta: 1,
       explicacao: 'bateria = 20 tenta atribuir dentro da condição. Comparação de igualdade é ==.',
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o senão se',
+      explicacao: 'A cadeia usa senao se entre o se e o senao final.',
+      codigo: 'se bateria < 20 entao\n  falar("VOLTE")\n____ bateria < 50 entao\n  falar("ATENCAO")\nfim',
+      opcoes: ['senao se', 'senão', 'elif'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Comparação de igualdade é ==; = sozinho atribui.',
+      codigo: 'se bateria = 20 entao\n  falar("cheia")\nfim',
+      pergunta: 'Qual é o conserto?',
+      opcoes: ['Trocar = por ==', 'Trocar se por enquanto', 'Apagar o fim'],
+      correta: 0,
+    },
+
   ],
   m03: [
     {
@@ -74,6 +110,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
         'falar(total)',
       ],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a contagem',
+      explicacao: 'O acumulador soma ele mesmo com o próximo elemento.',
+      codigo: 'declarar total = 0\npara cada n em [10, 20, 30] faca\n  total = ____ + n\nfim',
+      opcoes: ['total', 'soma', '10'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'A condição precisa mudar dentro do corpo, senão é loop infinito.',
+      codigo: 'declarar i = 0\nenquanto i < 3 faca\n  falar(i)\nfim',
+      pergunta: 'O laço nunca acaba. Qual é o conserto?',
+      opcoes: ['Some i = i + 1 dentro do corpo', 'Troque enquanto por se', 'Apague o falar'],
+      correta: 0,
+    },
+
   ],
   m04: [
     {
@@ -93,6 +147,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       correta: 1,
       explicacao: 'Sem retornar, a função termina e devolve nulo. Guarde ou retorne direto a conta.',
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o retorno anotado',
+      explicacao: 'Retorno de função se faz com retornar; falar só imprime.',
+      codigo: 'funcao dobro usando (x: inteiro) -> inteiro\n  ____ x * 2\nfim',
+      opcoes: ['retornar', 'falar', 'devolver'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Guardar na variável não devolve nada: falta o retornar.',
+      codigo: 'funcao soma usando (a: inteiro, b: inteiro) -> inteiro\n  declarar r = a + b\nfim\nfalar(soma(2, 3))',
+      pergunta: 'A função devolve nulo. Qual é o conserto?',
+      opcoes: ['retornar a + b no lugar do declarar', 'falar(r) dentro da função', 'Apagar o parâmetro b'],
+      correta: 0,
+    },
+
   ],
   m05: [
     {
@@ -113,6 +185,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
         'falar(total)',
       ],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o acesso ao dicionário',
+      explicacao: 'Chave de texto se acessa com aspas: estoque["motor"].',
+      codigo: 'declarar estoque = {motor: 2}\nfalar(estoque[____])',
+      opcoes: ['"motor"', 'motor', '0'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Chave ausente dá erro: cheque com contem(chaves(...)) antes de acessar.',
+      codigo: 'declarar estoque = {motor: 2}\nfalar(estoque["roda"])',
+      pergunta: 'A chave roda não existe. Qual é o conserto robusto?',
+      opcoes: ['Checar com contem(chaves(estoque), "roda") antes', 'Trocar roda por motor no print', 'Apagar o dicionário'],
+      correta: 0,
+    },
+
   ],
   m06: [
     {
@@ -132,6 +222,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       correta: 0,
       explicacao: '"abc" não vira inteiro: proteja a conversão com tentar/capturar para o programa continuar.',
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a proteção',
+      explicacao: 'O bloco protegido abre com tentar; o erro cai no capturar.',
+      codigo: '____\n  declarar x = inteiro(entrada())\n  falar(x)\ncapturar erro\n  falar("invalido")\nfim',
+      opcoes: ['tentar', 'segurar', 'proteger'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Capturar vazio engole o erro; trate imprimindo erro.mensagem.',
+      codigo: 'tentar\n  declarar x = inteiro("abc")\ncapturar erro\nfim',
+      pergunta: 'O capturar está vazio e o defeito some. Qual é o conserto?',
+      opcoes: ['Imprimir a mensagem do erro no capturar', 'Apagar o tentar', 'Trocar capturar por senao'],
+      correta: 0,
+    },
+
   ],
   m07: [
     {
@@ -148,6 +256,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       explicacao: 'O app.neb roda de cima para baixo, como qualquer programa.',
       linhasCertas: ['de texto importar Texto', 'falar(Texto.maiusculo("frota"))'],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o comando de rodar',
+      explicacao: 'neb run app.neb executa o ponto de entrada do projeto.',
+      codigo: 'neb ____ app.neb',
+      opcoes: ['run', 'start', 'build'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'O validador procura app.neb na raiz do zip: nada de pasta aninhada.',
+      codigo: 'caminho: projeto/projeto/app.neb',
+      pergunta: 'O zip ficou com pasta dentro de pasta. Qual é o conserto?',
+      opcoes: ['Zipar o conteúdo da pasta do projeto, com app.neb na raiz do zip', 'Renomear para principal.neb', 'Apagar o modulos/'],
+      correta: 0,
+    },
+
   ],
   m08: [
     {
@@ -171,6 +297,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
         'fim',
       ],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a leitura linha a linha',
+      explicacao: 'dividir pelo caractere de quebra de linha separa o log em linhas.',
+      codigo: 'declarar linhas = dividir(ler_arquivo("dados/partida.log"), ____)',
+      opcoes: ['"\n"', '","', '"linha"'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Log contínuo se anexa; escrever sobrescreve do zero.',
+      codigo: 'escrever_arquivo("relatorio.txt", "cabecalho\\n")',
+      pergunta: 'A cada execução o relatório recomeça do zero e perde o histórico. Qual é o conserto?',
+      opcoes: ['Usar anexar_arquivo para acrescentar', 'Apagar o arquivo antes', 'Trocar txt por json'],
+      correta: 0,
+    },
+
   ],
   m09: [
     {
@@ -195,6 +339,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
         'falar(r.nome)',
       ],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o campo no método',
+      explicacao: 'O campo certo é esse.bateria, com o esse. na frente.',
+      codigo: 'funcao status usando (esse) -> texto\n  retornar "${esse.nome}: ${esse.____}%"\nfim',
+      opcoes: ['bateria', 'nome de novo', 'status'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Campo nasce no construtor: sem isso, r.bateria não tem valor.',
+      codigo: 'classe Robo\n  construtor(esse, nome)\n    esse.nome = nome\n  fim\nfim\ndeclarar r = Robo("Kronos")\nfalar(r.bateria)',
+      pergunta: 'bateria nunca foi inicializada. Qual é o conserto?',
+      opcoes: ['Inicializar esse.bateria no construtor', 'Declarar bateria fora da classe', 'Chamar status()'],
+      correta: 0,
+    },
+
   ],
   m10: [
     {
@@ -214,6 +376,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       correta: 1,
       explicacao: 'Sem método na subclasse, vale o da classe-mãe. Sobrescreva mover() em RoboMecanum.',
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a herança',
+      explicacao: 'Subclasse se declara com extende: classe Filho extende Pai.',
+      codigo: 'classe RoboTanque ____ Robo\n  funcao mover usando (esse) -> texto\n    retornar "girando"\n  fim\nfim',
+      opcoes: ['extende', 'de', 'herda'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Sem sobrescrita, vale o método da base: defina mover() na subclasse.',
+      codigo: 'classe Robo\n  funcao mover usando (esse) -> texto\n    retornar "andando"\n  fim\nfim\nclasse RoboTanque extende Robo\nfim\nfalar(RoboTanque().mover())',
+      pergunta: 'O tanque andou em vez de girar. Qual é o conserto?',
+      opcoes: ['Sobrescrever mover() no RoboTanque', 'Chamar Robo.mover() na mão', 'Apagar a base'],
+      correta: 0,
+    },
+
   ],
   m11: [
     {
@@ -238,6 +418,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
         'fim',
       ],
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a busca binária',
+      explicacao: 'Achou o alvo no meio: o retorno devolve o índice.',
+      codigo: 'se lista[meio] == alvo entao\n  ____ meio\nfim',
+      opcoes: ['retornar', 'falar', 'sair'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Índices válidos vão até tamanho-1: o limite certo é <.',
+      codigo: 'declarar i = 0\nenquanto i <= tamanho(l) faca\n  i = i + 1\nfim',
+      pergunta: 'Com lista de 5 itens, o laço estoura no índice 5. Qual é o conserto?',
+      opcoes: ['i < tamanho(l) em vez de i <= tamanho(l)', 'Trocar enquanto por se', 'Apagar o l[i]'],
+      correta: 0,
+    },
+
   ],
   m12: [
     {
@@ -257,6 +455,24 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       correta: 1,
       explicacao: 'Na BFS você consome a fila: tira o primeiro (quem sai), visita os vizinhos e coloca no fim.',
     },
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a marcação da BFS',
+      explicacao: 'Marca visitado ao entrar na fila, senão o nó entra duas vezes.',
+      codigo: 'visitados[vizinho] = ____\nfila.colocar(vizinho)',
+      opcoes: ['verdadeiro', 'falso', 'nulo'],
+      correta: 0,
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      explicacao: 'Sem marcar visitados, o grafo cíclico visita os mesmos nós eternamente.',
+      codigo: 'declarar fila = ["A"]\nenquanto tamanho(fila) > 0 faca\n  declarar atual = estourar(fila, 0)\n  para cada vizinho em grafo[atual] faca\n    fila.colocar(vizinho)\n  fim\nfim',
+      pergunta: 'A BFS nunca termina. Qual é o conserto?',
+      opcoes: ['Marcar visitados e só enfileirar quem é novo', 'Trocar a fila por uma pilha', 'Apagar o grafo'],
+      correta: 0,
+    },
+
   ],
   m13: [
     {

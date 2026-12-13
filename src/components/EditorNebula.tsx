@@ -573,6 +573,26 @@ export default function EditorCodigo({
           )}
         </span>
       </div>
+      <div className="simbolos-bar" aria-label="Barra de símbolos">
+        {['(', ')', '{', '}', '[', ']', '"', '#', '=', ':', ';', '->'].map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="simbolo-btn"
+            aria-label={`Inserir ${s}`}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const v = viewRef.current;
+              if (!v) return;
+              const { from, to } = v.state.selection.main;
+              v.dispatch({ changes: { from, to, insert: s }, selection: { anchor: from + s.length } });
+              v.focus();
+            }}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
       <div ref={ref} style={{ fontSize: fonte }} aria-label="Editor de código Nebula" />
       {problemasAberto && (
         <div className="problemas-lista">

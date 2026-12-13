@@ -114,7 +114,8 @@ export type TipoEvento =
   | 'big_enviado'
   | 'diagnostico'
   | 'relampago'
-  | 'reparo';
+  | 'reparo'
+  | 'ajuda';
 
 export interface EventoAprendizagem {
   alunoId: string;

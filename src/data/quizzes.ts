@@ -25,6 +25,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'entrada() lê uma linha e devolve um texto (ou nulo no fim).',
     },
+    {
+      pergunta: 'O que falar("42") imprime na tela?',
+      opcoes: ['42, como número', '42, como texto (as aspas não aparecem)', 'Erro de sintaxe'],
+      correta: 1,
+      explicacao: 'Aspas marcam texto: o 42 sai como texto, sem as aspas.',
+    },
+    {
+      pergunta: 'declarar bateria = 87, depois bateria = 50. Quanto vale bateria no fim?',
+      opcoes: ['87', '50', 'Erro: declarar duas vezes'],
+      correta: 1,
+      explicacao: 'Atribuir de novo troca o valor da variável já declarada.',
+    },
+    {
+      pergunta: 'A interpolação "${...}" funciona:',
+      opcoes: ['dentro de qualquer texto', 'só dentro de aspas duplas', 'só com números'],
+      correta: 1,
+      explicacao: 'Interpolação só existe dentro de aspas duplas.',
+    },
+
   ],
   m02: [
     {
@@ -45,6 +64,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 2,
       explicacao: 'No e, os dois precisam ser verdadeiros.',
     },
+    {
+      pergunta: 'Com bateria = 20, a comparação bateria < 20 vale:',
+      opcoes: ['verdadeiro', 'falso', 'erro'],
+      correta: 1,
+      explicacao: '20 não é menor que 20: vale falso.',
+    },
+    {
+      pergunta: 'Com bateria = 15, a condição (bateria < 20 ou bateria > 90) vale:',
+      opcoes: ['verdadeiro', 'falso', 'erro'],
+      correta: 0,
+      explicacao: 'Basta um lado ser verdadeiro para o ou ser verdadeiro (curto-circuito).',
+    },
+    {
+      pergunta: 'Escrever se x = 5 usa atribuição quando a intenção era comparar. O correto é:',
+      opcoes: ['se x == 5 entao', 'se x := 5 entao', 'se x igual 5 entao'],
+      correta: 0,
+      explicacao: 'Igualdade se escreve com duas barras de igual: ==.',
+    },
+
   ],
   m03: [
     {
@@ -65,6 +103,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 0,
       explicacao: 'Sem caminho para a condição ficar falsa, o loop nunca termina.',
     },
+    {
+      pergunta: 'Em [10, 20, 30], l[0] vale:',
+      opcoes: ['20', '10', '0'],
+      correta: 1,
+      explicacao: 'Índices começam em 0: l[0] é o primeiro elemento.',
+    },
+    {
+      pergunta: 'O laço para cada roda quantas vezes numa lista de 4 elementos?',
+      opcoes: ['3', '4', 'Quantidade de elementos mais 1'],
+      correta: 1,
+      explicacao: 'Uma volta por elemento da lista.',
+    },
+    {
+      pergunta: 'Um enquanto cuja condição nunca muda dentro do corpo vira:',
+      opcoes: ['Um erro de sintaxe', 'Um loop infinito', 'Um laço que roda uma vez'],
+      correta: 1,
+      explicacao: 'A condição continua verdadeira para sempre: loop infinito.',
+    },
+
   ],
   m04: [
     {
@@ -85,6 +142,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'Escopo local nasce na chamada e morre no retorno.',
     },
+    {
+      pergunta: 'Uma função sem retornar nada devolve:',
+      opcoes: ['0', 'nulo', 'A última variável'],
+      correta: 1,
+      explicacao: 'Sem retornar, a função devolve nulo silenciosamente.',
+    },
+    {
+      pergunta: 'funcao soma usando (a, b) chamada como soma(2, 3): aqui a vale:',
+      opcoes: ['3', '2', '5'],
+      correta: 1,
+      explicacao: 'Argumentos são posicionais: o primeiro vai para a, o segundo para b.',
+    },
+    {
+      pergunta: 'Uma variável declarada dentro de uma função é visível fora dela?',
+      opcoes: ['Sim, sempre', 'Não: o escopo dela é a função', 'Só se for global'],
+      correta: 1,
+      explicacao: 'Declarar dentro da função cria variável local, que não vaza.',
+    },
+
   ],
   m05: [
     {
@@ -105,6 +181,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'Importação traz o nome do módulo para o seu arquivo.',
     },
+    {
+      pergunta: 'estoque = {motor: 2, roda: 4}. estoque["motor"] vale:',
+      opcoes: ['2', 'motor', 'Erro'],
+      correta: 0,
+      explicacao: 'A chave "motor" guarda o valor 2.',
+    },
+    {
+      pergunta: 'chaves(d) devolve:',
+      opcoes: ['Os valores', 'Uma lista com as chaves do dicionário', 'O tamanho'],
+      correta: 1,
+      explicacao: 'chaves() lista as chaves; valores() lista os valores.',
+    },
+    {
+      pergunta: 'Json.analisar(texto) faz o caminho contrário do texto_de: ela',
+      opcoes: ['apaga o JSON', 'transforma texto JSON em dicionário/lista', 'imprime o texto'],
+      correta: 1,
+      explicacao: 'analisar lê o texto JSON e reconstrói os dados.',
+    },
+
   ],
   m06: [
     {
@@ -125,6 +220,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 0,
       explicacao: 'Problema mínimo reproduzível é o caminho mais rápido até a causa.',
     },
+    {
+      pergunta: 'Um capturar vazio (sem tratar) é problema porque:',
+      opcoes: ['Gasta memória', 'Engole o erro: o defeito some e volta pior', 'Proíbe o programa de rodar'],
+      correta: 1,
+      explicacao: 'Capturar sem tratar esconde o defeito em vez de corrigi-lo.',
+    },
+    {
+      pergunta: 'conferir cond usando "Tipo" detalhes "..." serve para:',
+      opcoes: ['Imprimir a condição', 'Declarar pré-condição com erro tipado e mensagem boa', 'Pular a função'],
+      correta: 1,
+      explicacao: 'É a pré-condição: se falhar, levanta o Tipo com os detalhes.',
+    },
+    {
+      pergunta: 'Bug intermitente: o primeiro passo de depuração mais útil é:',
+      opcoes: ['Reescrever tudo', 'Reduzir ao menor caso que reproduz', 'Trocar de editor'],
+      correta: 1,
+      explicacao: 'Isolar o menor caso que reproduz acelera qualquer caça ao defeito.',
+    },
+
   ],
   m07: [
     {
@@ -145,6 +259,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 0,
       explicacao: 'Problems reúne os erros com arquivo e linha para corrigir.',
     },
+    {
+      pergunta: 'O arquivo obrigatório na raiz de um projeto Nebula é:',
+      opcoes: ['principal.neb', 'app.neb', 'main.java'],
+      correta: 1,
+      explicacao: 'app.neb é o ponto de entrada que o validador procura (main.neb é fallback).',
+    },
+    {
+      pergunta: 'Uma mensagem de commit boa diz:',
+      opcoes: ['asdf', 'tudo junto', 'O porquê da mudança'],
+      correta: 2,
+      explicacao: 'Mensagem que explica o porquê: é assim que equipes trabalham em duas pessoas no mesmo código.',
+    },
+    {
+      pergunta: 'de modulos.manobras importar avancar significa:',
+      opcoes: ['Importar a biblioteca padrão', 'Importar avancar do módulo próprio manobras', 'Rodar o módulo'],
+      correta: 1,
+      explicacao: 'É o import local: a função vive em modulos/manobras.neb.',
+    },
+
   ],
   m08: [
     {
@@ -165,6 +298,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'O grupo 1 é só o que está entre parênteses: o texto "42".',
     },
+    {
+      pergunta: 'Para acrescentar ao fim de um relatório sem apagar o anterior, usa-se:',
+      opcoes: ['escrever_arquivo', 'anexar_arquivo', 'ler_arquivo'],
+      correta: 1,
+      explicacao: 'anexar_arquivo acrescenta ao fim (criando se preciso); escrever sobrescreve.',
+    },
+    {
+      pergunta: 'Ler um log gigante linha a linha serve para:',
+      opcoes: ['Economizar memória processando um registro por vez', 'Apagar o arquivo', 'Ordenar o log'],
+      correta: 0,
+      explicacao: 'Processar em fluxo evita carregar tudo de uma vez.',
+    },
+    {
+      pergunta: 'Uma regex gananciosa demais pode:',
+      opcoes: ['Comer texto além do desejado', 'Apagar o arquivo', 'Travar o editor'],
+      correta: 0,
+      explicacao: 'Quantificadores gulosos casam o máximo possível: comente e teste o padrão.',
+    },
+
   ],
   m09: [
     {
@@ -185,6 +337,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'O construtor inicializa os campos na criação.',
     },
+    {
+      pergunta: 'Duas instâncias da mesma classe dividem a bateria?',
+      opcoes: ['Sim, é a mesma variável', 'Não: cada instância tem o próprio estado', 'Só se tiverem o mesmo nome'],
+      correta: 1,
+      explicacao: 'Cada objeto nasce do construtor com o próprio estado.',
+    },
+    {
+      pergunta: 'esse.bateria dentro de um método se refere a:',
+      opcoes: ['À bateria da classe inteira', 'Ao campo bateria do objeto que recebeu a chamada', 'A uma variável global'],
+      correta: 1,
+      explicacao: 'esse é o objeto da chamada; o campo é dele.',
+    },
+    {
+      pergunta: 'O método texto() serve para:',
+      opcoes: ['Apagar o objeto', 'Converter o objeto em texto (falar e interpolação usam)', 'Contar objetos'],
+      correta: 1,
+      explicacao: 'texto() devolve a representação do objeto como string.',
+    },
+
   ],
   m10: [
     {
@@ -205,6 +376,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 0,
       explicacao: 'Quem usa só enxerga depositar/sacar; o interno é da classe.',
     },
+    {
+      pergunta: 'Uma subclasse com extende recebe de graça da base:',
+      opcoes: ['Só o nome', 'Campos e métodos não sobrescritos', 'Os arquivos da base'],
+      correta: 1,
+      explicacao: 'O que não é sobrescrito vem herdado da base.',
+    },
+    {
+      pergunta: 'Polimorfismo na frota significa:',
+      opcoes: ['Robôs com cores diferentes', 'O mesmo chamado mover() com comportamentos diferentes por subclasse', 'Vários construtores iguais'],
+      correta: 1,
+      explicacao: 'Mesmo chamado, comportamento da subclasse: strombing no mecanum, girando no tanque.',
+    },
+    {
+      pergunta: 'Se a escola declara um método abstrato na base (conferir falso) e a subclasse não sobrescreve, o que acontece ao chamar?',
+      opcoes: ['Usa o da base sem reclamar', 'Falha com a mensagem pedindo para sobrescrever', 'Cria um método vazio'],
+      correta: 1,
+      explicacao: 'A base abstrata cobra a implementação: sem sobrescrever, o conferir falha com mensagem boa.',
+    },
+
   ],
   m11: [
     {
@@ -225,6 +415,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'Guardar cada fib conhecido troca espaço por tempo.',
     },
+    {
+      pergunta: 'Para a busca binária funcionar, a lista precisa estar:',
+      opcoes: ['Cheia', 'Ordenada', 'Sem repetidos'],
+      correta: 1,
+      explicacao: 'Dividir pela metade só vale em lista ordenada.',
+    },
+    {
+      pergunta: 'No insertion sort, o que se conta como comparação?',
+      opcoes: ['Cada troca', 'Cada teste l[j] > chave', 'Cada volta do laço externo'],
+      correta: 1,
+      explicacao: 'Contagem honesta: cada comparação elemento a elemento.',
+    },
+    {
+      pergunta: 'Crescimento quadrático (n²) significa que:',
+      opcoes: ['Dobrar a entrada dobra o custo', 'Dobrar a entrada quadruplica o custo', 'O custo não muda'],
+      correta: 1,
+      explicacao: 'Quadrático: n=20 custa quatro vezes n=10.',
+    },
+
   ],
   m12: [
     {
@@ -245,6 +454,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'É um dicionário de vértice para vizinhos.',
     },
+    {
+      pergunta: 'A BFS garante, em grafo sem pesos:',
+      opcoes: ['O caminho mais longo', 'O caminho mais curto em arestas', 'Visitar tudo mais rápido sempre'],
+      correta: 1,
+      explicacao: 'Camadas de distância: o primeiro encontro com o alvo é o mais curto.',
+    },
+    {
+      pergunta: 'DFS com pilha explícita tira o próximo nó de:',
+      opcoes: ['Fim da fila', 'Topo da pilha (último que entrou)', 'Do meio da lista'],
+      correta: 1,
+      explicacao: 'DFS mergulha: desempilha o último vizinho colocado.',
+    },
+    {
+      pergunta: 'Em programação dinâmica, antes de codar você precisa definir:',
+      opcoes: ['O nome das variáveis', 'O estado: o que cada célula da tabela significa', 'A cor do robô'],
+      correta: 1,
+      explicacao: 'Sem estado claro, a tabela cresce e ninguém sabe o que cada célula significa.',
+    },
+
   ],
   m13: [
     {
@@ -265,6 +493,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: '== compara referências de objeto; .equals compara o conteúdo.',
     },
+    {
+      pergunta: 'O que o compilador Java reclama se faltar ; no fim de uma linha?',
+      opcoes: ['Nada', 'Erro de sintaxe apontando a linha', 'Imprime sem ponto'],
+      correta: 1,
+      explicacao: 'O javac aponta a linha em inglês: leia as palavras-chave da mensagem.',
+    },
+    {
+      pergunta: 'static num método Java significa, nesta ponte:',
+      opcoes: ['Que é privado', 'Como as funções soltas da Nebula, sem objeto', 'Que roda no servidor'],
+      correta: 1,
+      explicacao: 'static = função que não pertence a nenhuma instância.',
+    },
+    {
+      pergunta: 'String em Java é:',
+      opcoes: ['Um vetor de char', 'Um objeto texto (maiúsculo, sempre)', 'Só um apelido de char[]'],
+      correta: 1,
+      explicacao: 'String com maiúscula: texto é objeto, por isso .equals.',
+    },
+
   ],
   m14: [
     {
@@ -285,6 +532,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'Sem @Override, um erro de digitação cria um método novo em silêncio em vez de sobrescrever.',
     },
+    {
+      pergunta: 'ArrayList<Integer> usa Integer porque:',
+      opcoes: ['Generics só aceitam objetos embalados', 'int é mais rápido', 'Por estética'],
+      correta: 0,
+      explicacao: 'Tipos primitivos não cabem em <>: usa-se Integer/Double/String.',
+    },
+    {
+      pergunta: 'super(...) no construtor da subclasse serve para:',
+      opcoes: ['Pular a base', 'Chamar o construtor da base primeiro', 'Apagar a herança'],
+      correta: 1,
+      explicacao: 'super(...) inicializa a parte herdada antes do resto.',
+    },
+    {
+      pergunta: 'throw new IllegalArgumentException("...") é o equivalente Java de:',
+      opcoes: ['falar("...")', 'conferir falso usando "Erro de Valor" detalhes "..."', 'retornar "..."'],
+      correta: 1,
+      explicacao: 'Lançar exceção tipada com mensagem é o conferir do módulo 06 em Java.',
+    },
+
   ],
   m15: [
     {
@@ -305,6 +571,25 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'OnBot testa rápido sem montar projeto; o projeto real vive no Android Studio.',
     },
+    {
+      pergunta: 'Configurar hardwareMap errado (nome diferente do config) causa:',
+      opcoes: ['Erro imediato ao buscar o hardware', 'Nada, o robô ignora', 'Mais velocidade'],
+      correta: 0,
+      explicacao: 'O nome no código precisa ser igual ao da configuração, senão a busca falha.',
+    },
+    {
+      pergunta: 'Deadzone no gamepad serve para:',
+      opcoes: ['Aumentar a potência', 'Ignorar o ruído do stick perto do centro', 'Virar o eixo Y'],
+      correta: 1,
+      explicacao: 'Abaixo do limiar, trate como zero: o robô não anda fantasma parado.',
+    },
+    {
+      pergunta: 'A matemática mecanum vira quatro potências e depois:',
+      opcoes: ['Imprime no console', 'Normaliza para nenhuma passar de 1.0', 'Sempre divide por dois'],
+      correta: 1,
+      explicacao: 'Normalizar pelo maior valor mantém a proporção do vetor.',
+    },
+
   ],
   m16: [
     {
@@ -325,5 +610,24 @@ export const QUIZ: Record<string, PerguntaQuiz[]> = {
       correta: 1,
       explicacao: 'Cada estado roda um ciclo, decide a transição e sai: nada de bloquear esperando.',
     },
+    {
+      pergunta: 'Encoder mede:',
+      opcoes: ['Tempo', 'Posição do motor em ticks', 'Temperatura'],
+      correta: 1,
+      explicacao: 'Ticks são a posição acumulada do eixo do motor.',
+    },
+    {
+      pergunta: 'Se o ganho P for alto demais, o robô tende a:',
+      opcoes: ['Andar mais devagar', 'Oscilar em volta do alvo', 'Parar de ler sensor'],
+      correta: 1,
+      explicacao: 'Ganho alto demais passa do alvo e volta, oscilando.',
+    },
+    {
+      pergunta: 'Uma máquina de estados de autônomo NÃO deve:',
+      opcoes: ['Ter timeout nos estados', 'Bloquear dentro do loop() com while', 'Usar enum para os estados'],
+      correta: 1,
+      explicacao: 'Bloquear no loop congela tudo: cada estado roda um ciclo e sai.',
+    },
+
   ],
 };

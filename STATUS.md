@@ -90,7 +90,7 @@ apagado em Storage junto.
 - Banner de erro de sessão: falha ao carregar o perfil não fica mais silenciosa.
 - Fix da corrida no cadastro: o perfil é recarregado logo após signUp/login
   (antes a primeira tela pós-cadastro podia cair no login até o reload).
-- Quiz de fechamento por módulo: 3 perguntas com feedback imediato (estilo
+- Quiz de fechamento por módulo: 6 perguntas com feedback imediato (estilo
   Khan Academy), progresso salvo como `modulo-quiz`.
 - Streak de dias seguidos no hero (estilo Duolingo) a partir das datas de
   progresso, e certificado de conclusão quando a trilha inteira fecha.
@@ -100,7 +100,7 @@ apagado em Storage junto.
   freeCodeCamp e Brilliant): fonte Nunito em tudo, botões sólidos com
   sombra de pressão, ícones SVG próprios no lugar dos emojis da interface,
   login dividido com ilustração do robô e anel de progresso no hero.
-- Quiz com nota mínima (2 de 3 para salvar, com tentar de novo) e botão
+- Quiz com nota mínima (dois terços para salvar, com tentar de novo) e botão
   Revisão relâmpago no dashboard sorteando uma lição já concluída.
 - Textos das 67 lições expandidos (conceito, anatomia, exemplo comentado do
   código inicial e armadilhas comuns), incluindo a explicação de `falar()`
@@ -205,6 +205,17 @@ apagado em Storage junto.
   incomodado quando o código do aluno erra, piscadinhas aleatórias em todos
   os pets, alternância feliz/normal com pulinho na landing e pulinho ao
   tocar no pet da personalização.
+- Resposta à revisão (lote 2): quizzes de 6 perguntas por módulo e práticas
+  rápidas com 4 itens nos módulos Nebula, caixinha "Em Java, seria assim" nas
+  lições de M01 a M06 (mesma ideia, outra grafia), botão "Preciso de ajuda"
+  com reflexo na fila de intervenção, mapa das lições que mais travam a
+  turma, árvore do zip e rubrica por módulo no painel do professor, alerta
+  de código idêntico entre alunos, simulador de controle P no M16, barra de
+  símbolos no editor para telas de toque, glossário pesquisável extraído
+  para componente próprio, roteamento por hash com links diretos corrigido
+  (a primeira tela não sobrescreve mais o hash da abertura), toast de
+  atualização do PWA (a versão nova espera o aluno decidir) e ícones PWA
+  192/512 com variante maskable.
 
 ## Melhorias sugeridas (priorizadas)
 

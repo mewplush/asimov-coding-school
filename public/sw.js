@@ -2,13 +2,17 @@
 // (inclui o WASM do runner) para abrir rápido e tolerar rede fraca.
 // Nunca cacheia chamadas ao Supabase nem ao GitHub.
 
-const VERSAO = 'asimov-sw-v2';
+const VERSAO = 'asimov-sw-v3';
 const PRECACHE = ['./', './index.html', './app.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
-    caches.open(VERSAO).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()),
+    caches.open(VERSAO).then((cache) => cache.addAll(PRECACHE)),
   );
+});
+
+self.addEventListener('message', (evento) => {
+  if (evento.data?.tipo === 'ATIVAR_NOVA_VERSAO') self.skipWaiting();
 });
 
 self.addEventListener('activate', (evento) => {
