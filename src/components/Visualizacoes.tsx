@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icone } from './Icone';
 
 /* ================= Ordenação animada (M10) ================= */
@@ -522,10 +522,145 @@ export function SimuladorVariaveis({ codigo }: { codigo: string }) {
   );
 }
 
+/* ================= Simulador mecanum (M15) ================= */
+
+function SimuladorMecanum() {
+  const [frente, setFrente] = useState(0);
+  const [lateral, setLateral] = useState(0);
+  const [giro, setGiro] = useState(0);
+  const [deadzone, setDeadzone] = useState(true);
+  const [rodando, setRodando] = useState(false);
+  const campoRef = useRef<HTMLDivElement>(null);
+  const roboRef = useRef<HTMLDivElement>(null);
+  const poseRef = useRef({ x: 120, y: 80, a: 0 });
+  const potenciasRef = useRef({ f: 0, s: 0, r: 0 });
+
+  const potencias = useMemo(() => {
+    const dz = (v: number) => (deadzone && Math.abs(v) < 5 ? 0 : v / 100);
+    const f = dz(frente);
+    const s = dz(lateral);
+    const r = dz(giro);
+    let fl = f + s + r;
+    let fr = f - s + r;
+    let bl = f - s + r;
+    let br = f + s + r;
+    const maior = Math.max(1, ...[fl, fr, bl, br].map(Math.abs));
+    fl /= maior; fr /= maior; bl /= maior; br /= maior;
+    return { fl, fr, bl, br, f, s, r };
+  }, [frente, lateral, giro, deadzone]);
+
+  useEffect(() => {
+    potenciasRef.current = potencias;
+  }, [potencias]);
+
+  useEffect(() => {
+    if (!rodando) return;
+    let raf = 0;
+    let ultimo = performance.now();
+    const passo = (agoraMs: number) => {
+      const dt = Math.min(0.05, (agoraMs - ultimo) / 1000);
+      ultimo = agoraMs;
+      const { f, s, r } = potenciasRef.current;
+      const campo = campoRef.current;
+      const robo = roboRef.current;
+      if (campo && robo) {
+        const pose = poseRef.current;
+        pose.x += s * 90 * dt + Math.sin((pose.a * Math.PI) / 180) * f * 20 * dt;
+        pose.y += -f * 90 * dt * Math.cos((pose.a * Math.PI) / 180);
+        pose.a += r * 120 * dt;
+        const w = campo.clientWidth;
+        const h = campo.clientHeight;
+        pose.x = Math.max(28, Math.min(w - 28, pose.x));
+        pose.y = Math.max(28, Math.min(h - 28, pose.y));
+        robo.style.transform = `translate(${pose.x}px, ${pose.y}px) translate(-50%, -50%) rotate(${pose.a}deg)`;
+      }
+      raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(raf);
+  }, [rodando]);
+
+  const barras = [
+    ['Frente esquerda', potencias.fl],
+    ['Frente direita', potencias.fr],
+    ['Trás esquerda', potencias.bl],
+    ['Trás direita', potencias.br],
+  ] as const;
+
+  return (
+    <div className="sim-caixa">
+      <h3>Simule a tração mecanum</h3>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Frente, lateral e giro viram quatro potências normalizadas (nenhuma passa de 1.0). Mexa nos sliders e veja o robô reagir no campo.
+      </p>
+      <div className="sim-mecanum-controles">
+        {([
+          ['Frente', frente, setFrente],
+          ['Lateral', lateral, setLateral],
+          ['Giro', giro, setGiro],
+        ] as const).map(([rotulo, valor, setter]) => (
+          <label key={rotulo} className="sim-slider-linha">
+            <span>{rotulo}</span>
+            <input
+              type="range"
+              min={-100}
+              max={100}
+              value={valor}
+              aria-label={rotulo}
+              onChange={(e) => setter(Number(e.target.value))}
+            />
+            <code className="cod">{valor}</code>
+          </label>
+        ))}
+        <label className="sim-slider-linha">
+          <input type="checkbox" checked={deadzone} onChange={(e) => setDeadzone(e.target.checked)} />
+          <span>Deadzone (ignora menos de 5)</span>
+        </label>
+      </div>
+      <div className="sim-campo" ref={campoRef}>
+        <div className="sim-robo" ref={roboRef} style={{ transform: 'translate(120px, 80px) translate(-50%, -50%)' }} aria-hidden="true">
+          <span className="sim-robo-frente" />
+        </div>
+        <span className="sim-campo-rotulo">campo de treino</span>
+      </div>
+      <div className="sim-potencias" aria-live="polite">
+        {barras.map(([rotulo, valor]) => (
+          <div key={rotulo} className="sim-potencia-linha">
+            <span>{rotulo}</span>
+            <span className="sim-potencia-trilha">
+              <span
+                className="sim-potencia-barra"
+                style={{ width: `${Math.round(Math.abs(valor) * 100)}%`, transform: valor < 0 ? 'scaleX(-1)' : undefined, transformOrigin: valor < 0 ? 'right' : 'left' }}
+              />
+            </span>
+            <code className="cod">{valor.toFixed(2)}</code>
+          </div>
+        ))}
+      </div>
+      <div className="linha-acoes">
+        <button type="button" className="btn btn-primario" onClick={() => setRodando((v) => !v)}>
+          {rodando ? 'Pausar robô' : 'Rodar robô'}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            poseRef.current = { x: 120, y: 80, a: 0 };
+            if (roboRef.current) roboRef.current.style.transform = 'translate(120px, 80px) translate(-50%, -50%)';
+          }}
+        >
+          Voltar à base
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ================= Seleção por módulo ================= */
 
 export default function VisualizacaoDoModulo({ moduloId }: { moduloId: string }) {
   if (moduloId === 'm11') return <SimuladorOrdenacao />;
+  if (moduloId === 'm15') return <SimuladorMecanum />;
   if (moduloId === 'm12')
     return (
       <>

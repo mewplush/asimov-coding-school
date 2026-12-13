@@ -85,7 +85,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz' | 'privacidade';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -937,7 +937,7 @@ export default function App() {
   }
 
   function iniciarRelampago() {
-    const ids = Object.keys(PREVISOES).filter((id) => id !== 'm12');
+    const ids = Object.keys(PREVISOES).filter((id) => !['m13', 'm14', 'm15', 'm16'].includes(id));
     const ordem = [...ids].sort(() => Math.random() - 0.5);
     setRelampago({ perguntaIdx: 0, acertos: 0, tempoRestante: 60, ordem });
     setRelampagoFim(null);
@@ -1563,6 +1563,27 @@ export default function App() {
     if (!licaoAtual) return;
     const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
     if (!licao?.desafio) return;
+    if (licao.desafio.tokensJava) {
+      // Java (M13-M14): sem JDK no navegador, verifica os trechos obrigatórios no fonte.
+      const faltando = licao.desafio.tokensJava.filter((tk) => !codigo.includes(tk));
+      const okJava = faltando.length === 0;
+      tentativasRef.current[licao.id] = (tentativasRef.current[licao.id] ?? 0) + 1;
+      salvarLS('asimov.tentativas', tentativasRef.current);
+      setAvisoDesafio(
+        okJava
+          ? ''
+          : `Faltam trechos do Java: ${faltando.join(', ')}. Complete o programa do jeito da lição (ele roda de verdade no VS Code).`,
+      );
+      setDesafioStatus(okJava ? 'passou' : 'falhou');
+      registrarEventoAluno('tentativa_desafio', {
+        licao: licao.id,
+        modulo: licaoAtual.modulo.id,
+        ok: okJava,
+        tentativa: tentativasRef.current[licao.id],
+        javaTokens: true,
+      });
+      return;
+    }
     const r = await rodarComo(licao.desafio.entrada);
     const saidaOk = !r.erro && r.stdout.trim() === licao.desafio.saidaEsperada.trim();
     const faltantes = exigenciasFaltantes(codigo, exigenciasDoDesafio(licao.desafio.enunciado, licao.desafio.entrada));
@@ -1767,7 +1788,7 @@ export default function App() {
     }
     const total = Object.values(novo).filter(Boolean).length;
     if (total === 1) await darBadge('primeiro-modulo');
-    if (moduloAtual.id === 'm12') await darBadge('ponte-java');
+    if (moduloAtual.id === 'm14') await darBadge('ponte-java');
     if (total >= Math.ceil(MODULOS.length / 2)) await darBadge('metade-trilha');
     if (total === MODULOS.length) await darBadge('trilha-completa');
     setModuloAtual(null);
@@ -2147,7 +2168,7 @@ export default function App() {
     );
   }
 
-  const ehJava = moduloAtual?.id === 'm12';
+  const ehJava = moduloAtual ? ['m13', 'm14', 'm15', 'm16'].includes(moduloAtual.id) : false;
   const licaoDetalhe = licaoAtual ? licoesDe(licaoAtual.modulo.id)[licaoAtual.indice] : undefined;
   const humorDesafioPet: HumorPet =
     desafioStatus === 'passou'
@@ -2311,7 +2332,38 @@ export default function App() {
         </div>
       )}
 
-      {!logado && vista === 'landing' ? (
+      {vista === 'privacidade' ? (
+        <main id="conteudo" className="pagina pagina-privacidade">
+          <button type="button" className="btn" onClick={() => setVista(logado ? 'trilha' : 'landing')}>
+            ← Voltar
+          </button>
+          <h1>Privacidade</h1>
+          <p className="muted">
+            Resumo curto e honesto do que o Asimov Coding School guarda, para quem, e por quê. Base legal: consentimento
+            no cadastro e execução do serviço contratado pela escola ou equipe (LGPD, art. 7º; dados de crianças e
+            adolescentes tratados no melhor interesse do aluno, art. 14).
+          </p>
+          <h2>O que guardamos</h2>
+          <ul>
+            <li><strong>Aluno:</strong> apelido, turma, progresso nas lições e módulos, tempo gasto nas lições, tentativas e dicas pedidas, código e saída dos Big Projects enviados, feedback e notas do professor, configuração do pet e XP.</li>
+            <li><strong>Professor:</strong> e-mail da conta (usado só para login e para o dono convidar co-professores), apelidos das suas turmas e os dados de progresso dos alunos delas.</li>
+            <li><strong>Não guardamos:</strong> e-mail real nos cadastros de aluno (o login usa um endereço sintético derivado de código da turma + apelido), nome completo, telefone ou qualquer dado de pagamento.</li>
+          </ul>
+          <h2>Quem vê o quê</h2>
+          <ul>
+            <li>O **professor da sua turma** (dono ou co-professor convidado) vê seu progresso, projetos e feedback.</li>
+            <li>O **Leaderboard** mostra só apelido, nome da turma e XP, para qualquer aluno logado. O escopo “Minha turma” é o padrão de leitura recomendado.</li>
+            <li>Os dados ficam no Supabase (banco do projeto), protegidos por regras de acesso por conta (RLS): aluno só lê os próprios dados; professor só lê os das turmas dele.</li>
+          </ul>
+          <h2>Seus direitos</h2>
+          <p>
+            Você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento. Para alunos, fale com o
+            professor da turma; pelo site, use o botão **Reportar problema** no rodapé (ele já anexa apelido, turma e
+            contexto da tela). Apagar a conta apaga também progresso, projetos e eventos dela.
+          </p>
+          <p className="muted">Asimov Coding School · Asimov FTC #21081 · Londrina, PR</p>
+        </main>
+      ) : !logado && vista === 'landing' ? (
         <main id="conteudo" className="pagina pagina-landing">
           <div className="landing-marca">
             <img className="landing-triangulo" src={TRIANGULO_ASIMOV} alt="" aria-hidden="true" />
@@ -2412,7 +2464,10 @@ export default function App() {
           </section>
 
           <p className="landing-rodape">
-            Asimov FTC #21081 · Londrina, PR · <em>Intensity distorts time.</em>
+            Asimov FTC #21081 · Londrina, PR · <em>Intensity distorts time.</em>{' '}
+            <button type="button" className="link-btn" onClick={() => setVista('privacidade')}>
+              Privacidade
+            </button>
           </p>
         </main>
       ) : !logado ? (
@@ -2508,7 +2563,14 @@ export default function App() {
             >
               {modoCadastro ? 'Já tenho conta: entrar' : 'Primeira vez? Criar conta'}
             </button>
-            
+            <p className="muted consent-line">
+              {modoCadastro ? 'Ao criar a conta, você concorda com a nossa ' : 'Ao entrar, você concorda com a nossa '}
+              <button type="button" className="link-btn" onClick={() => setVista('privacidade')}>
+                Política de Privacidade
+              </button>
+              .
+            </p>
+
             {!temSupabase && (
               <p className="muted" style={{ fontSize: '0.85rem' }}>
                 Modo local (mock): configure o Supabase para contas reais: ver SUPABASE.md.
@@ -3386,13 +3448,34 @@ export default function App() {
                           </div>
 
             <div className="aula-ide">
-              {licaoAtual.modulo.id === 'm12' ? (
+              {['m13', 'm14', 'm15', 'm16'].includes(licaoAtual.modulo.id) ? (
                 <>
                   <p className="muted">
                     Esta é uma lição de Java: o editor é só rascunho: compile e rode no VS Code com JDK
-                    (ou teste no OnBot Java). Conclua a lição quando tiver traduzido no seu ambiente.
+                    (ou teste no OnBot Java). O mini-desafio confere os trechos obrigatórios do código.
                   </p>
                   <EditorCodigo codigo={codigo} aoMudar={aoMudarCodigo} />
+                  {licaoDetalhe.desafio && (
+                    <section className="cartao-desafio" style={{ marginTop: '1rem' }}>
+                      <div className="desafio-topo">
+                        <div>
+                          <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
+                          <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
+                        </div>
+                        <PetSvg config={petConfig} humor={humorDesafioPet} className="pet-desafio" />
+                      </div>
+                      {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
+                      {desafioStatus === 'falhou' && (
+                        <p className="erro-form">Ainda não: complete os trechos que faltam e verifique de novo.</p>
+                      )}
+                      {avisoDesafio && <p className="erro-form">{avisoDesafio}</p>}
+                      <div className="linha-acoes">
+                        <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
+                          <Icone nome="target" /> Verificar mini-desafio
+                        </button>
+                      </div>
+                    </section>
+                  )}
                 </>
               ) : (
                 <>
@@ -4080,6 +4163,9 @@ export default function App() {
           </p>
           <button type="button" className="btn btn-mini" onClick={reportarProblema}>
             Reportar problema
+          </button>{' '}
+          <button type="button" className="btn btn-mini" onClick={() => setVista('privacidade')}>
+            Privacidade
           </button>
           {msgRelato && <p className="muted" aria-live="polite">{msgRelato}</p>}
         </footer>

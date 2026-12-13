@@ -1644,6 +1644,40 @@ details summary:hover { color: var(--primary); }
 }
 .sim-fila-item.vis { background: var(--lavanda); color: var(--tinta); }
 
+.sim-mecanum-controles { display: grid; gap: 0.45rem; margin: 0.8rem 0; }
+.sim-slider-linha { display: flex; align-items: center; gap: 0.8rem; font-weight: 800; }
+.sim-slider-linha input[type='range'] { flex: 1; accent-color: var(--primary); height: 2rem; }
+.sim-campo {
+  position: relative;
+  height: 190px;
+  border: 2px solid var(--borda-cor);
+  border-radius: var(--raio-menor);
+  background: var(--surface);
+  overflow: hidden;
+  margin: 0.8rem 0;
+}
+.sim-robo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--borda-cor);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--sombra-dura);
+  display: grid;
+  place-items: start center;
+  padding-top: 6px;
+}
+.sim-robo-frente { width: 22px; height: 8px; border-radius: 99px; background: var(--primary); display: block; }
+.sim-campo-rotulo { position: absolute; right: 0.7rem; bottom: 0.45rem; font-size: 0.75rem; font-weight: 800; color: var(--fg-muted); letter-spacing: 0.08em; }
+.sim-potencias { display: grid; gap: 0.35rem; margin: 0.6rem 0; }
+.sim-potencia-linha { display: flex; align-items: center; gap: 0.7rem; font-weight: 800; font-size: 0.9rem; }
+.sim-potencia-linha > span:first-child { min-width: 8.5rem; }
+.sim-potencia-trilha { flex: 1; height: 14px; border: 1.5px solid var(--border); border-radius: 99px; background: var(--card); overflow: hidden; display: flex; }
+.sim-potencia-barra { display: block; height: 100%; background: var(--primary); transition: width 150ms ease; }
+
 .sim-pilha { display: grid; gap: 0.4rem; margin: 0.8rem 0; min-height: 3rem; }
 .sim-pilha.fila { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
 .sim-item-pilha {
@@ -2194,6 +2228,20 @@ details summary:hover { color: var(--primary); }
   .conceitos-grade { grid-template-columns: repeat(2, 1fr); }
   .landing-btn { text-align: center; }
 }
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+.consent-line { font-size: 0.85rem; }
+.pagina-privacidade h2 { margin-top: 1.6rem; }
+.pagina-privacidade li { margin-bottom: 0.35rem; font-weight: 700; color: var(--fg-muted); }
 
 /* Tour da primeira lição */
 .tour-caixa {

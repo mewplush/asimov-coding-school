@@ -2,6 +2,8 @@ export interface DesafioLicao {
   enunciado: string;
   entrada: string;
   saidaEsperada: string;
+  /** Java (M13-M14): trechos obrigatórios no fonte, sem execução no navegador. */
+  tokensJava?: string[];
 }
 
 export interface Licao {
@@ -1248,7 +1250,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'Todo programa Java mora na moldura `class Main { public static void main(String[] args) { ... } }`. Pense nela como o `app.neb` do Java: o ponto de entrada, uma casca que você copia e escreve dentro.\n\n• Cada palavra da moldura é explicada só quando for necessária (`static` na aula 8)\n• Dentro dela, `falar("oi")` vira `System.out.println("oi");` com ponto e vírgula no fim',
       codigoInicial: '// Primeiro programa: a moldura e println\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva o primeiro programa Java: a moldura completa (class Main com public static void main) imprimindo oi com System.out.println.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['class Main', 'public static void main', 'System.out.println'],
+      },
     },
     {
       id: 'm13-a5',
@@ -1256,7 +1263,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'O `declarar n: inteiro = 0` do módulo 04 vira `int n = 0;`. Os quatro tipos mudam de nome: `int`, `double`, `String`, `boolean`.\n\n• Em Java, toda variável nasce com tipo, sem exceção\n• Divisão de inteiros trunca: `7 / 2` é `3`, não `3.5`\n• Trocar o tipo da variável é reescrever a declaração inteira',
       codigoInicial: '// Tipos anotados, agora obrigatórios\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Declare uma variável de cada tipo (int, double, String, boolean) e imprima uma delas com System.out.println.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['int ', 'double ', 'String ', 'boolean '],
+      },
     },
     {
       id: 'm13-a6',
@@ -1264,7 +1276,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'O `se/senao` do módulo 02 com outra grafia: `if (cond) { ... } else if (...) { ... } else { ... }`.\n\n• `e` vira `&&`, `ou` vira `||`, `nao` vira `!`\n• A condição vai entre parênteses e os blocos entre chaves\n• Curto-circuito existe igual: a ordem dos operandos continua importando',
       codigoInicial: '// Decisões em Java: if/else\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva um if/else em Java comparando um número (ex.: nota) e imprimindo mensagens diferentes em cada ramo.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['if (', 'else'],
+      },
     },
     {
       id: 'm13-a7',
@@ -1272,7 +1289,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'O `enquanto` vira `while (cond) { ... }` e o `para cada` vira `for (Tipo x : lista)`. O `for` clássico `for (int i = 0; i < n; i++)` é o nosso `enquanto` com contador embutido.\n\n• `break` sai do loop, `continue` pula para a próxima volta (como `parar`/`continuar`)\n• Loop infinito em Java também existe: a condição precisa mudar dentro do corpo',
       codigoInicial: '// Loops em Java: while e for\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva um while e um for clássico em Java contando de 0 a 2 e imprimindo cada número.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['while', 'for ('],
+      },
     },
     {
       id: 'm13-a8',
@@ -1280,7 +1302,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         '`funcao dobro usando (x: inteiro) -> inteiro` vira `static int dobro(int x) { return x * 2; }`. O `static` aqui é só isto: como as funções soltas da Nebula, que não pertencem a nenhum objeto.\n\n• O tipo do retorno vai antes do nome, junto da assinatura\n• `return` encerra a função na hora, como o `retornar`\n• Esquecer o `static` num método chamado do `main` é o erro clássico da travessia',
       codigoInicial: '// Métodos static e retorno explícito\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva o método static dobro(int x) com return e use-o dentro do main imprimindo o resultado.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['static', 'return'],
+      },
     },
     {
       id: 'm13-a9',
@@ -1288,7 +1315,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         '`String` é texto em Java, com inicial maiúscula. Comparar texto com `==` compara o endereço do objeto, não o conteúdo: use `a.equals(b)`.\n\n• `==` continua valendo para números e booleanos\n• `.equals` lê como frase: “a é igual a b?”\n• Concatenar com `+` funciona igual à Nebula',
       codigoInicial: '// Strings e .equals\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Compare um texto com .equals (nada de == para String) e imprima o resultado da comparação.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['.equals('],
+      },
     },
     {
       id: 'm13-a10',
@@ -1296,7 +1328,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         '`ArrayList<Integer>` é a lista do módulo 03 com o tipo dos elementos entre `<>`: `add` acrescenta, `get(i)` lê, `size()` conta.\n\n• Por enquanto só tipos embalados: `Integer`, `Double`, `String`\n• A diferença entre `int` e `Integer` é assunto do módulo 14\n• Índice fora da lista continua sendo erro (aula de revisão espiral)',
       codigoInicial: '// ArrayList: a lista com tipo\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Crie um ArrayList, adicione três valores com add e imprima o primeiro com get(0).',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['ArrayList', '.add(', '.get('],
+      },
     },
     {
       id: 'm13-a11',
@@ -1304,7 +1341,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'A oficina é tradução com a tabela do glossário aberta: reescreva o Diário de bordo (M01) e o Sistema de alerta (M02) em Java puro, conceito por conceito.\n\n• Primeiro leu na aula 2; agora escreve\n• Rode os dois e compare as saídas com as do projeto Nebula\n• Cada erro do `javac` é lido com o vocabulário da galeria',
       codigoInicial: '// Oficina: traduzir Diário e Alerta\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Oficina: traduza o Diário de bordo para Java com a moldura completa e pelo menos um System.out.println.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['class Main', 'System.out.println'],
+      },
     },
     {
       id: 'm13-a12',
@@ -1312,7 +1354,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'Revisão dupla: trate índice fora da lista com `if` e mensagem boa (espírito do Validador Robustomódulo 06) e reescreva o fatorial recursivo do módulo 04 em Java.\n\n• `ArrayList.get` fora do limite lança exceção: cheque antes com o tamanho\n• A recursão é a mesma; muda a assinatura `static int fatorial(int n)`\n• Caso base continua sendo a peça mais importante',
       codigoInicial: '// Revisão espiral: erros e fatorial em Java\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Revisão: escreva o fatorial recursivo em Java (static com return) e trate índice de lista com if antes do get.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['static', 'return', 'ArrayList'],
+      },
     },
   ],
   m14: [
@@ -1322,7 +1369,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         '`int[] notas = {10, 7, 9};` é a lista de tamanho fixo e tipo único. O tamanho vem de `.length`, e o índice fora do limite lança exceção.\n\n• Array não cresce: precisou de espaço novo, use `ArrayList`\n• `for (int n : notas)` percorre sem índice, como o `para cada`\n• Na FTC, arrays aparecem em configurações e tabelas pequenas',
       codigoInicial: '// Arrays: lista de tamanho fixo\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Declare um array int[] com três notas, imprima o tamanho com .length e o primeiro elemento.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['int[]', '.length'],
+      },
     },
     {
       id: 'm14-a2',
@@ -1330,7 +1382,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'A classe `Robo` do módulo 09 em Java: campos, construtor com o mesmo nome da classe e `this` no lugar de `esse`.\n\n• `Robo(String nome)` inicializa os campos\n• Método `status()` monta o texto como o `texto()` da Nebula\n• No Java, isso vira `toString()` (aula de Oficina)',
       codigoInicial: '// Classes em Java: objeto com this\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva a classe Robo em Java com campo nome, construtor Robo(String) usando this.nome e um método que devolve o nome.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['class Robo', 'this.'],
+      },
     },
     {
       id: 'm14-a3',
@@ -1338,7 +1395,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'O `esse.__interno` do módulo 10 era convenção da casa; em Java, `private` é imposto pelo compilador: campo privado só é acessado pela própria classe.\n\n• Getter expõe leitura, setter expõe escrita controlada\n• O resto do programa usa a API pública, não o campo\n• É a mesma ideia de antes, agora com muro de verdade',
       codigoInicial: '// Encapsulamento de verdade: private\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva a classe Robo com o campo nome private e um getter getNome() público.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['private', 'get'],
+      },
     },
     {
       id: 'm14-a4',
@@ -1346,7 +1408,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         '`class RoboMecanum extends Robo` é o `extende` com outra grafia. `super(...)` chama o construtor da base e o `@Override` marca o método sobrescrito.\n\n• Sobrescrever sem `@Override` compila, mas um erro de digitação cria método novo em silêncio\n• O `@Override` transforma esse erro em aviso do compilador\n• `super(...)` vem sempre primeiro no construtor',
       codigoInicial: '// Herança em Java: extends e super\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva RoboMecanum extends Robo chamando super(...) no construtor e sobrescrevendo mover().',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['extends', 'super('],
+      },
     },
     {
       id: 'm14-a5',
@@ -1354,7 +1421,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'Na Nebula, a base abstrata era convenção: método que falha com `conferir` até a subclasse sobrescrever. Em Java, `abstract` impõe isso no compilador, e `interface` declara o contrato sem corpo.\n\n• Classe abstrata não é instanciada diretamente\n• Quem herda é obrigado a implementar o método abstrato\n• É o mesmo contrato do módulo 10, agora cobrado pelo compilador',
       codigoInicial: '// Classes abstratas e interfaces\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva uma classe abstract (com método abstract) em Java.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['abstract'],
+      },
     },
     {
       id: 'm14-a6',
@@ -1362,7 +1434,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'O dicionário do módulo 05 vira `HashMap<String, Integer>`: `put` guarda, `get` lê, `containsKey` pergunta.\n\n• `int` é o número primitivo; `Integer` é o objeto que cabe no `<>`\n• Esquecer essa diferença é o erro clássico `ArrayList<int>`\n• Chave ausente devolve `nulo` no HashMap: cheque antes de usar',
       codigoInicial: '// HashMap e int × Integer\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Crie um HashMap, guarde um valor com put e imprima lendo com get.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['HashMap', '.put(', '.get('],
+      },
     },
     {
       id: 'm14-a7',
@@ -1370,7 +1447,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'O `tentar/capturar` vira `try/catch`, e o `conferir` vira `if (!cond) throw new IllegalArgumentException("...");`.\n\n• Capturar `Exception` genérica “para não quebrar” é o `capturar` vazio do módulo 06 em Java\n• `throws` na assinatura avisa quem chama sobre o erro possível\n• A mensagem do `throw` é a mesma mensagem boa do validador robusto',
       codigoInicial: '// Exceções em Java: try/catch e throw\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva um try/catch em Java que lança (throw) quando um número é negativo e captura imprimindo a mensagem.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['try', 'catch', 'throw'],
+      },
     },
     {
       id: 'm14-a8',
@@ -1378,7 +1460,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'Uma classe pública por arquivo, com o mesmo nome do arquivo: `Robo.java` mora em `Robo.java`. `package` organiza pastas e `import` traz o que está fora, como os `modulos/` da Nebula.\n\n• Nome trocado entre arquivo e classe pública não compila\n• O `import` é o `de modulos.x importar y` com outra grafia\n• Na FTC, cada subsistema vira um arquivo do projeto',
       codigoInicial: '// Vários arquivos e pacotes\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Escreva o cabeçalho com package e um import em Java (uma linha de cada).',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['package ', 'import '],
+      },
     },
     {
       id: 'm14-a9',
@@ -1386,7 +1473,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'Pegue a classe `Robo` do módulo 09 (em Nebula) e reescreva em Java puro no VS Code, conceito por conceito, com o glossário aberto.\n\n• Campos viram campos com tipo; métodos viram métodos com retorno\n• `texto()` vira `toString()`; `esse` vira `this`\n• Rode o mesmo roteiro e compare as saídas',
       codigoInicial: '// Oficina: traduzir o Robo-objeto\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Oficina: traduza o Robo-objeto do módulo 09 para Java (class Robo com this no construtor).',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['class Robo', 'this.'],
+      },
     },
     {
       id: 'm14-a10',
@@ -1394,7 +1486,12 @@ export const LICOES: Record<string, Licao[]> = {
       texto:
         'Revisão dupla: grave o estado da frota num arquivo e recarregue (API de arquivos em Java), e conte robôs por tipo com `HashMap`.\n\n• Serializar é transformar o objeto em texto, como o `Json.texto_de` da Nebula\n• O `HashMap` conta tipos sem variáveis separadas por classe\n• Fim da ponte: os próximos módulos aplicam tudo ao robô FTC de verdade',
       codigoInicial: '// Revisão espiral: estado em arquivo e HashMap\n// Escreva seu código aqui.\n',
-      desafio: null,
+      desafio: {
+        enunciado: 'Revisão: conte robôs por tipo com HashMap (put) e imprima um total.',
+        entrada: '',
+        saidaEsperada: '',
+        tokensJava: ['HashMap', '.put('],
+      },
     },
   ],
   m15: [
