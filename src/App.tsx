@@ -14,6 +14,7 @@ import {
   salvarProgresso,
   registrarTempo,
   criarTurma,
+  apagarTurma,
   minhasTurmas,
   alunosDaTurma,
   salvarProjetoEnvio,
@@ -810,9 +811,17 @@ export default function App() {
   const [nomeTurma, setNomeTurma] = useState('');
   const [alunos, setAlunos] = useState<AlunoDaTurma[]>([]);
   const [enviosTurma, setEnviosTurma] = useState<ProjetoEnvio[]>([]);
+  const [profTela, setProfTela] = useState<'turma' | 'entregas' | 'entrega'>('turma');
+  const [entregaSelId, setEntregaSelId] = useState<string | null>(null);
+  const [entregaOrigem, setEntregaOrigem] = useState<'turma' | 'aluno'>('turma');
+  const [filtroEntregas, setFiltroEntregas] = useState<'todas' | 'enviado' | 'avaliado' | 'rascunho'>('todas');
+  const [buscaEntregas, setBuscaEntregas] = useState('');
   const [feedbacks, setFeedbacks] = useState<Record<string, string>>({});
   const [notasProf, setNotasProf] = useState<Record<string, string>>({});
   const [turmaSel, setTurmaSel] = useState<Turma | null>(null);
+  const [confirmandoApagarTurma, setConfirmandoApagarTurma] = useState(false);
+  const [apagandoTurma, setApagandoTurma] = useState(false);
+  const [msgApagarTurma, setMsgApagarTurma] = useState('');
 
   const [projetos, setProjetos] = useState<ProjetoLocal[]>([]);
   const [conquistas, setConquistas] = useState<string[]>([]);
@@ -1857,9 +1866,34 @@ export default function App() {
     setTurmas(await minhasTurmas(perfil.id).catch(() => []));
   }
 
+  async function apagarTurmaAtual() {
+    if (!turmaSel) return;
+    setApagandoTurma(true);
+    setMsgApagarTurma('');
+    try {
+      await apagarTurma(turmaSel.id);
+      setTurmaSel(null);
+      setAlunos([]);
+      setEnviosTurma([]);
+      setProfTela('turma');
+      setConfirmandoApagarTurma(false);
+      await recarregarTurmas();
+    } catch (err) {
+      setMsgApagarTurma(err instanceof Error ? err.message : 'Não consegui apagar a turma.');
+    } finally {
+      setApagandoTurma(false);
+    }
+  }
+
   async function abrirTurma(t: Turma) {
     setTurmaSel(t);
+    setConfirmandoApagarTurma(false);
+    setMsgApagarTurma('');
     setAlunoSelId(null);
+    setProfTela('turma');
+    setEntregaSelId(null);
+    setFiltroEntregas('todas');
+    setBuscaEntregas('');
     setBuscaAluno('');
     setMsgConvidado('');
     setResumoSemanal(null);
@@ -2139,6 +2173,30 @@ export default function App() {
     const lista = mapaCodigosDuplicados.get(norm) ?? [];
     lista.push(apelidoDe(p.aluno_id));
     mapaCodigosDuplicados.set(norm, lista);
+  }
+
+  function abrirEntrega(id: string, origem: 'turma' | 'aluno') {
+    setEntregaSelId(id);
+    setEntregaOrigem(origem);
+    setProfTela('entrega');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  const enviosOrdenados = [...enviosTurma].sort((a, b) =>
+    (b.enviado_em ?? b.avaliado_em ?? '').localeCompare(a.enviado_em ?? a.avaliado_em ?? ''),
+  );
+  function renderLinhaEnvio(p: ProjetoEnvio, origem: 'turma' | 'aluno') {
+    const quando = p.enviado_em ?? p.avaliado_em;
+    return (
+      <button key={p.id} type="button" className="prof-envio-linha" onClick={() => abrirEntrega(p.id, origem)}>
+        <span className="prof-envio-avatar" aria-hidden="true">{apelidoDe(p.aluno_id).charAt(0).toUpperCase()}</span>
+        <span className="prof-envio-texto">
+          <strong>{apelidoDe(p.aluno_id)}</strong> · {tituloModulo(p.modulo_id)}: {p.titulo}
+          <small>{quando ? new Date(quando).toLocaleDateString('pt-BR') : 'sem data de envio'}{p.status === 'avaliado' && p.nota != null ? ` · nota ${p.nota}/10` : ''}</small>
+        </span>
+        <span className={`selo-inline${p.status === 'enviado' ? ' alerta' : ''}`}>{p.status === 'avaliado' ? '✓ avaliado' : p.status === 'enviado' ? 'aguardando' : 'rascunho'}</span>
+        <span className="licao-seta" aria-hidden="true">→</span>
+      </button>
+    );
   }
 
   function renderEnvio(p: ProjetoEnvio) {
@@ -2845,7 +2903,18 @@ export default function App() {
           {turmas.length === 0 && <p className="muted">Nenhuma turma ainda: crie a primeira acima.</p>}
           {turmaSel && (
             <>
-              <div className="prof-turma-topo"><h2>Alunos: {turmaSel.nome}</h2><span className="prof-chip">código {turmaSel.codigo_convite}</span></div>
+              <div className="prof-turma-topo"><h2>Alunos: {turmaSel.nome}</h2><span className="prof-chip">código {turmaSel.codigo_convite}</span>{perfil && turmaSel.professor_id === perfil.id && (confirmandoApagarTurma ? (
+                <span className="prof-apagar-confirm">
+                  <span>Apagar <strong>{turmaSel.nome}</strong>? Os alunos perdem a matrícula nesta turma (as contas deles não são apagadas).</span>
+                  <button type="button" className="btn btn-perigo btn-mini" disabled={apagandoTurma} onClick={() => void apagarTurmaAtual()}>
+                    {apagandoTurma ? 'Apagando…' : 'Apagar definitivamente'}
+                  </button>
+                  <button type="button" className="btn btn-mini" disabled={apagandoTurma} onClick={() => setConfirmandoApagarTurma(false)}>Cancelar</button>
+                </span>
+              ) : (
+                <button type="button" className="btn btn-perigo btn-mini" onClick={() => setConfirmandoApagarTurma(true)}>Apagar turma</button>
+              ))}</div>
+              {msgApagarTurma && <p className="erro-form" role="alert">{msgApagarTurma}</p>}
               {alunos.length === 0 ? (
                 <p className="muted">Nenhum aluno matriculado ainda. Compartilhe o código da turma.</p>
               ) : (
@@ -2894,7 +2963,68 @@ export default function App() {
 
                     </div>
                     <div className="prof-conteudo">
-                  {alunoSel ? (
+                  {profTela === 'entrega' ? (
+                    (() => {
+                      const entrega = enviosTurma.find((x) => x.id === entregaSelId) ?? null;
+                      return entrega ? (
+                        <>
+                          <button type="button" className="btn" onClick={() => setProfTela(entregaOrigem === 'aluno' ? 'turma' : 'entregas')}>
+                            {entregaOrigem === 'aluno' ? `← Voltar para ${alunoSel?.apelido ?? 'aluno'}` : '← Todas as entregas'}
+                          </button>
+                          {renderEnvio(entrega)}
+                        </>
+                      ) : (
+                        <p className="muted">Entrega não encontrada.</p>
+                      );
+                    })()
+                  ) : profTela === 'entregas' ? (
+                    <div className="prof-card">
+                      <button type="button" className="btn" onClick={() => setProfTela('turma')}>
+                        ← Voltar à turma
+                      </button>
+                      <h2>Entregas da turma</h2>
+                      <p className="muted">
+                        Todos os Big Projects em um lugar só (estilo Classroom). Clique numa entrega para abrir código, zip, rubrica e feedback.
+                      </p>
+                      <div className="prof-toolbar">
+                        <input
+                          aria-label="Buscar entrega"
+                          className="prof-input"
+                          value={buscaEntregas}
+                          onChange={(e) => setBuscaEntregas(e.target.value)}
+                          placeholder="Buscar por aluno ou título..."
+                        />
+                      </div>
+                      <div className="linha-acoes" role="group" aria-label="Filtrar entregas por status">
+                        {([
+                          ['todas', 'Todas'],
+                          ['enviado', 'Aguardando'],
+                          ['avaliado', 'Avaliadas'],
+                          ['rascunho', 'Rascunhos'],
+                        ] as const).map(([valor, rotulo]) => {
+                          const n = valor === 'todas' ? enviosTurma.length : enviosTurma.filter((x) => x.status === valor).length;
+                          return (
+                            <button key={valor} type="button" className={`btn btn-toggle${filtroEntregas === valor ? ' ativo' : ''}`} aria-pressed={filtroEntregas === valor} onClick={() => setFiltroEntregas(valor)}>
+                              {rotulo} <span className="selo-contador">{n}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {(() => {
+                        const busca = buscaEntregas.trim().toLowerCase();
+                        const lista = enviosOrdenados.filter(
+                          (x) =>
+                            (filtroEntregas === 'todas' || x.status === filtroEntregas) &&
+                            (!busca || `${apelidoDe(x.aluno_id)} ${x.titulo} ${tituloModulo(x.modulo_id)}`.toLowerCase().includes(busca)),
+                        );
+                        return lista.length === 0 ? (
+                          <p className="muted">Nenhuma entrega com este filtro.</p>
+                        ) : (
+                          <div className="prof-envios-lista">{lista.map((x) => renderLinhaEnvio(x, 'turma'))}</div>
+                        );
+                      })()}
+                    </div>
+                  ) : alunoSel ? (
                     <section className="detalhe-aluno" aria-label={`Progresso de ${alunoSel.apelido}`}>
                       <div className="stats-aluno">
                         <div className="stat-caixa">
@@ -2984,7 +3114,7 @@ export default function App() {
                       {enviosDoAluno.length === 0 ? (
                         <p className="muted">Nenhum projeto enviado ainda.</p>
                       ) : (
-                        enviosDoAluno.map(renderEnvio)
+                        <div className="prof-envios-lista">{enviosDoAluno.map((x) => renderLinhaEnvio(x, 'aluno'))}</div>
                       )}
                       </div>
                     </section>
@@ -3037,7 +3167,7 @@ export default function App() {
                       <div className="prof-kpis" aria-label="Indicadores da turma">
                         <div className="prof-kpi"><strong>{alunos.length}</strong><span>alunos matriculados</span></div>
                         <div className="prof-kpi"><strong>{alunos.reduce((acc, a) => acc + Object.keys(a.progresso).filter((id) => /-a\d+$/.test(id) && a.progresso[id]).length, 0)}</strong><span>lições concluídas no total</span></div>
-                        <div className="prof-kpi"><strong>{enviosTurma.filter((x) => x.status === 'enviado').length}</strong><span>projetos aguardando avaliação</span></div>
+                        <button type="button" className="prof-kpi prof-kpi-btn" onClick={() => { setFiltroEntregas('enviado'); setProfTela('entregas'); window.scrollTo({ top: 0, behavior: 'auto' }); }}><strong>{enviosTurma.filter((x) => x.status === 'enviado').length}</strong><span>projetos aguardando avaliação · ver fila →</span></button>
                         <div className="prof-kpi"><strong>{filaIntervencao.length}</strong><span>alunos precisando de atenção</span></div>
                       </div>
                       <div className="meta-coletiva" aria-label="Meta coletiva da turma">
@@ -3140,12 +3270,20 @@ export default function App() {
                         ))}
                       </div></div>
 
-                      <div className="prof-card"><h2>Big Projects recebidos</h2>
-                      {enviosTurma.length === 0 ? (
-                        <p className="muted">Nenhum envio ainda.</p>
-                      ) : (
-                        enviosTurma.map(renderEnvio)
-                      )}
+                      <div className="prof-card">
+                        <div className="prof-card-topo">
+                          <h2>Entregas recentes</h2>
+                          {enviosTurma.length > 0 && (
+                            <button type="button" className="btn btn-mini" onClick={() => { setProfTela('entregas'); window.scrollTo({ top: 0, behavior: 'auto' }); }}>
+                              Ver todas ({enviosTurma.length}) →
+                            </button>
+                          )}
+                        </div>
+                        {enviosTurma.length === 0 ? (
+                          <p className="muted">Nenhum envio ainda. Quando um aluno enviar um Big Project, ele aparece aqui.</p>
+                        ) : (
+                          <div className="prof-envios-lista">{enviosOrdenados.slice(0, 8).map((x) => renderLinhaEnvio(x, 'turma'))}</div>
+                        )}
                       </div>
                     </>
                   )}

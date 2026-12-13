@@ -233,6 +233,14 @@ apagado em Storage junto.
   mínima de 6 caracteres validada no app (o Supabase rejeitava com erro
   em inglês as senhas de 4 e 5 aceitas pela validação antiga).
 
+- Central de entregas do professor (estilo Classroom): a visão geral mostra
+  só as 8 entregas mais recentes em linhas compactas, a página de entregas
+  lista todas com filtros por status e busca, e o código/rubrica/feedback
+  completo só abre na página da entrega (também a partir do detalhe do
+  aluno, que virou linhas clicáveis). Botão "Apagar turma" visível só para
+  o dono, com confirmação; matrículas caem em cascata (policy e FKs já
+  existiam na migration 0001, sem migration nova).
+
 ## Melhorias sugeridas (priorizadas)
 
 - **P1 Convite de co-professor ponta a ponta**: após rodar a 0004, testar com

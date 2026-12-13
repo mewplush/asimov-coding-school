@@ -270,6 +270,13 @@ export async function criarTurma(professorId: string, nome: string): Promise<Tur
   return buscada as Turma;
 }
 
+/** Apaga a turma (só o dono, via RLS); matrículas e co-professores caem em cascata. */
+export async function apagarTurma(id: string): Promise<void> {
+  const sb = exigirCliente();
+  const { error } = await sb.from('turmas').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export async function minhasTurmas(professorId: string): Promise<Turma[]> {
   const sb = exigirCliente();
   // RPC da migration 0004 enxerga turmas onde sou dono OU co-professor.
