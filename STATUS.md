@@ -220,7 +220,8 @@ apagado em Storage junto.
   botão Verificar junto, toda abertura de lição nasce no topo (título
   primeiro, sem herdar o scroll), quiz vira o último item da lista de
   lições do módulo (tela só com a pergunta, acerto anima e avança sozinho,
-  erro treme e mostra a explicação), painel do professor refeito como
+  erro treme e mostra a explicação), prever a saída e a prática rápida
+  também saíram da lateral para a lista de lições com telas próprias,
   dashboard (cabeçalho, cartões de turma, sidebar de alunos, KPIs, cartões
   de seção e botões agrupados sem espalhar), exemplos trabalhados de volta
   às 50 lições cujo texto prometia um (caixa "Exemplo do módulo", validada

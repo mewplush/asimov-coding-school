@@ -55,6 +55,7 @@ import {
 import { executarNebula, type ResultadoExecucao } from './lib/runner';
 import { LICOES, type Licao } from './data/licoes';
 import { QUIZ } from './data/quizzes';
+import { PRATICAS } from './data/pratica';
 import { BIG_ESPERADO, PREVISOES } from './data/cenarios';
 import { JAVA_EQUIV } from './data/javaEquiv';
 import { calcularXP, nivelDoXP, NIVEIS_XP, requisitoForma, requisitoCor, requisitoAcessorio, filaRevisaoSRS, diasDesde, formatarDuracao, type CartaoSRS } from './lib/xp';
@@ -87,7 +88,7 @@ import {
 
 type SessaoLocal = { apelido: string; codigo: string; papel?: 'aluno' | 'professor' };
 type Progresso = Record<string, boolean>;
-type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz' | 'privacidade' | 'glossario';
+type Vista = 'trilha' | 'licao' | 'aula' | 'pet' | 'professor' | 'portfolio' | 'avaliacoes' | 'leaderboard' | 'landing' | 'entrar' | 'quiz' | 'prever' | 'pratica' | 'privacidade' | 'glossario';
 type ProjetoLocal = ProjetoEnvio;
 
 const TOTAL_LICOES = Object.values(LICOES).reduce((acc, arr) => acc + arr.length, 0);
@@ -2336,6 +2337,8 @@ export default function App() {
       if (vista === 'entrar') return '#/entrar';
       if (vista === 'aula' && licaoAtual) return `#/${licaoAtual.modulo.id}/a${licaoAtual.indice + 1}`;
       if (vista === 'quiz' && moduloAtual) return `#/${moduloAtual.id}/quiz`;
+      if (vista === 'prever' && moduloAtual) return `#/${moduloAtual.id}/prever`;
+      if (vista === 'pratica' && moduloAtual) return `#/${moduloAtual.id}/pratica`;
       if (vista === 'licao' && moduloAtual) return `#/${moduloAtual.id}`;
       return `#/${vista}`;
     };
@@ -2361,10 +2364,10 @@ export default function App() {
       }
       const mod = MODULOS.find((m) => m.id === p0);
       if (mod) {
-        if (p1 === 'quiz') {
+        if (p1 === 'quiz' || p1 === 'prever' || p1 === 'pratica') {
           setModuloAtual(mod);
           setLicaoAtual(null);
-          setVista('quiz');
+          setVista(p1 as Vista);
           return;
         }
         const mA = /^a(\d+)$/.exec(p1 ?? '');
@@ -3683,6 +3686,37 @@ export default function App() {
             pet={petConfig}
           />
         </main>
+      ) : vista === 'prever' && moduloAtual ? (
+        <main id="conteudo" className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('licao')}>
+            ← Voltar ao módulo
+          </button>
+          <p className="breadcrumb">
+            {moduloAtual.numero} · Prever a saída
+          </p>
+          <h1>Prever a saída</h1>
+          <PreverDoModulo
+            key={`prever-${moduloAtual.id}`}
+            moduloId={moduloAtual.id}
+            jaFeito={!!progresso[`${moduloAtual.id}-prever`]}
+            aoConcluir={() => void salvarPrever(moduloAtual.id)}
+          />
+        </main>
+      ) : vista === 'pratica' && moduloAtual ? (
+        <main id="conteudo" className="pagina">
+          <button type="button" className="btn" onClick={() => setVista('licao')}>
+            ← Voltar ao módulo
+          </button>
+          <p className="breadcrumb">
+            {moduloAtual.numero} · Prática rápida
+          </p>
+          <h1>Prática rápida</h1>
+          <PraticaDoModulo
+            moduloId={moduloAtual.id}
+            progresso={progresso}
+            aoConcluir={(idx) => aoConcluirPratica(moduloAtual.id, idx)}
+          />
+        </main>
       ) : vista === 'aula' && licaoAtual && licaoDetalhe ? (
         <main id="conteudo" className="pagina pagina-aula">
           <button
@@ -3898,6 +3932,45 @@ export default function App() {
                 </button>
               );
             })}
+            {(() => {
+              const totalPr = PRATICAS[moduloAtual.id]?.length ?? 0;
+              const feitasPr = PRATICAS[moduloAtual.id]?.filter((_, pi) => progresso[`${moduloAtual.id}-pr-${pi}`]).length ?? 0;
+              const feitoPrever = !!progresso[`${moduloAtual.id}-prever`];
+              return (
+                <>
+                  <button
+                    type="button"
+                    className={`licao-item${totalPr > 0 && feitasPr === totalPr ? ' feita' : ''}`}
+                    onClick={() => {
+                      setVista('pratica');
+                      window.scrollTo({ top: 0, behavior: 'auto' });
+                    }}
+                  >
+                    <span className="licao-numero">{totalPr > 0 && feitasPr === totalPr ? '✓' : 'P'}</span>
+                    <span className="licao-texto">
+                      <strong>Prática rápida</strong>
+                      <small>{totalPr > 0 ? `${feitasPr}/${totalPr} exercícios de revisão` : 'exercícios de revisão'}</small>
+                    </span>
+                    <span className="licao-seta">→</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`licao-item${feitoPrever ? ' feita' : ''}`}
+                    onClick={() => {
+                      setVista('prever');
+                      window.scrollTo({ top: 0, behavior: 'auto' });
+                    }}
+                  >
+                    <span className="licao-numero">{feitoPrever ? '✓' : 'S'}</span>
+                    <span className="licao-texto">
+                      <strong>Prever a saída</strong>
+                      <small>{feitoPrever ? 'concluído · refazer quando quiser' : 'leia o código e preveja a saída'}</small>
+                    </span>
+                    <span className="licao-seta">→</span>
+                  </button>
+                </>
+              );
+            })()}
             {(() => {
               const ls = licoesDe(moduloAtual.id);
               const liberado = ls.length > 0 && ls.every((l) => progresso[l.id]);
@@ -4119,17 +4192,6 @@ export default function App() {
                   }
                 }}
                 aoPular={() => void pularModuloPeloDiagnostico(moduloAtual.id)}
-              />
-              <PreverDoModulo
-                key={`prever-${moduloAtual.id}`}
-                moduloId={moduloAtual.id}
-                jaFeito={!!progresso[`${moduloAtual.id}-prever`]}
-                aoConcluir={() => void salvarPrever(moduloAtual.id)}
-              />
-              <PraticaDoModulo
-                moduloId={moduloAtual.id}
-                progresso={progresso}
-                aoConcluir={(idx) => aoConcluirPratica(moduloAtual.id, idx)}
               />
               {moduloFeito(progresso, moduloAtual.id) && (
                 <section className="cartao-certificado cert-modulo">
