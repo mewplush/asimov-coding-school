@@ -2,7 +2,7 @@
 
 **Objetivo:** ler mensagens do compilador, depurar com método e tratar falhas com `tentar/capturar` e `conferir`.
 
-**Pré-requisitos:** Módulos 01–05.
+**Ambiente:** editor web. **Pré-requisitos:** Módulos 01–05.
 
 ## Aulas
 
@@ -28,3 +28,13 @@ encontrá-los, corrigi-los e provar com casos de teste.
 
 Validador completo de um formato de código do time: entradas quebradas viram
 erros bons e tratados (nunca crash feio), com suíte de casos de borda.
+
+## Revisão espiral
+
+- (M05) Valide o dicionário do inventário: chave ausente e quantidade negativa viram erros tipados.
+- (M04) Escreva uma função com `conferir` nas pré-condições e teste os três casos de borda.
+
+## Fechamento
+
+Review + quiz do módulo. **Fim da fase 1:** a partir do próximo módulo o
+trabalho acontece no VS Code.

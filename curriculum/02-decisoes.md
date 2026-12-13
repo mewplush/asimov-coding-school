@@ -2,15 +2,19 @@
 
 **Objetivo:** o programa passa a *escolher* caminhos com `se/senão` e lógica booleana.
 
-**Pré-requisitos:** Módulo 01.
+**Ambiente:** editor web. **Pré-requisitos:** Módulo 01.
 
 ## Aulas
 
-1. **Booleanos**: `verdadeiro`/`falso`, `tipo()` de novo, valores que "agem como falso" (`0`, `""`, `nulo`, lista vazia).
+1. **Booleanos**: `verdadeiro`/`falso`, `tipo()` de novo, o resultado de uma comparação é um booleano.
 2. **Comparações**: `<`, `>`, `<=`, `>=`, `==`, `!=` em inteiros, textos e reais.
 3. **`se` / `senão se` / `senão`**: blocos com `fim`, indentação como estrutura.
-4. **Lógica**: `e`, `ou`, `nao`; curto-circuito (por que `x != 0 e 10 / x > 1` é seguro).
-5. **Decisões encadeadas e casos**: cadeias `se` longas legíveis; quando usar função auxiliar (prévia do módulo 04).
+4. **Lógica**: `e`, `ou`, `nao` e tabelas-verdade pequenas.
+5. **Curto-circuito**: por que `x != 0 e 10 / x > 1` é seguro e a ordem dos operandos importa.
+6. **Decisões encadeadas legíveis**: cadeias `se` longas sem virar bagunça; quando extrair uma função auxiliar (prévia do módulo 04).
+
+> "Valores que agem como falso" (`0`, `""`, `nulo`, lista vazia) ficam para o
+> módulo 03, quando o aluno já conhece listas.
 
 ## Oficina guiada
 
@@ -27,6 +31,11 @@ classifica a aliança (perdeu/ganhou, faixas de desempenho).
 
 Programa que lê leituras de sensores (fixas ou via `entrada()`) e classifica o
 estado do robô com mensagens priorizadas (OK / atenção / crítico).
+
+## Revisão espiral
+
+- (M01) Reescreva o relatório do Diário de bordo usando interpolação em vez de `+`.
+- (M01) Que `tipo()` tem `10 / 4`? E `"10" + "4"`? Preveja antes de rodar.
 
 ## Fechamento
 
