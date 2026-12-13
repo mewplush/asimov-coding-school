@@ -32,11 +32,11 @@ export const NIVEIS_XP: NivelXP[] = [
   { nome: 'Mestre', min: 1500 },
   { nome: 'Expert', min: 1650 },
   { nome: 'Elite', min: 1800 },
-  { nome: 'Gênio', min: 1950 },
-  { nome: 'Super', min: 2100 },
-  { nome: 'Campeão', min: 2200 },
-  { nome: 'Supremo', min: 2325 },
-  { nome: 'Lendário', min: 2400 },
+  { nome: 'Gênio', min: 2100 },
+  { nome: 'Super', min: 2450 },
+  { nome: 'Campeão', min: 2800 },
+  { nome: 'Supremo', min: 3200 },
+  { nome: 'Lendário', min: 3600 },
 ];
 
 export function calcularXP(

@@ -173,7 +173,7 @@ apagado em Storage junto.
   agregadora que devolve só apelido, turma, XP e pet; pódio top 3 com
   medalhas, lista completa, sua posição global/semanal, escopo todas as
   turmas ou a sua turma e XP local de reserva enquanto a migration não roda.
-  Ranks da trilha em 20 níveis (Iniciante a Lendário, 2400 XP) e os oito
+  Ranks da trilha em 20 níveis (Iniciante a Lendário, 3600 XP) e os oito
   finais coloridos nos temas claro e escuro (Mestre violeta, Expert teal,
   Elite vermelho, Gênio azul,
   Super verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente

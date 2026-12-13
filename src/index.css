@@ -2195,6 +2195,34 @@ details summary:hover { color: var(--primary); }
   .landing-btn { text-align: center; }
 }
 
+/* Tour da primeira lição */
+.tour-caixa {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1rem;
+  z-index: 95;
+  width: min(560px, calc(100vw - 2rem));
+  background: var(--card);
+  color: var(--fg);
+  border: 2.5px solid var(--primary);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-dura);
+  padding: 1rem 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.tour-caixa p { margin: 0; font-weight: 700; color: var(--fg-muted); }
+.tour-acoes { justify-content: space-between; margin: 0.4rem 0 0; }
+.tour-destaque {
+  outline: 3px solid var(--lavanda);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgb(102 45 145 / 0.45);
+  border-radius: 10px;
+  position: relative;
+  z-index: 5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

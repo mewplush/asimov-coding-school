@@ -216,6 +216,82 @@ function Onboarding({ pet, aoTerminar }: { pet: PetConfig; aoTerminar: () => voi
   );
 }
 
+function TourPrimeiraLicao({ aoTerminar }: { aoTerminar: () => void }) {
+  const [passo, setPasso] = useState(0);
+  const passos: { resolver: () => Element | null; titulo: string; texto: string }[] = [
+    {
+      resolver: () => document.querySelector('.editor-caixa'),
+      titulo: 'O editor é seu',
+      texto: 'Aqui você escreve o código. Apague, teste, estrague sem medo: nada quebra de verdade, e o rascunho fica salvo neste aparelho.',
+    },
+    {
+      resolver: () => document.querySelector('.btn-rodar-topo'),
+      titulo: 'Rodar',
+      texto: 'Este botão executa o programa na hora. Rode sempre que mudar qualquer linha, para ver a saída antes de verificar o desafio.',
+    },
+    {
+      resolver: () => document.querySelector('.ide-entrada'),
+      titulo: 'Entrada',
+      texto: 'Quando o programa lê com entrada(), o texto vem deste campo: uma linha por leitura, na ordem. Sem entrada, a leitura devolve nulo.',
+    },
+    {
+      resolver: () => document.querySelector('.ide-console'),
+      titulo: 'Console',
+      texto: 'A saída do programa aparece aqui. Se der erro, a mensagem aponta a linha, e o botão Pedir dica no desafio ajuda em 3 níveis.',
+    },
+    {
+      resolver: () => document.querySelector('.aula-ide .cartao-desafio'),
+      titulo: 'Mini-desafio ao lado do código',
+      texto: 'O desafio mora sob o console: passe nele para liberar o botão de concluir. A saída precisa bater E usar a construção que o enunciado pede.',
+    },
+    {
+      resolver: () => {
+        const botoes = [...document.querySelectorAll('.pagina-aula .linha-acoes .btn-primario')];
+        return botoes[botoes.length - 1] ?? null;
+      },
+      titulo: 'Concluir e avançar',
+      texto: 'Quando o desafio passar, este botão avança para a próxima lição. Sem datas e sem pressa: a trilha anda no seu ritmo.',
+    },
+  ];
+  const ultima = passo === passos.length - 1;
+
+  useEffect(() => {
+    const limpar = () => document.querySelectorAll('.tour-destaque').forEach((el) => el.classList.remove('tour-destaque'));
+    limpar();
+    const alvo = passos[passo].resolver();
+    if (alvo) {
+      alvo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      alvo.classList.add('tour-destaque');
+    }
+    return limpar;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passo]);
+
+  const passoAtual = passos[passo];
+  return (
+    <div className="tour-caixa" role="dialog" aria-label={`Tour da lição: ${passoAtual.titulo}`}>
+      <strong>
+        {passo + 1}/{passos.length} · {passoAtual.titulo}
+      </strong>
+      <p>{passoAtual.texto}</p>
+      <div className="linha-acoes tour-acoes">
+        <button type="button" className="btn btn-mini" onClick={aoTerminar}>
+          Pular tour
+        </button>
+        {ultima ? (
+          <button type="button" className="btn btn-primario btn-mini" onClick={aoTerminar}>
+            Entendi, bora programar!
+          </button>
+        ) : (
+          <button type="button" className="btn btn-primario btn-mini" onClick={() => setPasso(passo + 1)}>
+            Próximo →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PreverDoModulo({
   moduloId,
   jaFeito,
@@ -755,6 +831,7 @@ export default function App() {
   const [posicaoMinha, setPosicaoMinha] = useState<MinhaPosicao | null>(null);
   const [turmaPropria, setTurmaPropria] = useState<string | null>(null);
   const [onboardingFeito, setOnboardingFeito] = useState<boolean>(() => lerLS<boolean>('asimov.onboarding-visto', false));
+  const [tourFeito, setTourFeito] = useState<boolean>(() => lerLS<boolean>('asimov.tour-a1', false));
   const [celebracaoRank, setCelebracaoRank] = useState<string | null>(null);
   const [msgRelato, setMsgRelato] = useState('');
   const [avisoDesafio, setAvisoDesafio] = useState('');
@@ -2115,9 +2192,16 @@ export default function App() {
           }}
         />
       )}
+      {vista === 'aula' && licaoDetalhe?.id === 'm01-a1' && !tourFeito && (
+        <TourPrimeiraLicao
+          aoTerminar={() => {
+            salvarLS('asimov.tour-a1', true);
+            setTourFeito(true);
+          }}
+        />
+      )}
       {celebracaoRank && (
-        <div className="celebracao-rank" role="status">
-          <PetSvg config={petConfig} humor="celebrando" className="pet-mini celebracao-pet" />
+        <div className="celebracao-rank" role="status">          <PetSvg config={petConfig} humor="celebrando" className="pet-mini celebracao-pet" />
           <div>
             <strong>Rank novo!</strong>
             <span> Você chegou a <span className={classeRank(celebracaoRank)}>{celebracaoRank}</span>. O pet está orgulhoso.</span>
