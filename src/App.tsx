@@ -728,6 +728,7 @@ export default function App() {
   const inicioLicaoRef = useRef<number | null>(null);
   const tempoSessaoRef = useRef<Record<string, number>>({});
   const [resultadosBig, setResultadosBig] = useState<{ ok: boolean; obtido: string }[] | null>(null);
+  const [bigVerificadoOk, setBigVerificadoOk] = useState(false);
   const [executandoBig, setExecutandoBig] = useState(false);
   // Aprendizado adaptativo
   const [dicasMostradas, setDicasMostradas] = useState<string[]>([]);
@@ -1308,6 +1309,7 @@ export default function App() {
     setValidacaoZip(null);
     setZipValido(null);
     setResultadosBig(null);
+    setBigVerificadoOk(false);
     setDicasMostradas([]);
     const rasc = lerRascunho(m.id);
     const temRasc = !!rasc && rasc.codigo !== m.codigoInicial;
@@ -1569,6 +1571,7 @@ export default function App() {
       }
     }
     setResultadosBig(resultados);
+    setBigVerificadoOk(resultados.length > 0 && resultados.every((r) => r.ok));
     setExecutandoBig(false);
     registrarEventoAluno('big_verificado', { modulo: moduloAtual.id, acertos: resultados.filter((r) => r.ok).length, total: resultados.length });
   }
@@ -1671,7 +1674,9 @@ export default function App() {
     if (!moduloAtual) return;
     const todasLicoesFeitas = licoesDe(moduloAtual.id).every((l) => progresso[l.id]);
     const projetoEnviado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status !== 'rascunho');
-    if (!progresso[moduloAtual.id] && !todasLicoesFeitas && !(desafioStatus === 'passou' && projetoEnviado)) return;
+    const projetoAvaliado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status === 'avaliado');
+    const autoOk = !BIG_ESPERADO[moduloAtual.id] ? projetoEnviado : bigVerificadoOk || projetoAvaliado;
+    if (!progresso[moduloAtual.id] && !(todasLicoesFeitas && autoOk)) return;
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
@@ -2080,8 +2085,12 @@ export default function App() {
   const projetoEnviadoAtual = moduloAtual
     ? projetos.some((p) => p.modulo_id === moduloAtual.id && p.status !== 'rascunho')
     : false;
+  const projetoAvaliadoAtual = moduloAtual
+    ? projetos.some((p) => p.modulo_id === moduloAtual.id && p.status === 'avaliado')
+    : false;
   const podeConcluirModulo = moduloAtual
-    ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) || (desafioStatus === 'passou' && projetoEnviadoAtual)
+    ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) &&
+      (!BIG_ESPERADO[moduloAtual.id] ? projetoEnviadoAtual : bigVerificadoOk || projetoAvaliadoAtual)
     : false;
   const liberouBigProject = moduloAtual
     ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) || !!progresso[moduloAtual.id]
@@ -3523,7 +3532,7 @@ export default function App() {
               )}
             </div>
           )}
-          {['m08', 'm09', 'm10', 'm11', 'm12'].includes(moduloAtual.id) && (
+          {['m07', 'm08', 'm09', 'm10', 'm11', 'm12'].includes(moduloAtual.id) && (
             <div className="campo">
               <label htmlFor="zip-projeto"> Zip do projeto (VS Code): anexa ao salvar/enviar</label>
               <input
@@ -3555,7 +3564,7 @@ export default function App() {
               type="button"
               className="btn btn-primario"
               disabled={!podeConcluirModulo}
-              title={podeConcluirModulo ? 'Concluir módulo' : 'Termine as lições, ou passe no desafio e envie o Big Project'}
+              title={podeConcluirModulo ? 'Concluir módulo' : 'Termine as lições e passe na verificação automática do Big Project'}
               onClick={() => void concluirModulo()}
             >
               <Icone nome="check" /> Concluir módulo
@@ -3563,7 +3572,7 @@ export default function App() {
           </div>
           {!podeConcluirModulo && !progresso[moduloAtual.id] && (
             <p className="muted">
-              Para concluir: termine todas as lições do módulo, ou passe no desafio do módulo e envie o Big Project.
+              Para concluir: termine todas as lições e passe na verificação automática do Big Project (ou envie o projeto).
             </p>
           )}
           {msgProjeto && <p aria-live="polite">{msgProjeto}</p>}

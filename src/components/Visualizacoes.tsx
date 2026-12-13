@@ -525,9 +525,14 @@ export function SimuladorVariaveis({ codigo }: { codigo: string }) {
 /* ================= Seleção por módulo ================= */
 
 export default function VisualizacaoDoModulo({ moduloId }: { moduloId: string }) {
-  if (moduloId === 'm10') return <SimuladorOrdenacao />;
-  if (moduloId === 'm11') return <SimuladorBFS />;
-  if (moduloId === 'm03' || moduloId === 'm05') return <SimuladorPilhaFila />;
-  if (moduloId === 'm07' || moduloId === 'm08') return <DiagramaObjetos />;
+  if (moduloId === 'm11') return <SimuladorOrdenacao />;
+  if (moduloId === 'm12')
+    return (
+      <>
+        <SimuladorPilhaFila />
+        <SimuladorBFS />
+      </>
+    );
+  if (moduloId === 'm09' || moduloId === 'm10') return <DiagramaObjetos />;
   return null;
 }

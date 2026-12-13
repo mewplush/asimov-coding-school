@@ -89,7 +89,7 @@ export function requisitoForma(forma: string, ctx: ContextoDesbloqueio): string 
   if (ctx.equipado.forma === forma) return null;
   if (forma === 'pill') return ctx.xp >= 120 ? null : `Desbloqueie com 120 XP (você tem ${ctx.xp})`;
   if (forma === 'nuvem') return ctx.xp >= 300 ? null : `Desbloqueie com 300 XP (você tem ${ctx.xp})`;
-  if (forma === 'flor') return ctx.progresso['m07'] ? null : 'Conclua o módulo 07 (Classes e objetos)';
+  if (forma === 'flor') return ctx.progresso['m09'] ? null : 'Conclua o módulo 09 (Classes e objetos)';
   if (forma === 'losango') return requisitoRank(ctx, 'Inventor');
   if (forma === 'raio') return requisitoRank(ctx, 'Mestre');
   if (forma === 'coracao') return requisitoRank(ctx, 'Super');
@@ -124,7 +124,7 @@ export function requisitoAcessorio(acessorio: string, ctx: ContextoDesbloqueio):
   if (acessorio === 'estrela-grande') return requisitoRank(ctx, 'Campeão');
   if (acessorio === 'trofeu') return requisitoRank(ctx, 'Supremo');
   if (acessorio === 'coroa') return requisitoRank(ctx, 'Lendário');
-  if (acessorio === 'chapeu') return ctx.progresso['m08'] ? null : 'Conclua o módulo 08 (OOP)';
+  if (acessorio === 'chapeu') return ctx.progresso['m10'] ? null : 'Conclua o módulo 10 (OOP)';
   if (acessorio === 'fones') return requisitoRank(ctx, 'Construtor');
   if (acessorio === 'florzinha') {
     const q = quizzesFeitos(ctx.progresso);

@@ -17,7 +17,6 @@ export interface ItemPratica {
   // ordenar
   linhasCertas?: string[];
 }
-
 export const PRATICAS: Record<string, ItemPratica[]> = {
   m01: [
     {
@@ -137,6 +136,45 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
   m07: [
     {
       tipo: 'lacuna',
+      titulo: 'Complete a importação',
+      codigo: 'de texto importar Texto\nfalar(Texto.___("nebula"))',
+      opcoes: ['maiusculo', 'gritar', 'forte'],
+      correta: 0,
+      explicacao: 'Texto.maiusculo() é o método da stdlib que converte para maiúsculas.',
+    },
+    {
+      tipo: 'ordenar',
+      titulo: 'Ordene o ponto de entrada',
+      explicacao: 'O app.neb roda de cima para baixo, como qualquer programa.',
+      linhasCertas: ['de texto importar Texto', 'falar(Texto.maiusculo("frota"))'],
+    },
+  ],
+  m08: [
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a leitura do arquivo',
+      codigo: 'declarar texto = ____("dados/partida.log")',
+      opcoes: ['ler_arquivo', 'abrir_arquivo', 'ler'],
+      correta: 0,
+      explicacao: 'ler_arquivo(caminho) devolve o arquivo inteiro como texto.',
+    },
+    {
+      tipo: 'ordenar',
+      titulo: 'Ordene o processamento do log',
+      explicacao: 'Leia o arquivo, quebre em linhas e só trate as que têm pts.',
+      linhasCertas: [
+        'declarar linhas = dividir(ler_arquivo("dados/partida.log"), "\n")',
+        'para cada linha em linhas faca',
+        '  se regex_testar("pts=[0-9]+", linha) entao',
+        '    falar(linha)',
+        '  fim',
+        'fim',
+      ],
+    },
+  ],
+  m09: [
+    {
+      tipo: 'lacuna',
       titulo: 'Complete o construtor',
       codigo: 'classe Robo\n  construtor(esse, nome)\n    esse.nome = ___\n  fim\nfim',
       opcoes: ['nome', 'esse.nome', '"Robo"'],
@@ -158,7 +196,7 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       ],
     },
   ],
-  m08: [
+  m10: [
     {
       tipo: 'lacuna',
       titulo: 'Complete a herança',
@@ -177,23 +215,7 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       explicacao: 'Sem método na subclasse, vale o da classe-mãe. Sobrescreva mover() em RoboMecanum.',
     },
   ],
-  m09: [
-    {
-      tipo: 'lacuna',
-      titulo: 'Complete a importação',
-      codigo: 'de texto importar Texto\nfalar(Texto.___("nebula"))',
-      opcoes: ['maiusculo', 'gritar', 'forte'],
-      correta: 0,
-      explicacao: 'Texto.maiusculo() é o método da stdlib que converte para maiúsculas.',
-    },
-    {
-      tipo: 'ordenar',
-      titulo: 'Ordene o ponto de entrada',
-      explicacao: 'O app.neb roda de cima para baixo, como qualquer programa.',
-      linhasCertas: ['de texto importar Texto', 'falar(Texto.maiusculo("frota"))'],
-    },
-  ],
-  m10: [
+  m11: [
     {
       tipo: 'lacuna',
       titulo: 'Complete a busca',
@@ -217,7 +239,7 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       ],
     },
   ],
-  m11: [
+  m12: [
     {
       tipo: 'lacuna',
       titulo: 'Complete o acesso aos vizinhos',
@@ -236,7 +258,7 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       explicacao: 'Na BFS você consome a fila: tira o primeiro (quem sai), visita os vizinhos e coloca no fim.',
     },
   ],
-  m12: [
+  m13: [
     {
       tipo: 'lacuna',
       titulo: 'Complete o Java',
@@ -253,6 +275,60 @@ export const PRATICAS: Record<string, ItemPratica[]> = {
       opcoes: ['Trocar println por falar', 'Tirar as aspas: println(7 + 2)', 'Adicionar um ponto final'],
       correta: 1,
       explicacao: 'Com aspas é texto literal. Sem aspas, o Java calcula 7 + 2 e imprime 9.',
+    },
+  ],
+  m14: [
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o encapsulamento',
+      codigo: 'class Robo {\n  ______ String nome;',
+      opcoes: ['private', 'publico', 'escondido'],
+      correta: 0,
+      explicacao: 'private impede o acesso direto: de fora, só métodos públicos mexem no campo.',
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      codigo: 'if (nome == "Kronos") {\n  System.out.println("achou");\n}',
+      pergunta: 'Comparar String com == não compara o conteúdo. Qual é a correção?',
+      opcoes: ['nome.equals("Kronos")', 'nome = "Kronos"', 'nome.compare("Kronos")'],
+      correta: 0,
+      explicacao: 'Texto em Java se compara com .equals: a == b compara endereços, não conteúdo.',
+    },
+  ],
+  m15: [
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete a deadzone',
+      codigo: 'if (Math.abs(frente) < ____) { frente = 0; }',
+      opcoes: ['0.05', '50', 'true'],
+      correta: 0,
+      explicacao: 'Abaixo do limiar (aqui 0.05), o stick parado vira zero: é a deadzone contra ruído.',
+    },
+    {
+      tipo: 'bug',
+      titulo: 'Encontre o conserto',
+      codigo: 'public void loop() {\n  Thread.sleep(1000);\n  motor.setPower(1);\n}',
+      pergunta: 'O sleep dentro do loop congela o robô. Qual é o conserto?',
+      opcoes: ['Aumentar o sleep', 'Tirar o sleep: comandar a cada ciclo sem bloquear', 'Repintar o motor'],
+      correta: 1,
+      explicacao: 'O loop roda centenas de vezes por segundo: nada de dormir ou esperar dentro dele.',
+    },
+  ],
+  m16: [
+    {
+      tipo: 'lacuna',
+      titulo: 'Complete o controle proporcional',
+      codigo: 'double pot = ______ * erro;',
+      opcoes: ['ganho', 'soma', 'tick'],
+      correta: 0,
+      explicacao: 'Controle P é ganho vezes erro, saturado entre -1 e 1.',
+    },
+    {
+      tipo: 'ordenar',
+      titulo: 'Ordene a máquina de estados do autônomo',
+      explicacao: 'O ciclo completo da oficina, na ordem em que os estados se sucedem.',
+      linhasCertas: ['ANDAR', 'GIRAR', 'ALINHAR', 'COLETAR', 'ESTACIONAR'],
     },
   ],
 };

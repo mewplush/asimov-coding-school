@@ -10,8 +10,9 @@ Atualizado em 12 dez 2026. Site no ar: https://mewplush.github.io/asimov-coding-
 - Login do aluno por **código de turma + apelido + senha** (e-mail sintético
   `sha256(codigo.apelido)@asimov.school`, sem dados pessoais) e do professor
   por e-mail real. Sem Supabase válido, roda em modo local (mock).
-- Trilha de **12 módulos e 67 lições**: 60 lições de M01 a M11 com
-  mini-desafio verificável no WASM, 7 lições de Java no M12 (VS Code/JDK).
+- Trilha de **16 módulos e 141 lições**: 112 lições de M01 a M12 com
+  mini-desafio verificável no WASM (aulas + oficina guiada + revisão espiral
+  por módulo), 29 lições de leitura em Java/FTC (M13 a M16, VS Code/JDK/robô).
   Cadeado sequencial por módulo e por lição, progresso sincronizado,
   conquistas (badges) sem ranking.
 - Runner Nebula no browser: rustneb compilado para WebAssembly em Web Worker
@@ -177,6 +178,14 @@ apagado em Storage junto.
   Elite vermelho, Gênio azul,
   Super verde, Campeão laranja, Supremo em gradiente, Lendário em gradiente
   amarelo e branco com brilho no escuro e dourado profundo no claro).
+- Currículo novo de 16 módulos (arquivo `curriculum.zip` do usuário):
+  fases Fundamentos (M01-06), Ambiente real (M07-12, VS Code com zip desde o
+  M07 e arquivos/JSON/regex no M08), Ponte Java (M13-14, sem conceito novo)
+  e FTC (M15-16). Cada módulo: aulas, oficina guiada, Big Project com
+  critérios `[auto]` do validador que destravam o próximo módulo e `[prof]`
+  assíncronos, e revisão espiral do M02 em diante. Quiz e Big Project só
+  aparecem depois de terminar as lições; mini-desafios exigem a construção
+  que o enunciado pede; starters vazios exceto a lição 1 do M01.
 - Landing pública sem a barra do app: página inicial explicando o site
   (trilha, Big Projects, pet/ranks/Leaderboard e a ponte Nebula para Java)
   com botões Começar (cadastro) e Já tenho conta (login), e o header some
