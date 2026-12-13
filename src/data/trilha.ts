@@ -58,7 +58,7 @@ export const MODULOS: Modulo[] = [
       'Curto-circuito',
       'Decisões encadeadas legíveis',
     ],
-    codigoInicial: 'declarar bateria = 15\nse bateria < 20 entao\n  falar("VOLTE PARA A BASE")\nsenao\n  falar("SIGA A MISSÃO")\nfim\n',
+    codigoInicial: '# Big Project: Sistema de alerta da arena\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado:
         'Leia a bateria da entrada (inteiro(entrada())), com menos de 20 fale "VOLTE PARA A BASE"; senão, "SIGA A MISSÃO". Teste: a verificação envia 10.',
@@ -82,7 +82,7 @@ export const MODULOS: Modulo[] = [
       'Acumuladores: somar, contar, filtrar',
       'faixa() e tuplas',
     ],
-    codigoInicial: 'declarar leituras = [10, -3, 42, 0, 7]\ndeclarar soma = 0\npara cada l em leituras faca\n  soma = soma + l\nfim\nfalar(soma)\n',
+    codigoInicial: '# Big Project: Extrator de telemetria\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Some apenas as leituras positivas da lista e fale o total (10 + 42 + 7 = 59).',
       entrada: '',
@@ -105,7 +105,7 @@ export const MODULOS: Modulo[] = [
       'Escopo local vs global',
       'Funções chamando funções; lambdas e variádicos',
     ],
-    codigoInicial: 'funcao dobro usando (x: inteiro) -> inteiro\n  retornar x * 2\nfim\nfalar(dobro(21))\n',
+    codigoInicial: '# Big Project: Biblioteca de manobras\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Defina funcao triplo usando (x) que retorna x * 3 e fale triplo(14).',
       entrada: '',
@@ -128,7 +128,7 @@ export const MODULOS: Modulo[] = [
       'JSON: analisar e gerar',
       'Expressões regulares com Regex (extensão da stdlib)',
     ],
-    codigoInicial: 'declarar estoque = {motor: 2, roda: 4}\nestoque["motor"] = estoque["motor"] - 1\nfalar(estoque["motor"])\n',
+    codigoInicial: '# Big Project: Inventário de peças\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Depois de gastar 1 motor, fale quantos motores restam no estoque (estoque["motor"]).',
       entrada: '',
@@ -150,7 +150,7 @@ export const MODULOS: Modulo[] = [
       'conferir ... usando "Tipo" detalhes "..."',
       'Testar o próprio programa: casos de borda viram testes',
     ],
-    codigoInicial: 'tentar\n  declarar x = inteiro("abc")\n  falar(x)\ncapturar erro\n  falar("Deu ruim: ${erro.mensagem}")\nfim\n',
+    codigoInicial: '# Big Project: Validador robusto\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Mantenha o tentar/capturar, mas no capturar fale exatamente "Tratado!" (sem a mensagem).',
       entrada: '',
@@ -172,7 +172,7 @@ export const MODULOS: Modulo[] = [
       'Método texto(): objeto virando texto',
       'Composição: robô que tem sensores',
     ],
-    codigoInicial: 'classe Robo\n  construtor(esse, nome)\n    esse.nome = nome\n    esse.bateria = 100\n  fim\n  funcao status usando (esse) -> texto\n    retornar "${esse.nome}: ${esse.bateria}%"\n  fim\nfim\ndeclarar r = Robo("Kronos")\nfalar(r.status())\n',
+    codigoInicial: '# Big Project: Robo-objeto simulado\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'O código inicial já cria um Robo chamado Kronos: faça o status() dele sair exatamente "Kronos: 100%".',
       entrada: '',
@@ -193,7 +193,7 @@ export const MODULOS: Modulo[] = [
       'Encapsulamento: API mínima, detalhe interno',
       'Abstração: o que o resto do programa precisa saber',
     ],
-    codigoInicial: 'classe Robo\n  funcao mover usando (esse)\n    retornar "andando"\n  fim\nfim\nclasse RoboMecanum extende Robo\n  funcao mover usando (esse)\n    retornar "strafing"\n  fim\nfim\nfalar(RoboMecanum().mover())\n',
+    codigoInicial: '# Big Project: Frota de robôs (primeiro zip)\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Chame mover() num RoboMecanum e fale o resultado (a versão sobrescrita, não a da classe-mãe).',
       entrada: '',
@@ -216,7 +216,7 @@ export const MODULOS: Modulo[] = [
       'Arquivos pela stdlib no VS Code: ler_arquivo/escrever_arquivo',
       'Zipar, enviar e validar a saída',
     ],
-    codigoInicial: '# app.neb: ponto de entrada do projeto\nfalar("rodando no VS Code!")\n',
+    codigoInicial: '# Big Project: Reentrega OOP no VS Code\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Seu app.neb deve falar exatamente "rodando no VS Code!". Depois, zip o projeto no VS Code e anexe na entrega.',
       entrada: '',
@@ -238,7 +238,7 @@ export const MODULOS: Modulo[] = [
       'Recursao e a pilha de chamadas',
       'Memoização: Fibonacci sem explodir',
     ],
-    codigoInicial: 'declarar l = [5, 2, 9, 1, 7]\n// ordene esta lista com o seu algoritmo favorito\nfalar(l)\n',
+    codigoInicial: '# Big Project: Medidor de algoritmos\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Ordene a lista em ordem crescente e fale o resultado: [1, 2, 5, 7, 9].',
       entrada: '',
@@ -260,7 +260,7 @@ export const MODULOS: Modulo[] = [
       'BFS e DFS',
       'Filas de prioridade',
     ],
-    codigoInicial: '// arena 2x2: S na origem, X no canto oposto\ndeclarar arena = [["S", "."], [".", "X"]]\nfalar(2)\n',
+    codigoInicial: '# Big Project: Rota autônoma (capstone)\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Na arena 2x2, o menor caminho de S até X tem quantos passos? Fale só o número (distância Manhattan).',
       entrada: '',
@@ -284,7 +284,7 @@ export const MODULOS: Modulo[] = [
       'ArrayList e HashMap',
       'OnBot Java: o degrau rápido antes do Android Studio',
     ],
-    codigoInicial: '// Robo.java (trecho): a travessia acontece no VS Code\nclass Robo {\n  String nome;\n  int bateria = 100;\n  Robo(String nome) { this.nome = nome; }\n}\n',
+    codigoInicial: '# Big Project: Robo em Java (travessia)\n# Escreva o programa deste módulo aqui.\n',
     desafio: null,
   },
 ];

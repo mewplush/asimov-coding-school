@@ -36,6 +36,7 @@ import {
   carregarSRS,
   salvarSRS,
   salvarMetaDiaria,
+  sincronizarXP,
   registrarVersaoProjeto,
   versoesDoProjeto,
   leaderboardGlobal,
@@ -65,6 +66,8 @@ import {
   hojeISO,
   chaveSemana,
   contarFalhasRecentes,
+  exigenciasDoDesafio,
+  exigenciasFaltantes,
   type EventoAprendizagem,
 } from './lib/aprendizado';
 import { masteryDoAluno, conceitosFracos } from './data/conceitos';
@@ -286,6 +289,7 @@ function QuizDoModulo({
   const [acertos, setAcertos] = useState(0);
   const [terminou, setTerminou] = useState(false);
   const [refazendo, setRefazendo] = useState(false);
+  const [tentativaQuiz, setTentativaQuiz] = useState(0);
   if (!perguntas.length) return null;
   if (jaConcluido && !terminou && !refazendo) {
     return (
@@ -300,6 +304,7 @@ function QuizDoModulo({
           className="btn"
           onClick={() => {
             setRefazendo(true);
+            setTentativaQuiz((t) => t + 1);
             setIdx(0);
             setEscolhida(null);
             setAcertos(0);
@@ -312,6 +317,15 @@ function QuizDoModulo({
     );
   }
   const p = perguntas[idx];
+  const ordemOpcoes = useMemo(() => {
+    const base = p.opcoes.map((_, i) => i);
+    for (let i = base.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [base[i], base[j]] = [base[j], base[i]];
+    }
+    return base;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, tentativaQuiz]);
   const ultima = idx + 1 === perguntas.length;
   function responder(i: number) {
     if (escolhida !== null) return;
@@ -338,16 +352,17 @@ function QuizDoModulo({
             <strong>{partesRicas(p.pergunta)}</strong>
           </p>
           <div className="quiz-opcoes">
-            {p.opcoes.map((op, i) => {
-              const certa = escolhida !== null && i === p.correta;
-              const errada = escolhida === i && i !== p.correta;
+            {ordemOpcoes.map((oi) => {
+              const op = p.opcoes[oi];
+              const certa = escolhida !== null && oi === p.correta;
+              const errada = escolhida === oi && oi !== p.correta;
               return (
                 <button
-                  key={i}
+                  key={oi}
                   type="button"
                   className={`quiz-opcao${certa ? ' certa' : ''}${errada ? ' errada' : ''}`}
                   disabled={escolhida !== null}
-                  onClick={() => responder(i)}
+                  onClick={() => responder(oi)}
                 >
                   {partesRicas(op)}
                 </button>
@@ -389,6 +404,7 @@ function QuizDoModulo({
               type="button"
               className="btn"
               onClick={() => {
+                setTentativaQuiz((t) => t + 1);
                 setIdx(0);
                 setEscolhida(null);
                 setAcertos(0);
@@ -432,6 +448,16 @@ function DiagnosticoDoModulo({
   const [escolhida, setEscolhida] = useState<number | null>(null);
   const [terminou, setTerminou] = useState(false);
   const [aberto, setAberto] = useState(false);
+  const [tentativaDiag, setTentativaDiag] = useState(0);
+  const [restam, setRestam] = useState<number>(() => {
+    try {
+      const r = JSON.parse(localStorage.getItem('asimov.diagnostico-tentativas') ?? '{}') as Record<string, { restam: number; dia: string }>;
+      const e = r[moduloId];
+      return e?.dia === hojeISO() ? (e.restam ?? 2) : 2;
+    } catch {
+      return 2;
+    }
+  });
   if (!perguntas.length) return null;
   if (jaFeito && !terminou) {
     return (
@@ -441,18 +467,34 @@ function DiagnosticoDoModulo({
       </section>
     );
   }
+  if (restam <= 0 && !terminou) {
+    return (
+      <section className="cartao-desafio diagnostico">
+        <h2>Diagnóstico rápido</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Tentativas de hoje esgotadas. Termine as lições pelo caminho normal e volte amanhã para tentar pular de novo.
+        </p>
+      </section>
+    );
+  }
   if (!aberto) {
     return (
       <section className="cartao-desafio diagnostico">
         <h2>Diagnóstico rápido</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          {perguntas.length} perguntas curtas. Acertando todas, você marca as lições como concluídas e vai direto ao Big Project.
+          {perguntas.length} perguntas curtas, sem mostrar a resposta certa. Acertando todas, você marca as lições como concluídas e vai direto ao Big Project. Você tem {restam} tentativa(s) hoje.
         </p>
         <button type="button" className="btn" onClick={() => setAberto(true)}>Começar diagnóstico</button>
       </section>
     );
   }
   const p = perguntas[idx];
+  const ordemOpcoes = [...p.opcoes.map((_, i) => i)];
+  for (let i = ordemOpcoes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ordemOpcoes[i], ordemOpcoes[j]] = [ordemOpcoes[j], ordemOpcoes[i]];
+  }
+  void tentativaDiag;
   const ultima = idx + 1 === perguntas.length;
   const perfeito = terminou && acertos === perguntas.length;
   return (
@@ -463,25 +505,40 @@ function DiagnosticoDoModulo({
           <p className="muted" style={{ marginTop: 0 }}>Pergunta {idx + 1} de {perguntas.length}</p>
           <p><strong>{partesRicas(p.pergunta)}</strong></p>
           <div className="quiz-opcoes">
-            {p.opcoes.map((op, i) => (
-              <button
-                key={i}
-                type="button"
-                className={`quiz-opcao${escolhida !== null && i === p.correta ? ' certa' : ''}${escolhida === i && i !== p.correta ? ' errada' : ''}`}
-                disabled={escolhida !== null}
-                onClick={() => {
-                  setEscolhida(i);
-                  const total = acertos + (i === p.correta ? 1 : 0);
-                  setAcertos(total);
-                  if (ultima) {
-                    setTerminou(true);
-                    aoResponder(total, perguntas.length);
-                  }
-                }}
-              >
-                {partesRicas(op)}
-              </button>
-            ))}
+            {ordemOpcoes.map((oi) => {
+              const op = p.opcoes[oi];
+              const errada = escolhida === oi && oi !== p.correta;
+              return (
+                <button
+                  key={oi}
+                  type="button"
+                  className={`quiz-opcao${errada ? ' errada' : ''}`}
+                  disabled={escolhida !== null}
+                  onClick={() => {
+                    setEscolhida(oi);
+                    const total = acertos + (oi === p.correta ? 1 : 0);
+                    setAcertos(total);
+                    if (ultima) {
+                      setTerminou(true);
+                      aoResponder(total, perguntas.length);
+                      if (total < perguntas.length) {
+                        const novoRestam = Math.max(0, restam - 1);
+                        setRestam(novoRestam);
+                        try {
+                          const r = JSON.parse(localStorage.getItem('asimov.diagnostico-tentativas') ?? '{}') as Record<string, { restam: number; dia: string }>;
+                          r[moduloId] = { restam: novoRestam, dia: hojeISO() };
+                          localStorage.setItem('asimov.diagnostico-tentativas', JSON.stringify(r));
+                        } catch {
+                          // sem localStorage, o limite vale só nesta sessão
+                        }
+                      }
+                    }
+                  }}
+                >
+                  {partesRicas(op)}
+                </button>
+              );
+            })}
           </div>
           {escolhida !== null && !ultima && (
             <button type="button" className="btn" onClick={() => { setIdx(idx + 1); setEscolhida(null); }}>
@@ -498,14 +555,16 @@ function DiagnosticoDoModulo({
             <button type="button" className="btn btn-primario" onClick={aoPular}>
               Marcar lições como concluídas e ir ao Big Project
             </button>
-          ) : (
+          ) : restam > 0 ? (
             <button
               type="button"
               className="btn"
-              onClick={() => { setIdx(0); setAcertos(0); setEscolhida(null); setTerminou(false); }}
+              onClick={() => { setTentativaDiag((x) => x + 1); setIdx(0); setAcertos(0); setEscolhida(null); setTerminou(false); }}
             >
-              Refazer diagnóstico
+              Refazer diagnóstico (restam {restam})
             </button>
+          ) : (
+            <p className="muted">Tentativas de hoje esgotadas. Volte amanhã ou termine pelas lições.</p>
           )}
         </>
       )}
@@ -697,6 +756,7 @@ export default function App() {
   const [onboardingFeito, setOnboardingFeito] = useState<boolean>(() => lerLS<boolean>('asimov.onboarding-visto', false));
   const [celebracaoRank, setCelebracaoRank] = useState<string | null>(null);
   const [msgRelato, setMsgRelato] = useState('');
+  const [avisoDesafio, setAvisoDesafio] = useState('');
   const [acordouLogin, setAcordouLogin] = useState(false);
   const [felizLogin, setFelizLogin] = useState(false);
   const [humorLanding, setHumorLanding] = useState<'feliz' | 'normal'>('feliz');
@@ -941,7 +1001,9 @@ export default function App() {
       const p = await carregarPerfil(userId);
       setPerfil(p);
       setErroSessao('');
-      if (p?.avatar) setPetConfig({ ...PET_PADRAO, ...p.avatar });
+      if (p?.avatar && Object.keys(p.avatar).length > 0) {
+        setPetConfig((prev) => ({ ...PET_PADRAO, ...prev, ...p.avatar }));
+      }
       if (p?.papel === 'aluno') {
         setBonusRelampago(lerLS<Record<string, number>>('asimov.bonus-relampago', {}));
         setCustoDicas(lerLS<number>('asimov.custo-dicas', 0));
@@ -1063,6 +1125,18 @@ export default function App() {
     const t = setTimeout(() => setCelebracaoRank(null), 9000);
     return () => clearTimeout(t);
   }, [celebracaoRank]);
+
+  // Mantém perfis.xp no banco sincronizado com o XP calculado (a tabela não fica parada).
+  const ultimoXPSincronizadoRef = useRef<number>(-1);
+  useEffect(() => {
+    if (!temSupabase || !alunoIdAtual || xp <= 0) return;
+    if (ultimoXPSincronizadoRef.current === xp) return;
+    const t = setTimeout(() => {
+      ultimoXPSincronizadoRef.current = xp;
+      void sincronizarXP(alunoIdAtual, xp);
+    }, 800);
+    return () => clearTimeout(t);
+  }, [xp, alunoIdAtual]);
 
   // Sessão restaurada (ou login feito) sai da landing para a trilha.
   useEffect(() => {
@@ -1241,6 +1315,7 @@ export default function App() {
     setEntradaTexto(temRasc ? (rasc as { entrada: string }).entrada : '');
     setResultado(null);
     setDesafioStatus('idle');
+    setAvisoDesafio('');
     setMsgProjeto('');
     setVista('licao');
   }
@@ -1268,7 +1343,14 @@ export default function App() {
   async function verificarDesafio() {
     if (!moduloAtual?.desafio) return;
     const r = await rodarComo(moduloAtual.desafio.entrada);
-    const ok = !r.erro && r.stdout.trim() === moduloAtual.desafio.saidaEsperada.trim();
+    const saidaOk = !r.erro && r.stdout.trim() === moduloAtual.desafio.saidaEsperada.trim();
+    const faltantes = exigenciasFaltantes(codigo, exigenciasDoDesafio(moduloAtual.desafio.enunciado, moduloAtual.desafio.entrada));
+    const ok = saidaOk && faltantes.length === 0;
+    setAvisoDesafio(
+      saidaOk && faltantes.length
+        ? `A saída bateu, mas falta usar ${faltantes.map((f) => f.rotulo).join(', ')}. O desafio pede essa construção: tente de novo do jeito do enunciado.`
+        : '',
+    );
     setDesafioStatus(ok ? 'passou' : 'falhou');
     const chaveTent = `mod:${moduloAtual.id}`;
     tentativasRef.current[chaveTent] = (tentativasRef.current[chaveTent] ?? 0) + 1;
@@ -1391,6 +1473,7 @@ export default function App() {
     setEntradaTexto(temRasc ? (rasc as { entrada: string }).entrada : '');
     setResultado(null);
     setDesafioStatus('idle');
+    setAvisoDesafio('');
     setDicasMostradas([]);
     setMsgProjeto('');
     setVista('aula');
@@ -1402,7 +1485,14 @@ export default function App() {
     const licao = licoesDe(licaoAtual.modulo.id)[licaoAtual.indice];
     if (!licao?.desafio) return;
     const r = await rodarComo(licao.desafio.entrada);
-    const ok = !r.erro && r.stdout.trim() === licao.desafio.saidaEsperada.trim();
+    const saidaOk = !r.erro && r.stdout.trim() === licao.desafio.saidaEsperada.trim();
+    const faltantes = exigenciasFaltantes(codigo, exigenciasDoDesafio(licao.desafio.enunciado, licao.desafio.entrada));
+    const ok = saidaOk && faltantes.length === 0;
+    setAvisoDesafio(
+      saidaOk && faltantes.length
+        ? `A saída bateu, mas falta usar ${faltantes.map((f) => f.rotulo).join(', ')}. O desafio pede essa construção: tente de novo do jeito do enunciado.`
+        : '',
+    );
     setDesafioStatus(ok ? 'passou' : 'falhou');
     tentativasRef.current[licao.id] = (tentativasRef.current[licao.id] ?? 0) + 1;
     salvarLS('asimov.tentativas', tentativasRef.current);
@@ -1446,10 +1536,19 @@ export default function App() {
 
   async function salvarPet() {
     salvarLS('asimov.pet', petConfig);
-    if (temSupabase && alunoIdAtual) {
-      await salvarPetAvatar(alunoIdAtual, petConfig).catch(() => undefined);
+    let servidorOk = true;
+    if (temSupabase && perfil) {
+      try {
+        await salvarPetAvatar(perfil.id, petConfig);
+      } catch {
+        servidorOk = false;
+      }
     }
-    setMsgPet(`Pet "${petConfig.nome || 'Pixel'}" salvo! Ele já está reagindo nas lições.`);
+    setMsgPet(
+      servidorOk
+        ? `Pet "${petConfig.nome || 'Pixel'}" salvo! Ele já está reagindo nas lições.`
+        : `Pet "${petConfig.nome || 'Pixel'}" salvo neste aparelho, mas falhou no servidor. Tente salvar de novo em alguns instantes.`,
+    );
   }
 
   async function verificarBig() {
@@ -1570,6 +1669,9 @@ export default function App() {
 
   async function concluirModulo() {
     if (!moduloAtual) return;
+    const todasLicoesFeitas = licoesDe(moduloAtual.id).every((l) => progresso[l.id]);
+    const projetoEnviado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status !== 'rascunho');
+    if (!progresso[moduloAtual.id] && !todasLicoesFeitas && !(desafioStatus === 'passou' && projetoEnviado)) return;
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
     registrarDiaHoje();
@@ -1975,6 +2077,12 @@ export default function App() {
           : estagioDesafio === 'feliz'
             ? 'feliz'
             : 'pensando';
+  const projetoEnviadoAtual = moduloAtual
+    ? projetos.some((p) => p.modulo_id === moduloAtual.id && p.status !== 'rascunho')
+    : false;
+  const podeConcluirModulo = moduloAtual
+    ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) || (desafioStatus === 'passou' && projetoEnviadoAtual)
+    : false;
 
   return (
     <>
@@ -3122,7 +3230,7 @@ export default function App() {
                 </button>
               </div>
               {msgPet && (
-                <p className={msgPet.startsWith('Bloqueado') ? 'erro-form' : 'ok-msg'} aria-live="polite">
+                <p className={msgPet.startsWith('Bloqueado') || msgPet.includes('falhou no servidor') ? 'erro-form' : 'ok-msg'} aria-live="polite">
                   {msgPet}
                 </p>
               )}
@@ -3172,34 +3280,7 @@ export default function App() {
             <div className="aula-explica">
               <div className="texto-licao">{renderTextoLicao(licaoDetalhe.texto)}</div>
 
-              {licaoDetalhe.desafio && (
-                <section className="cartao-desafio">
-                  <div className="desafio-topo">
-                    <div>
-                      <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
-                      <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
-                    </div>
-                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span>
-                  </div>
-                  {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
-                  {desafioStatus === 'falhou' && (
-                    <p className="erro-form">Ainda não: compare a saída no console com o enunciado e tente de novo.</p>
-                  )}
-                  {desafioStatus !== 'passou' && (
-                    <div className="dicas-caixa">
-                      {dicasMostradas.map((d, i) => (
-                        <p key={i} className="dica-texto" aria-live="polite">{d}</p>
-                      ))}
-                      {dicasMostradas.length < 3 && (
-                        <button type="button" className="btn btn-mini" onClick={pedirDica}>
-                          Pedir dica {dicasMostradas.length + 1}/3{dicasMostradas.length === 2 ? ' (custa 2 XP)' : ' (custa 1 XP)'}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </section>
-              )}
-            </div>
+                          </div>
 
             <div className="aula-ide">
               {licaoAtual.modulo.id === 'm12' ? (
@@ -3247,6 +3328,35 @@ export default function App() {
                       )}
                     </div>
                   </div>
+                  {licaoDetalhe.desafio && (
+                <section className="cartao-desafio">
+                  <div className="desafio-topo">
+                    <div>
+                      <h2><Icone nome="target" /> Mini-desafio desta lição</h2>
+                      <p>{partesRicas(licaoDetalhe.desafio.enunciado)}</p>
+                    </div>
+                    <span key={puloDesafio} className={puloDesafio ? 'pet-pulo-wrap' : undefined}><PetSvg config={petConfig} humor={humorDesafioPet} olhar={estagioDesafio ? { dx: 4, dy: 2 } : undefined} className="pet-desafio" /></span>
+                  </div>
+                  {desafioStatus === 'passou' && <p className="ok-msg">✓ Desafio cumprido! Pode concluir a lição.</p>}
+                  {desafioStatus === 'falhou' && (
+                    <p className="erro-form">Ainda não: compare a saída no console com o enunciado e tente de novo.</p>
+                  )}
+                  {avisoDesafio && <p className="erro-form">{avisoDesafio}</p>}
+                  {desafioStatus !== 'passou' && (
+                    <div className="dicas-caixa">
+                      {dicasMostradas.map((d, i) => (
+                        <p key={i} className="dica-texto" aria-live="polite">{d}</p>
+                      ))}
+                      {dicasMostradas.length < 3 && (
+                        <button type="button" className="btn btn-mini" onClick={pedirDica}>
+                          Pedir dica {dicasMostradas.length + 1}/3{dicasMostradas.length === 2 ? ' (custa 2 XP)' : ' (custa 1 XP)'}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
+
                   {licaoDetalhe.desafio && (
                     <div className="linha-acoes">
                       <button type="button" className="btn" disabled={executando} onClick={() => void verificarDesafioLicao()}>
@@ -3429,10 +3539,21 @@ export default function App() {
             <button type="button" className="btn" onClick={() => void salvarProjeto(true)}>
               <Icone nome="send" /> Enviar Big Project
             </button>
-            <button type="button" className="btn btn-primario" onClick={() => void concluirModulo()}>
+            <button
+              type="button"
+              className="btn btn-primario"
+              disabled={!podeConcluirModulo}
+              title={podeConcluirModulo ? 'Concluir módulo' : 'Termine as lições, ou passe no desafio e envie o Big Project'}
+              onClick={() => void concluirModulo()}
+            >
               <Icone nome="check" /> Concluir módulo
             </button>
           </div>
+          {!podeConcluirModulo && !progresso[moduloAtual.id] && (
+            <p className="muted">
+              Para concluir: termine todas as lições do módulo, ou passe no desafio do módulo e envie o Big Project.
+            </p>
+          )}
           {msgProjeto && <p aria-live="polite">{msgProjeto}</p>}
             </div>
 
@@ -3446,6 +3567,7 @@ export default function App() {
                   {desafioStatus === 'falhou' && (
                     <p className="erro-form">Ainda não: compare a saída abaixo com o enunciado e tente de novo.</p>
                   )}
+                  {avisoDesafio && <p className="erro-form">{avisoDesafio}</p>}
                   {desafioStatus !== 'passou' && (
                     <div className="dicas-caixa">
                       {dicasMostradas.map((d, i) => (
@@ -3464,8 +3586,9 @@ export default function App() {
                 key={`diag-${moduloAtual.id}`}
                 moduloId={moduloAtual.id}
                 jaFeito={!!progresso[`${moduloAtual.id}-diagnostico`]}
-                aoResponder={(acertos) => {
-                  registrarEventoAluno('diagnostico', { modulo: moduloAtual.id, acertos });
+                aoResponder={(acertos, total) => {
+                  registrarEventoAluno('diagnostico', { modulo: moduloAtual.id, acertos, total });
+                  if (acertos !== total) return;
                   const chave = `${moduloAtual.id}-diagnostico`;
                   if (!progresso[chave]) {
                     const novo = { ...progresso, [chave]: true };

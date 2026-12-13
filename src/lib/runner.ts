@@ -57,7 +57,7 @@ function chamar(tipo: 'executar' | 'diagnosticar' | 'formatar', codigo: string, 
       // Loop infinito: mata o worker travado e o recria na próxima chamada.
       worker?.terminate();
       worker = null;
-      rejeitar(new Error('Tempo limite excedido (15s): provável loop infinito. Execução interrompida.'));
+      rejeitar(new Error(`Tempo limite excedido (${Math.round(timeoutMs / 1000)}s): provável loop infinito. Execução interrompida.`));
     }, timeoutMs);
     pendente = { id, resolver, rejeitar, timer };
     w.postMessage({ id, tipo, codigo, entrada });
@@ -71,7 +71,7 @@ function chamar(tipo: 'executar' | 'diagnosticar' | 'formatar', codigo: string, 
 
 /** Executa o programa; `entrada` são as linhas para entrada()/entrada_bytes(). */
 export async function executarNebula(codigo: string, entrada = ''): Promise<ResultadoExecucao> {
-  const texto = await chamar('executar', codigo, entrada, 15000);
+  const texto = await chamar('executar', codigo, entrada, 30000);
   return JSON.parse(texto) as ResultadoExecucao;
 }
 

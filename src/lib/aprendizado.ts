@@ -211,3 +211,37 @@ export function chaveSemana(d = new Date()): string {
   copia.setDate(copia.getDate() - dia);
   return hojeISO(copia);
 }
+
+// ---------- Anti-bypass: construções que o enunciado pede ----------
+
+export interface ExigenciaDesafio {
+  rotulo: string;
+  ok: (codigo: string) => boolean;
+}
+
+/**
+ * Construções obrigatórias derivadas do enunciado. Sem isto, o aluno pode
+ * colar a saída esperada num falar() seco e passar sem usar o conceito
+ * (ex.: imprimir "Pontos: 42" em vez de interpolar ${40 + 2}).
+ */
+export function exigenciasDoDesafio(enunciado: string, entrada: string): ExigenciaDesafio[] {
+  const reqs: ExigenciaDesafio[] = [];
+  const add = (rotulo: string, ok: (codigo: string) => boolean) => {
+    if (!reqs.some((r) => r.rotulo === rotulo)) reqs.push({ rotulo, ok });
+  };
+  if (entrada.trim()) add('entrada()', (c) => c.includes('entrada('));
+  if (/interpol/i.test(enunciado)) add('interpolação (${})', (c) => c.includes('${'));
+  if (/\bdeclarar\b/i.test(enunciado)) add('declarar', (c) => /\bdeclarar\b/.test(c));
+  if (/enquanto/i.test(enunciado)) add('enquanto', (c) => /\benquanto\b/.test(c));
+  if (/para cada/i.test(enunciado)) add('para cada', (c) => /para cada/.test(c));
+  if (/fun[cç][aã]o/i.test(enunciado)) add('função', (c) => /fun[cç][aã]o\b/.test(c));
+  if (/\bclasse\b/i.test(enunciado)) add('classe', (c) => /\bclasse\b/.test(c));
+  if (/extende|heran/i.test(enunciado)) add('extende', (c) => /\bextende\b/.test(c));
+  if (/tentar|capturar/i.test(enunciado)) add('tentar', (c) => /\btentar\b/.test(c));
+  if (/retornar/i.test(enunciado)) add('retornar', (c) => /\bretornar\b/.test(c));
+  return reqs;
+}
+
+export function exigenciasFaltantes(codigo: string, reqs: ExigenciaDesafio[]): ExigenciaDesafio[] {
+  return reqs.filter((r) => !r.ok(codigo));
+}

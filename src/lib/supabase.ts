@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import type { PetConfig } from '../components/Pet';
+import { valorXPChave } from './aprendizado';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -212,6 +213,7 @@ export async function salvarProgresso(alunoId: string, moduloId: string, tempoSe
     aluno_id: alunoId,
     modulo_id: moduloId,
     status: 'concluido',
+    xp: valorXPChave(moduloId),
     atualizado_em: new Date().toISOString(),
   };
   const montar = (comTempo: boolean) =>
@@ -493,6 +495,16 @@ export async function atualizarCodigoProjeto(id: string, codigo: string): Promis
 export async function registrarConquista(alunoId: string, badgeId: string): Promise<void> {
   const sb = exigirCliente();
   await sb.from('conquistas').upsert({ aluno_id: alunoId, badge_id: badgeId }, { onConflict: 'aluno_id,badge_id', ignoreDuplicates: true });
+}
+
+/** Mantém perfis.xp sincronizado com o XP calculado no app (best-effort). */
+export async function sincronizarXP(alunoId: string, xp: number): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('perfis').update({ xp }).eq('id', alunoId);
+  } catch {
+    // coluna ou permissão divergente: o XP continua derivado do progresso
+  }
 }
 
 export async function minhasConquistas(alunoId: string): Promise<string[]> {
