@@ -35,7 +35,7 @@ export const MODULOS: Modulo[] = [
       'Interpolação "${nome}"',
       'Entrada com entrada()',
     ],
-    codigoInicial: '# Módulo 01: seu primeiro programa: aperte Rodar\ndeclarar robo = "Kronos"\ndeclarar bateria = 87\nfalar("Robo ${robo} voando com ${bateria}% de bateria")\n',
+    codigoInicial: '# Big Project: Diário de bordo do robô\n# Escreva o programa deste módulo aqui.\n',
     desafio: {
       enunciado: 'Leia um nome com entrada() e fale exatamente "Ola, ${nome}!" usando interpolação (ex.: Ola, Kronos!).',
       entrada: 'Kronos\n',

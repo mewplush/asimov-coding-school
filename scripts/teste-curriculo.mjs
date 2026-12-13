@@ -98,11 +98,11 @@ verificar('erro de sintaxe é limpo e nomeado', !!sintaxe.erro && sintaxe.erro.i
 // ---- Lições individuais (src/data/licoes.ts): starters rodam + desafios têm solução ----
 const REFS_LICOES = {
   // 'STARTER' = o código inicial da lição já cumpre o desafio (lição de confirmação).
-  'm01-a1': 'STARTER', 'm01-a2': 'STARTER',
+  'm01-a1': 'STARTER', 'm01-a2': '# meu primeiro programa\nfalar("Oi, eu sou o Kronos")\n',
   'm01-a3': 'declarar pontos = 42\nfalar(pontos)\n',
   'm01-a4': 'falar(tipo(3.5))\nfalar(tipo("Kronos"))\n',
   'm01-a5': 'falar("Pontos: ${40 + 2}")\n',
-  'm01-a6': 'STARTER',
+  'm01-a6': 'declarar nome = entrada()\nfalar(nome)\n',
   'm02-a1': 'declarar pronto = verdadeiro\nfalar(pronto)\n',
   'm02-a2': 'falar(7 == 7)\n',
   'm02-a3': 'declarar bateria = 15\nse bateria < 20 entao\n  falar("VOLTE PARA A BASE")\nsenão se bateria < 50 entao\n  falar("OPERE COM CUIDADO")\nsenao\n  falar("SIGA A MISSÃO")\nfim\n', 'm02-a4': 'declarar bateria = 50\ndeclarar ligado = verdadeiro\nse bateria > 20 e ligado entao\n  falar("SIGA A MISSÃO")\nsenao\n  falar("SEGURE A POSIÇÃO")\nfim\n', 'm02-a5': 'declarar x = 0\nse x != 0 e 10 / x > 1 entao\n  falar("arriscado")\nsenao\n  falar("seguro")\nfim\n', 'm02-a6': 'declarar bateria = 80\ndeclarar dano = 90\nse bateria < 20 ou dano > 80 entao\n  falar("VOLTE PARA A BASE")\nsenao\n  falar("SIGA A MISSÃO")\nfim\n',

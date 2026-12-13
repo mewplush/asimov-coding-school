@@ -3666,7 +3666,7 @@ export default function App() {
           <VisualizacaoDoModulo moduloId={moduloAtual.id} />
           {(() => {
             const ls = licoesDe(moduloAtual.id);
-            const liberado = (ls.length > 0 && ls.every((l) => progresso[l.id])) || !!progresso[moduloAtual.id];
+            const liberado = ls.length > 0 && ls.every((l) => progresso[l.id]);
             if (!liberado) return null;
             const feitoQuiz = !!progresso[`${moduloAtual.id}-quiz`];
             return (

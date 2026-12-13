@@ -35,7 +35,7 @@ export const LICOES: Record<string, Licao[]> = {
       titulo: 'Primeiro programa com `falar()`',
       texto:
         '`falar("...")` imprime um texto na tela. Tudo entre aspas é texto: o computador entende que `42` sem aspas é um número, mas `"42"` com aspas é um texto que só vale para mostrar. Você pode imprimir os dois com a mesma instrução.\n\nA estrutura é sempre `falar(valor)`: o nome da instrução, parênteses e dentro deles aquilo que será impresso. Esquecer um parêntese ou uma aspa é o erro número um de iniciante, e a mensagem de erro aponta exatamente a coluna onde ele está.\n\nLinhas começando com `#` são **comentários**: o computador ignora essas linhas, mas quem lê o código entende a intenção. Escreva o que o código faz e por quê, não apenas repita o código.\n\n• `falar("oi")` imprime oi\n• `falar(42)` imprime 42\n• `# isto é um comentário` é ignorado\n• Aspas abrem e fecham: `falar("oi)` sem fechar é erro\n\nNo código abaixo, a primeira linha é um comentário declarando a intenção do programa, e a segunda imprime a apresentação do robô.',
-      codigoInicial: '# meu primeiro programa\nfalar("Oi, eu sou o Kronos")\n',
+      codigoInicial: '# Primeiro programa com falar()\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Use falar() para imprimir exatamente: "Oi, eu sou o Kronos"',
         entrada: '',
@@ -47,7 +47,7 @@ export const LICOES: Record<string, Licao[]> = {
       titulo: 'Variáveis com `declarar`',
       texto:
         'Variável é um nome que guarda um valor: `declarar nome = valor`. Depois disso, você usa o nome em vez do valor repetido, e pode trocar o valor com uma nova atribuição como `bateria = 87` mais tarde, sem precisar declarar de novo.\n\nPense na variável como uma etiqueta colada numa caixinha: a caixinha guarda o valor, e a etiqueta é como você acessa o conteúdo. Se você trocar o valor, a etiqueta continua a mesma.\n\nBons nomes contam uma história: `bateria` diz mais que `b`, e `pontosDaPartida` diz mais que `p`. Quem lê seu código um mês depois agradece.\n\n• `declarar robo = "Kronos"` cria a variável\n• `bateria = 87` troca o valor de quem já existe\n• Usar um nome que não existe é erro, e o computador avisa\n• Declarar duas vezes o mesmo nome na mesma função também é erro\n\nNo exemplo, duas variáveis são criadas e depois impressas pelos nomes. Quando o programa imprime `robo`, na verdade imprime o valor guardado ali dentro.',
-      codigoInicial: 'declarar robo = "Kronos"\ndeclarar bateria = 87\nfalar(robo)\nfalar(bateria)\n',
+      codigoInicial: '# Variáveis com declarar\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Declare pontos valendo 42 e imprima o valor de pontos com falar(pontos).',
         entrada: '',
@@ -59,7 +59,7 @@ export const LICOES: Record<string, Licao[]> = {
       titulo: 'Tipos: inteiro, real, texto, booleano, nulo',
       texto:
         'Todo valor tem um tipo, e o tipo decide o que dá para fazer com aquele valor. `42` é inteiro e serve para contas exatas, `3.5` é real (número com parte fracionada) e serve para medidas, `"texto"` é texto e serve para mensagens, `verdadeiro` e `falso` são booleanos (valores de decisão) e `nulo` representa ausência de valor.\n\nMisturar tipos sem querer é fonte clássica de bug: `"42" + 1` não soma nada, porque texto não é número. A função `tipo(x)` revela o tipo de qualquer valor na hora, o que a torna sua melhor amiga quando algo não se comporta como esperado.\n\n• `tipo(7)` devolve número\n• `tipo("oi")` devolve string\n• `tipo(3.5)` também devolve número (inteiro e real são o mesmo tipo em tempo de execução)\n• `tipo(verdadeiro)` devolve booleano\n• `tipo(nulo)` devolve nulo\n\nNo código abaixo, imprimimos o tipo de três valores diferentes para você enxergar a diferença entre número, texto e booleano na saída.',
-      codigoInicial: 'falar(tipo(7))\nfalar(tipo("Kronos"))\nfalar(tipo(verdadeiro))\n',
+      codigoInicial: '# Tipos: inteiro, real, texto, booleano, nulo\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Imprima o tipo de 3.5 e depois o tipo de "Kronos", um por linha.',
         entrada: '',
@@ -71,7 +71,7 @@ export const LICOES: Record<string, Licao[]> = {
       titulo: 'Interpolação `"${nome}"`',
       texto:
         'Interpolação é colar valores dentro de um texto sem sair dele: em vez de montar a frase com pedaços separados por `+`, você escreve `"${expressao}"` e o computador substitui as chaves pelo valor da expressão antes de imprimir.\n\nDentro dos `${}` pode ir qualquer expressão válida: uma variável, uma conta inteira, uma chamada de função. O texto antes e depois das chaves sai do jeito que você escreveu, inclusive símbolos como `%`.\n\n• `"Robo ${robo}"` vira Robo Kronos\n• `"${40 + 2}"` vira 42\n• Interpolação só funciona dentro de aspas duplas\n• Esqueceu de fechar a chave? Erro de sintaxe na hora\n\nNo exemplo do módulo, a frase final mistura texto fixo com duas variáveis. Repare que o `%` depois da segunda interpolação é texto comum: ele aparece na saída colado no número.',
-      codigoInicial: 'declarar robo = "Kronos"\ndeclarar bateria = 87\nfalar("Robo ${robo} voando com ${bateria}% de bateria")\n',
+      codigoInicial: '# Interpolação "${nome}"\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Imprima exatamente Pontos: 42 usando interpolação com a conta 40 + 2 dentro das chaves.',
         entrada: '',
@@ -83,7 +83,7 @@ export const LICOES: Record<string, Licao[]> = {
       titulo: 'Entrada com `entrada()`',
       texto:
         '`entrada()` lê uma linha do teclado e devolve um **texto**. No editor do app, o lugar de digitar é o campo “Entrada” abaixo do código: cada linha daquele campo alimenta uma leitura, na ordem.\n\nDetalhe importante: o que volta de `entrada()` é sempre texto, mesmo que você digite `42`. Para transformar o texto `"42"` no número 42 de verdade, use `inteiro(entrada())`. Sem essa conversão, uma conta como `entrada() + 1` vai misturar texto com número e dar erro.\n\nSe não houver mais nada para ler, `entrada()` devolve `nulo`. Isso é útil para detectar fim de entrada e perigoso se o seu programa insistir em ler para sempre sem tratar o caso.\n\n• `entrada()` devolve o texto digitado\n• `inteiro(entrada())` devolve o número digitado\n• Sem entrada restante, devolve `nulo`\n\nNo exemplo, o nome lido é guardado numa variável e depois impresso. Teste rodar duas vezes: uma digitando um nome e outra deixando o campo vazio, para ver a diferença entre texto vazio e `nulo`.',
-      codigoInicial: 'declarar nome = entrada()\nfalar(nome)\n',
+      codigoInicial: '# Entrada com entrada()\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Leia uma palavra com entrada() e imprima exatamente o que foi lido.',
         entrada: 'Kronos\n',
