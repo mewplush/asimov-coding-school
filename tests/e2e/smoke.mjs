@@ -40,7 +40,7 @@ try {
 
   // Abre o M01 e a primeira lição
   await page.getByRole('button', { name: /Primeiros programas/ }).first().click();
-  await page.getByText('Lições do módulo').waitFor();
+  await page.getByRole('heading', { name: 'Lições do módulo' }).waitFor();
   afirmar(true, 'módulo M01 abre com a lista de lições');
   await page.locator('.licao-item:not([disabled])').first().click();
   await page.locator('.cm-editor').waitFor();
@@ -51,7 +51,7 @@ try {
   for (let tentativa = 1; tentativa <= 3 && !rodou; tentativa++) {
     await page.locator('.btn-rodar-topo').click();
     try {
-      await page.locator('.ide-console pre', { hasText: 'Kronos pronto para a arena' }).waitFor({ timeout: 15000 });
+      await page.locator('.ide-console pre', { hasText: 'Kronos pronto para a arena' }).waitFor({ timeout: 35000 });
       rodou = true;
     } catch {
       // worker ainda acordando no CI: tenta de novo
