@@ -248,6 +248,11 @@ apagado em Storage junto.
   do aluno o selo ganhou o horário (o nome não resolve para o aluno por
   causa do RLS de perfis).
 
+- Erro de comparação texto × número agora ensina a conversão: o runtime
+  (nebrt/WASM e PyNeb) nomeia os dois tipos e sugere `inteiro(...)`/`real(...)`
+  quando um lado é texto, e a Oficina do M02 ganhou aviso no texto e exemplo
+  trabalhado com `inteiro(entrada())`.
+
 ## Melhorias sugeridas (priorizadas)
 
 - **P1 Convite de co-professor ponta a ponta**: após rodar a 0004, testar com

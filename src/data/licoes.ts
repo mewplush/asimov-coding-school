@@ -189,7 +189,8 @@ export const LICOES: Record<string, Licao[]> = {
       id: 'm02-a7',
       titulo: 'Oficina: calculadora de pontuação FTC',
       texto:
-        'Passo a passo: leia os pontos da aliança e classifique o desempenho em faixas, como uma tabela de torneio.\n\n• Abaixo de 50 pontos: `Abaixo do alvo`\n• De 50 a 99: `Na meta`\n• 100 ou mais: `Acima da meta`\n• A cadeia `se`/`senao se`/`senao` testa as faixas em ordem',
+        'Passo a passo: leia os pontos da aliança e classifique o desempenho em faixas, como uma tabela de torneio.\n\n• Abaixo de 50 pontos: `Abaixo do alvo`\n• De 50 a 99: `Na meta`\n• 100 ou mais: `Acima da meta`\n• `entrada()` lê texto: para comparar com números, converta com `inteiro(entrada())`\n• A cadeia `se`/`senao se`/`senao` testa as faixas em ordem',
+      exemplo: 'declarar bateria = inteiro(entrada())\nse bateria < 20 entao\n  falar("CRITICO")\nsenao se bateria < 50 entao\n  falar("ATENCAO")\nsenao\n  falar("OK")\nfim\n',
       codigoInicial: '# Oficina: calculadora de pontuação FTC\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Leia os pontos da aliança (um inteiro). Se menor que 50, imprima `Abaixo do alvo`; se menor que 100, imprima `Na meta`; senão, imprima `Acima da meta`.',
@@ -201,7 +202,8 @@ export const LICOES: Record<string, Licao[]> = {
       id: 'm02-a8',
       titulo: 'Revisão espiral: relatório com interpolação',
       texto:
-        'Revisão do módulo 01 com decisões do módulo 02: leia nome e bateria e monte o relatório usando interpolação, com um aviso se a bateria estiver baixa.\n\n• A primeira linha sai da interpolação com nome e bateria\n• Se a bateria for menor que 20, a segunda linha é o alerta\n• Juntando declaração, entrada e decisão num programa só',
+        'Revisão do módulo 01 com decisões do módulo 02: leia nome e bateria e monte o relatório usando interpolação, com um aviso se a bateria estiver baixa.\n\n• A primeira linha sai da interpolação com nome e bateria\n• Se a bateria for menor que 20, a segunda linha é o alerta\n• Juntando declaração, entrada e decisão num programa só\n• A bateria precisa virar número com `inteiro(entrada())`; o nome é texto, sem conversão',
+      exemplo: 'declarar nome = entrada()\ndeclarar bateria = inteiro(entrada())\nfalar("${nome}: ${bateria}%")\nse bateria < 20 entao\n  falar("VOLTE PARA A BASE")\nfim\n',
       codigoInicial: '# Revisão espiral: relatório com interpolação\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
         enunciado: 'Leia nome (texto) e bateria (inteiro). Imprima `Robo {nome}: {bateria}% de bateria`. Se a bateria for menor que 20, imprima também `VOLTE PARA A BASE` na segunda linha.',
