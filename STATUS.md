@@ -262,6 +262,8 @@ apagado em Storage junto.
   resto/operações com lista inteira dentro de `para cada` sugerem operar
   sobre a variável do laço, e a lição do `para cada` (M03 a5/a6) ganhou
   explicação explícita de que a variável do laço é um item extraído por vez.
+  Erro de sintaxe por dois valores colados sem operador/vírgula também
+  nomeia o problema em vez de só dizer “esperava-se ')'”.
 
 ## Melhorias sugeridas (priorizadas)
 
