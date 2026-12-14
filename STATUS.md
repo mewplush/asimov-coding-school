@@ -251,7 +251,8 @@ apagado em Storage junto.
 - Erro de comparação texto × número agora ensina a conversão: o runtime
   (nebrt/WASM e PyNeb) nomeia os dois tipos e sugere `inteiro(...)`/`real(...)`
   quando um lado é texto, e a Oficina do M02 ganhou aviso no texto e exemplo
-  trabalhado com `inteiro(entrada())`.
+  trabalhado com `inteiro(entrada())`. `inteiro()`/`número()` recebendo nulo
+  (entrada esgotada) também nomeiam a causa e apontam o campo Entrada.
 
 ## Melhorias sugeridas (priorizadas)
 
