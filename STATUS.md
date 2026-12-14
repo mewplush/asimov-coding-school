@@ -257,6 +257,11 @@ apagado em Storage junto.
   quando um lado é texto, e a Oficina do M02 ganhou aviso no texto e exemplo
   trabalhado com `inteiro(entrada())`. `inteiro()`/`número()` recebendo nulo
   (entrada esgotada) também nomeiam a causa e apontam o campo Entrada.
+  Índice fora da faixa agora diz o índice pedido e quantos itens há (lista
+  e texto), chave ausente nomeia a chave, nome não definido sugere declarar,
+  resto/operações com lista inteira dentro de `para cada` sugerem operar
+  sobre a variável do laço, e a lição do `para cada` (M03 a5/a6) ganhou
+  explicação explícita de que a variável do laço é um item extraído por vez.
 
 ## Melhorias sugeridas (priorizadas)
 
