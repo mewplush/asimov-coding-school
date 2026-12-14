@@ -1591,7 +1591,7 @@ export default function App() {
         salvarLS('asimov.projetos', nova);
         setProjetos(nova);
       }
-      setMsgProjeto((enviar ? `Big Project "${titulo}" enviado ao professor ✓` : 'Rascunho salvo ✓') + zipMsg);
+      setMsgProjeto((enviar ? `Big Project "${titulo}" enviado ao professor ✓ · módulo liberado: clique em Concluir módulo para avançar` : 'Rascunho salvo ✓') + zipMsg);
       if (enviar) {
         limparRascunho(moduloAtual.id);
         setMsgRascunho('');
@@ -1838,8 +1838,7 @@ export default function App() {
     if (!moduloAtual) return;
     const todasLicoesFeitas = licoesDe(moduloAtual.id).every((l) => progresso[l.id]);
     const projetoEnviado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status !== 'rascunho');
-    const projetoAvaliado = projetos.some((p) => p.modulo_id === moduloAtual!.id && p.status === 'avaliado');
-    const autoOk = !BIG_ESPERADO[moduloAtual.id] ? projetoEnviado : bigVerificadoOk || projetoAvaliado;
+    const autoOk = bigVerificadoOk || projetoEnviado;
     if (!(todasLicoesFeitas && autoOk)) return;
     const novo = { ...progresso, [moduloAtual.id]: true };
     setProgresso(novo);
@@ -2480,12 +2479,9 @@ export default function App() {
   const projetoEnviadoAtual = moduloAtual
     ? projetos.some((p) => p.modulo_id === moduloAtual.id && p.status !== 'rascunho')
     : false;
-  const projetoAvaliadoAtual = moduloAtual
-    ? projetos.some((p) => p.modulo_id === moduloAtual.id && p.status === 'avaliado')
-    : false;
   const podeConcluirModulo = moduloAtual
     ? licoesDe(moduloAtual.id).every((l) => progresso[l.id]) &&
-      (!BIG_ESPERADO[moduloAtual.id] ? projetoEnviadoAtual : bigVerificadoOk || projetoAvaliadoAtual)
+      (bigVerificadoOk || projetoEnviadoAtual)
     : false;
   const liberouBigProject = moduloAtual
     ? licoesDe(moduloAtual.id).every((l) => progresso[l.id])
@@ -4269,7 +4265,7 @@ export default function App() {
               type="button"
               className="btn btn-primario"
               disabled={!podeConcluirModulo}
-              title={podeConcluirModulo ? 'Concluir módulo' : 'Termine as lições e passe na verificação automática do Big Project'}
+              title={podeConcluirModulo ? 'Concluir módulo' : 'Termine as lições e passe na verificação automática do Big Project ou envie o projeto'}
               onClick={() => void concluirModulo()}
             >
               <Icone nome="check" /> Concluir módulo

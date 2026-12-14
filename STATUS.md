@@ -240,6 +240,10 @@ apagado em Storage junto.
   aluno, que virou linhas clicáveis). Botão "Apagar turma" visível só para
   o dono, com confirmação; matrículas caem em cascata (policy e FKs já
   existiam na migration 0001, sem migration nova).
+- Enviar o Big Project passou a liberar a conclusão do módulo na hora
+  (aluno não fica esperando o professor; a avaliação vira revisão
+  assíncrona na central de entregas). Migration 0012 apaga as contas de
+  QA (rodar no SQL Editor).
 - No detalhe do aluno, "Mapa de conceitos" e "Módulos e lições" viraram
   seções expansíveis (details fechados por padrão, abre/fecha independente).
 - Big Projects avaliados mostram quem avaliou e o horário: o app agora
