@@ -4209,7 +4209,8 @@ export default function App() {
           <h2>Big Project: {moduloAtual.projetoFinal}</h2>
           <p className="muted">
             Salve o rascunho enquanto trabalha e envie quando terminar: cai direto no painel do
-            professor da sua turma.
+            professor da sua turma. O Big Project é um programa novo, diferente do código das
+            lições: siga o formato da Verificação automática abaixo.
           </p>
           {BIG_ESPERADO[moduloAtual.id] && (
             <div className="auto-caixa">
