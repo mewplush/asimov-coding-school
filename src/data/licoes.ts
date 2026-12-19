@@ -431,11 +431,11 @@ codigoInicial: '# Tipos anotados: o hábito que o Java cobra\n# Escreva seu cód
       id: 'm04-a8',
       titulo: 'Retornar vários valores: tuplas',
       texto:
-        'Uma função pode devolver mais de um valor de uma vez: devolva uma lista com os valores em `retornar ["Mini", 55]`. O que a chamada entrega para quem chamou é essa lista, na ordem escrita (uma tupla).\n\nQuem chama então guarda a lista numa variável (ou usa direto) e pega cada parte pelo índice, como qualquer lista: a parte 0 é o primeiro valor, a parte 1, o segundo. Os índices começam em 0, como sempre.\n\n• A ordem é contrato: quem chama precisa saber qual parte é qual\n• Documente essa ordem num comentário acima da função, senão ninguém adivinha depois\n• É o retorno múltiplo antes de existirem objetos de verdade (módulo 09)\n\nNo exemplo do desafio, a função devolve nome e bateria juntos, e o programa principal imprime só a primeira parte.',
-      exemplo: '# devolve nome e bateria juntos, nessa ordem\nfuncao ficha usando () -> lista\n  retornar ["Mini", 55]\nfim\ndeclarar f = ficha()\nfalar(f[0])\nfalar(f[1])\n',
+        'Uma função pode devolver mais de um valor de uma vez: devolva os valores entre parênteses, separados por vírgula, como em `retornar ("Mini", 55)`. O que a chamada entrega para quem chamou é uma **tupla**: uma lista com esses valores, na ordem escrita.\n\nQuem chama então guarda a lista numa variável (ou usa direto) e pega cada parte pelo índice, como qualquer lista: a parte 0 é o primeiro valor, a parte 1, o segundo. Os índices começam em 0, como sempre.\n\n• A ordem é contrato: quem chama precisa saber qual parte é qual\n• Documente essa ordem num comentário acima da função, senão ninguém adivinha depois\n• É o retorno múltiplo antes de existirem objetos de verdade (módulo 09)\n\nNo exemplo do desafio, a função devolve nome e bateria juntos, e o programa principal imprime só a primeira parte.',
+      exemplo: '# devolve nome e bateria juntos, nessa ordem\nfuncao ficha usando () -> lista\n  retornar ("Mini", 55)\nfim\ndeclarar f = ficha()\nfalar(f[0])\nfalar(f[1])\n',
 codigoInicial: '# Retornar vários valores: tuplas\n# Escreva seu código para cumprir o mini-desafio desta lição.\n',
       desafio: {
-        enunciado: 'Crie a função ficha() que retorna "Mini", 55 (nessa ordem) e imprima só o primeiro valor retornado.',
+        enunciado: 'Crie a função ficha() que retorna a tupla ("Mini", 55) (nessa ordem) e imprima só o primeiro valor retornado.',
         entrada: '',
         saidaEsperada: 'Mini',
       },
