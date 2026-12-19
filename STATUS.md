@@ -263,7 +263,11 @@ apagado em Storage junto.
   sobre a variável do laço, e a lição do `para cada` (M03 a5/a6) ganhou
   explicação explícita de que a variável do laço é um item extraído por vez.
   Erro de sintaxe por dois valores colados sem operador/vírgula também
-  nomeia o problema em vez de só dizer “esperava-se ')'”.
+  nomeia o problema em vez de só dizer “esperava-se ')'”. Módulo 04
+  (Funções) reescrito por inteiro: cada lição agora abre com a ideia em
+  linguagem simples, separa declarar de chamar, anotações só na declaração
+  (o `inteiro(2026)` do print virou exemplo explícito do que não fazer) e
+  exemplos trabalhados novos nas 11 lições, validados no WASM.
 
 ## Melhorias sugeridas (priorizadas)
 
